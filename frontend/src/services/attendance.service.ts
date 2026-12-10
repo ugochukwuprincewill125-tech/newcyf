@@ -1,17 +1,21 @@
-import { api } from './api';
-import type { AttendanceSession } from '../types';
+import { api, unwrapList } from "./api";
+import type { AttendanceSession } from "../types";
+
+export interface AttendanceHistoryItem { id: number; session_title: string; session_date: string; method: string; checked_in_at: string; }
+export interface AttendanceRecordItem { id: number; member_name: string; family_name: string | null; method: string; checked_in_at: string; }
+export interface ServiceTypeItem { id: number; name: string; }
 
 export const attendanceService = {
-  async listServiceTypes() {
-    const { data } = await api.get('/attendance/service-types/');
-    return data;
+  async listServiceTypes(): Promise<ServiceTypeItem[]> {
+    const { data } = await api.get("/attendance/service-types/");
+    return unwrapList<ServiceTypeItem>(data);
   },
   async listSessions(): Promise<AttendanceSession[]> {
-    const { data } = await api.get('/attendance/sessions/');
-    return data;
+    const { data } = await api.get("/attendance/sessions/");
+    return unwrapList<AttendanceSession>(data);
   },
   async createSession(payload: { title: string; service_type_id: number; session_date: string; expires_in_minutes: number }) {
-    const { data } = await api.post('/attendance/sessions/', payload);
+    const { data } = await api.post("/attendance/sessions/", { ...payload, service_type: payload.service_type_id });
     return data;
   },
   async regenerateQr(sessionId: number, expires_in_minutes = 60) {
@@ -19,19 +23,19 @@ export const attendanceService = {
     return data;
   },
   async checkIn(qr_token: string) {
-    const { data } = await api.post('/attendance/check-in/', { qr_token });
+    const { data } = await api.post("/attendance/sessions/check-in/", { qr_token });
     return data;
   },
   async manualMark(sessionId: number, member_id: number) {
     const { data } = await api.post(`/attendance/sessions/${sessionId}/manual-mark/`, { member_id });
     return data;
   },
-  async myHistory() {
-    const { data } = await api.get('/attendance/my-history/');
-    return data;
+  async myHistory(): Promise<AttendanceHistoryItem[]> {
+    const { data } = await api.get("/attendance/sessions/my-history/");
+    return unwrapList<AttendanceHistoryItem>(data);
   },
-  async sessionRecords(sessionId: number) {
+  async sessionRecords(sessionId: number): Promise<AttendanceRecordItem[]> {
     const { data } = await api.get(`/attendance/sessions/${sessionId}/records/`);
-    return data;
+    return unwrapList<AttendanceRecordItem>(data);
   },
 };

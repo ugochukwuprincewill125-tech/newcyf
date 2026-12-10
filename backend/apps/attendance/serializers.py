@@ -11,7 +11,7 @@ class ServiceTypeSerializer(serializers.ModelSerializer):
 
 class AttendanceSessionSerializer(serializers.ModelSerializer):
     service_type_name = serializers.CharField(source="service_type.name", read_only=True)
-    total_present = serializers.IntegerField(source="records.count", read_only=True)
+    total_present = serializers.SerializerMethodField()
     is_qr_expired = serializers.SerializerMethodField()
 
     class Meta:
@@ -34,6 +34,9 @@ class AttendanceSessionSerializer(serializers.ModelSerializer):
 
     def get_is_qr_expired(self, obj):
         return obj.qr_expires_at <= timezone.now()
+
+    def get_total_present(self, obj):
+        return obj.records.count()
 
 
 class AttendanceRecordSerializer(serializers.ModelSerializer):

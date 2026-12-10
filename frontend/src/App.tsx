@@ -1,9 +1,10 @@
 import React from 'react';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
-import { ProtectedRoute } from './routes/ProtectedRoute';
+import { ProtectedRoute, AdminRoute } from './routes/ProtectedRoute';
 
 // Public Pages
 import { HomePage } from './pages/public/HomePage';
@@ -42,6 +43,7 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
       <Routes>
         {/* Public Website Routes */}
         <Route element={<PublicLayout />}>
@@ -87,13 +89,14 @@ export default function App() {
         </Route>
 
         {/* Admin Console */}
-        <Route element={<ProtectedRoute allowedRoles={['admin', 'super_admin']} />}>
+        <Route element={<AdminRoute />}>
           <Route path="/admin" element={<AdminDashboardPage />} />
         </Route>
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </ErrorBoundary>
     </MotionConfig>
   );
 }

@@ -13,6 +13,8 @@ export interface AuthUser {
   first_name: string;
   last_name: string;
   role: UserRole;
+  is_staff?: boolean;
+  is_superuser?: boolean;
   is_approved: number | boolean;
   is_email_verified: number | boolean;
   family_id: number | null;

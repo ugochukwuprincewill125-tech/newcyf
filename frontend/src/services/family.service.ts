@@ -1,14 +1,14 @@
-import { api } from './api';
-import type { Family } from '../types';
+import { api, unwrapList } from "./api";
+import type { Family } from "../types";
 
 export const familyService = {
   async list(): Promise<Family[]> {
-    const { data } = await api.get('/families/');
-    return data;
+    const { data } = await api.get("/families/");
+    return unwrapList<Family>(data);
   },
   async leaderboard(): Promise<Family[]> {
-    const { data } = await api.get('/families/leaderboard/');
-    return data;
+    const { data } = await api.get("/families/leaderboard/");
+    return unwrapList<Family>(data);
   },
   async detail(slug: string) {
     const { data } = await api.get(`/families/${slug}/`);

@@ -1,17 +1,17 @@
-import { api } from './api';
-import type { AnnouncementItem, EventItem } from '../types';
+import { api, unwrapList } from "./api";
+import type { AnnouncementItem, EventItem } from "../types";
 
 export const eventService = {
-  async list(timeframe?: 'upcoming' | 'past'): Promise<EventItem[]> {
-    const { data } = await api.get('/events/', { params: timeframe ? { timeframe } : undefined });
-    return data;
+  async list(timeframe?: "upcoming" | "past"): Promise<EventItem[]> {
+    const { data } = await api.get("/events/", { params: timeframe ? { timeframe } : undefined });
+    return unwrapList<EventItem>(data);
   },
   async detail(slug: string): Promise<EventItem> {
     const { data } = await api.get(`/events/${slug}/`);
     return data;
   },
   async create(payload: Record<string, unknown>) {
-    const { data } = await api.post('/events/', payload);
+    const { data } = await api.post("/events/", payload);
     return data;
   },
   async remove(slug: string) {
@@ -22,11 +22,11 @@ export const eventService = {
     return data;
   },
   async listAnnouncements(): Promise<AnnouncementItem[]> {
-    const { data } = await api.get('/announcements/');
-    return data;
+    const { data } = await api.get("/announcements/");
+    return unwrapList<AnnouncementItem>(data);
   },
   async createAnnouncement(payload: Record<string, unknown>) {
-    const { data } = await api.post('/announcements/', payload);
+    const { data } = await api.post("/announcements/", payload);
     return data;
   },
   async deleteAnnouncement(id: number) {

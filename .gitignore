@@ -14,3 +14,6 @@ venv/
 backend/media/*
 !backend/media/.gitkeep
 backend/staticfiles/
+*.sqlite3
+db.sqlite3
+backend/db.sqlite3

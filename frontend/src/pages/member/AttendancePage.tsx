@@ -33,7 +33,7 @@ export function AttendancePage() {
         attendanceService.myHistory(),
       ]);
       setSessions(sessList);
-      setHistory(hist);
+      setHistory(hist as any);
       const previews: Record<number, string> = {};
       for (const s of sessList.slice(0, 4)) {
         previews[s.id] = await QRCode.toDataURL(s.qr_token, { width: 180, margin: 1, color: { dark: '#123B78', light: '#FFFFFF' } });
@@ -137,10 +137,10 @@ export function AttendancePage() {
 
   const exportCsv = async (session: AttendanceSession) => {
     try {
-      const rows = await attendanceService.sessionRecords(session.id);
+      const rows = (await attendanceService.sessionRecords(session.id)) as Array<{ member_name: string; family_name: string | null; method: string; checked_in_at: string; }>;
       const csv = [
         'Member,Family,Method,Checked In At',
-        ...rows.map((r: { member_name: string; family_name: string; method: string; checked_in_at: string }) =>
+        ...rows.map((r) =>
           `"${r.member_name}","${r.family_name || ''}","${r.method}","${r.checked_in_at}"`
         ),
       ].join('\n');
