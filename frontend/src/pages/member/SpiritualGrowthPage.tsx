@@ -1,0 +1,165 @@
+import React, { useEffect, useState } from 'react';
+import { BookOpen, CheckCircle2, Circle } from 'lucide-react';
+import { PageTransition } from '../../components/common/MotionPrimitives';
+import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
+import { useToast } from '../../context/ToastContext';
+import { contentService } from '../../services/content.service';
+import type { BibleReadingPlan, DailyMannaItem } from '../../types';
+
+export function SpiritualGrowthPage() {
+  const { showToast } = useToast();
+  const [manna, setManna] = useState<DailyMannaItem[]>([]);
+  const [plans, setPlans] = useState<BibleReadingPlan[]>([]);
+  const [selectedManna, setSelectedManna] = useState<DailyMannaItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [mList, pList] = await Promise.all([
+        contentService.listDailyManna(),
+        contentService.listReadingPlans(),
+      ]);
+      setManna(mList);
+      setSelectedManna(mList[0] || null);
+      setPlans(pList);
+    } catch {
+      setError('Unable to load Daily Manna and reading plans.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const toggleDay = async (dayId: number) => {
+    try {
+      const res = await contentService.toggleReadingDay(dayId);
+      setPlans((prev) =>
+        prev.map((plan) => ({
+          ...plan,
+          days: plan.days.map((d) => (d.id === dayId ? { ...d, is_completed: res.completed } : d)),
+        }))
+      );
+      showToast(res.completed ? 'Day marked complete.' : 'Day marked unread.', 'success');
+    } catch {
+      showToast('Could not update reading progress.', 'error');
+    }
+  };
+
+  if (loading) return <LoadingSkeleton rows={4} />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+
+  return (
+    <PageTransition>
+      <div className="space-y-8">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Daily Manna & Bible Reading</h1>
+          <p className="text-sm text-[#526075] mt-1">
+            Daily devotionals, Scripture reflection, prayer points, and your personal Bible reading progress.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Daily Manna */}
+          <div className="lg:col-span-7 space-y-5">
+            {selectedManna && (
+              <article className="rounded-xl border border-[#E3EAF3] bg-white p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between text-xs text-[#526075]">
+                  <span className="font-semibold text-[#2456A4] inline-flex items-center gap-1.5">
+                    <BookOpen className="h-4 w-4" />
+                    Daily Manna · {selectedManna.scripture_reference}
+                  </span>
+                  <span className="font-mono tabular-nums">{selectedManna.devotional_date}</span>
+                </div>
+                <h2 className="font-display text-2xl font-bold text-[#17243A]">{selectedManna.title}</h2>
+                <blockquote className="rounded-lg border border-[#E3EAF3] bg-[#F5F8FC] p-4 text-sm italic text-[#123B78]">
+                  “{selectedManna.scripture_text}”
+                </blockquote>
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#526075]">Reflection</h3>
+                  <p className="text-sm text-[#17243A] leading-relaxed whitespace-pre-line">{selectedManna.reflection}</p>
+                </div>
+                <div className="pt-3 border-t border-[#E3EAF3] space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#526075]">Prayer Points</h3>
+                  <p className="text-sm text-[#526075] leading-relaxed whitespace-pre-line">{selectedManna.prayer_points}</p>
+                </div>
+              </article>
+            )}
+
+            {manna.length > 1 && (
+              <div className="rounded-xl border border-[#E3EAF3] bg-white p-5 space-y-3">
+                <h3 className="text-sm font-bold text-[#17243A]">Previous Devotionals</h3>
+                <div className="divide-y divide-[#E3EAF3]">
+                  {manna.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSelectedManna(item)}
+                      className={`w-full text-left py-2.5 flex items-center justify-between text-sm hover:text-[#123B78] ${
+                        selectedManna?.id === item.id ? 'font-bold text-[#123B78]' : 'text-[#526075]'
+                      }`}
+                    >
+                      <span>{item.title} · {item.scripture_reference}</span>
+                      <span className="font-mono text-xs tabular-nums">{item.devotional_date}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bible Reading Plans */}
+          <div className="lg:col-span-5 space-y-6">
+            {plans.map((plan) => {
+              const completed = plan.days.filter((d) => d.is_completed).length;
+              const pct = plan.days.length ? Math.round((completed / plan.days.length) * 100) : 0;
+              return (
+                <div key={plan.id} className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-[#526075]">
+                      <span className="font-semibold text-[#2456A4]">Reading Plan</span>
+                      <span className="font-mono tabular-nums font-bold text-[#123B78]">{completed}/{plan.days.length} ({pct}%)</span>
+                    </div>
+                    <h2 className="font-display text-xl font-bold text-[#17243A] mt-1">{plan.title}</h2>
+                    <p className="text-xs text-[#526075] mt-1">{plan.description}</p>
+                    <div className="w-full h-2 rounded-full bg-[#EAF1FB] mt-3 overflow-hidden">
+                      <div className="h-full bg-[#123B78] transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-[#E3EAF3]">
+                    {plan.days.map((day) => (
+                      <button
+                        key={day.id}
+                        type="button"
+                        onClick={() => toggleDay(day.id)}
+                        className="w-full py-3 flex items-start gap-3 text-left hover:bg-[#F5F8FC] px-2 rounded-lg transition-colors"
+                      >
+                        {day.is_completed ? (
+                          <CheckCircle2 className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
+                        ) : (
+                          <Circle className="h-5 w-5 text-[#CBD5E1] shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <p className={`text-sm font-semibold ${day.is_completed ? 'line-through text-[#526075]' : 'text-[#17243A]'}`}>
+                            Day {day.day_number}: {day.passage}
+                          </p>
+                          <p className="text-xs text-[#526075] mt-0.5">{day.focus_note}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+}

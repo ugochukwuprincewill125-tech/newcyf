@@ -1,0 +1,203 @@
+import React, { useEffect, useState } from 'react';
+import { PageTransition } from '../../components/common/MotionPrimitives';
+import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { memberService } from '../../services/member.service';
+import { extractApiError } from '../../services/api';
+
+export function ProfilePage() {
+  const { refreshUser } = useAuth();
+  const { showToast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [form, setForm] = useState({
+    first_name: '',
+    last_name: '',
+    phone: '',
+    bio: '',
+    department: '',
+    birthday: '',
+    show_birthday_publicly: true,
+    wedding_anniversary: '',
+    show_anniversary_publicly: false,
+    family_name: '',
+    membership_status: '',
+  });
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const p = await memberService.getMyProfile();
+      setForm({
+        first_name: p.first_name || '',
+        last_name: p.last_name || '',
+        phone: p.phone || '',
+        bio: p.bio || '',
+        department: p.department || '',
+        birthday: p.birthday || '',
+        show_birthday_publicly: Boolean(p.show_birthday_publicly),
+        wedding_anniversary: p.wedding_anniversary || '',
+        show_anniversary_publicly: Boolean(p.show_anniversary_publicly),
+        family_name: p.family_name || 'Unassigned',
+        membership_status: p.membership_status || 'active',
+      });
+    } catch {
+      setError('Unable to load your profile.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await memberService.updateMyProfile({
+        first_name: form.first_name,
+        last_name: form.last_name,
+        phone: form.phone,
+        bio: form.bio,
+        department: form.department,
+        birthday: form.birthday || null,
+        show_birthday_publicly: form.show_birthday_publicly,
+        wedding_anniversary: form.wedding_anniversary || null,
+        show_anniversary_publicly: form.show_anniversary_publicly,
+      });
+      await refreshUser();
+      showToast('Profile updated successfully.', 'success');
+    } catch (err) {
+      showToast(extractApiError(err), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <LoadingSkeleton rows={3} />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+
+  return (
+    <PageTransition>
+      <div className="max-w-3xl space-y-6">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">My Member Profile</h1>
+          <p className="text-sm text-[#526075] mt-1">
+            {form.family_name} · <span className="capitalize">{form.membership_status.replace('_', ' ')}</span>
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="rounded-xl border border-[#E3EAF3] bg-white p-6 sm:p-8 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#17243A] mb-1.5">First Name</label>
+              <input
+                type="text"
+                required
+                value={form.first_name}
+                onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Last Name</label>
+              <input
+                type="text"
+                required
+                value={form.last_name}
+                onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Phone Number (Authorized Leaders Only)</label>
+              <input
+                type="tel"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Service Unit / Department</label>
+              <input
+                type="text"
+                placeholder="e.g., Choir, Ushering, Media, Prayer"
+                value={form.department}
+                onChange={(e) => setForm({ ...form, department: e.target.value })}
+                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Short Bio</label>
+            <textarea
+              rows={3}
+              value={form.bio}
+              onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div className="pt-4 border-t border-[#E3EAF3] grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-[#17243A]">Birthday</label>
+              <input
+                type="date"
+                value={form.birthday}
+                onChange={(e) => setForm({ ...form, birthday: e.target.value })}
+                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2 text-sm"
+              />
+              <label className="flex items-center gap-2 text-xs text-[#526075]">
+                <input
+                  type="checkbox"
+                  checked={form.show_birthday_publicly}
+                  onChange={(e) => setForm({ ...form, show_birthday_publicly: e.target.checked })}
+                />
+                Show my birthday month/day in Fellowship Celebrations
+              </label>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-[#17243A]">Wedding Anniversary (Optional)</label>
+              <input
+                type="date"
+                value={form.wedding_anniversary}
+                onChange={(e) => setForm({ ...form, wedding_anniversary: e.target.value })}
+                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2 text-sm"
+              />
+              <label className="flex items-center gap-2 text-xs text-[#526075]">
+                <input
+                  type="checkbox"
+                  checked={form.show_anniversary_publicly}
+                  onChange={(e) => setForm({ ...form, show_anniversary_publicly: e.target.checked })}
+                />
+                Share anniversary in Fellowship Celebrations
+              </label>
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-6 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] disabled:opacity-60 transition-colors"
+            >
+              {saving ? 'Saving Changes...' : 'Save Profile'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </PageTransition>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "CYF AVMCC",
+  "description": "Christian Youth Fellowship, AVMCC — Digital platform connecting members, families, leaders, attendance, events, spiritual growth, interactive Bible games, and fellowship memories.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

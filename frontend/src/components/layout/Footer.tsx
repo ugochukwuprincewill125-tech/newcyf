@@ -1,0 +1,61 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+
+export function Footer() {
+  return (
+    <footer className="bg-[#081D3A] text-white border-t border-white/10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+          <div className="md:col-span-4 space-y-4">
+            <span className="font-display text-xl font-extrabold tracking-tight text-white">CYF AVMCC</span>
+            <p className="text-sm text-white/75 leading-relaxed max-w-sm">
+              Christian Youth Fellowship, AVMCC — God is working. In us, with us and through us.
+            </p>
+            <p className="text-xs text-white/60">
+              Weekly Youth Fellowship · Sundays 4:00 PM · AVMCC Sanctuary
+            </p>
+          </div>
+
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-xs font-semibold tracking-wider uppercase text-white/60">Fellowship</h4>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li><Link to="/about" className="hover:text-white transition-colors">About CYF</Link></li>
+              <li><Link to="/chaplain" className="hover:text-white transition-colors">Current Chaplain</Link></li>
+              <li><Link to="/leadership" className="hover:text-white transition-colors">Leadership Archive</Link></li>
+              <li><Link to="/families" className="hover:text-white transition-colors">Our Families</Link></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="text-xs font-semibold tracking-wider uppercase text-white/60">Life & Resources</h4>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li><Link to="/events" className="hover:text-white transition-colors">Events Calendar</Link></li>
+              <li><Link to="/announcements" className="hover:text-white transition-colors">Announcements</Link></li>
+              <li><Link to="/memories" className="hover:text-white transition-colors">Memories Gallery</Link></li>
+              <li><Link to="/resources" className="hover:text-white transition-colors">Bulletins & Resources</Link></li>
+              <li><Link to="/sermons" className="hover:text-white transition-colors">Sermon Library</Link></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="text-xs font-semibold tracking-wider uppercase text-white/60">Connect</h4>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li><Link to="/contact" className="hover:text-white transition-colors">Contact Fellowship</Link></li>
+              <li><Link to="/login" className="hover:text-white transition-colors">Member Sign In</Link></li>
+              <li><Link to="/register" className="hover:text-white transition-colors">Join CYF AVMCC</Link></li>
+              <li className="text-xs text-white/60 pt-1">fellowship@cyfavmcc.org</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/60">
+          <p>© {new Date().getFullYear()} Christian Youth Fellowship, AVMCC. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <Link to="/about" className="hover:text-white transition-colors">Member Privacy & Charter</Link>
+            <Link to="/contact" className="hover:text-white transition-colors">Support</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

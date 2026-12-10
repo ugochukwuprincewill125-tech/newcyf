@@ -1,0 +1,25 @@
+import { api } from './api';
+import type { Family } from '../types';
+
+export const familyService = {
+  async list(): Promise<Family[]> {
+    const { data } = await api.get('/families/');
+    return data;
+  },
+  async leaderboard(): Promise<Family[]> {
+    const { data } = await api.get('/families/leaderboard/');
+    return data;
+  },
+  async detail(slug: string) {
+    const { data } = await api.get(`/families/${slug}/`);
+    return data;
+  },
+  async update(slug: string, payload: Partial<Family>) {
+    const { data } = await api.patch(`/families/${slug}/`, payload);
+    return data;
+  },
+  async transferMember(slug: string, member_id: number) {
+    const { data } = await api.post(`/families/${slug}/transfer-member/`, { member_id });
+    return data;
+  },
+};

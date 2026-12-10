@@ -1,0 +1,138 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Bell, Check } from 'lucide-react';
+import { PageTransition } from '../../components/common/MotionPrimitives';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
+import { useToast } from '../../context/ToastContext';
+import { contentService } from '../../services/content.service';
+import type { NotificationItem } from '../../types';
+
+export function NotificationsPage() {
+  const { showToast } = useToast();
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  const [prefs, setPrefs] = useState({
+    email_events: true,
+    email_announcements: true,
+    email_celebrations: true,
+    email_games: false,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [notifs, p] = await Promise.all([
+        contentService.listNotifications(),
+        contentService.getNotificationPrefs(),
+      ]);
+      setItems(notifs);
+      setPrefs({
+        email_events: Boolean(p.email_events),
+        email_announcements: Boolean(p.email_announcements),
+        email_celebrations: Boolean(p.email_celebrations),
+        email_games: Boolean(p.email_games),
+      });
+    } catch {
+      setError('Unable to load notifications.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const markRead = async (id: number) => {
+    await contentService.markNotificationRead(id);
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: 1 } : n)));
+  };
+
+  const togglePref = async (key: keyof typeof prefs) => {
+    const next = { ...prefs, [key]: !prefs[key] };
+    setPrefs(next);
+    await contentService.updateNotificationPrefs(next);
+    showToast('Notification preferences updated.', 'success');
+  };
+
+  if (loading) return <LoadingSkeleton rows={3} />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
+
+  return (
+    <PageTransition>
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Notifications & Preferences</h1>
+          <p className="text-sm text-[#526075] mt-1">Stay updated on events, family updates, attendance, and celebrations.</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 space-y-3">
+            {items.length === 0 ? (
+              <EmptyState title="All Caught Up" description="New fellowship notifications will appear here." />
+            ) : (
+              items.map((n) => (
+                <div
+                  key={n.id}
+                  className={`rounded-xl border p-5 flex items-start justify-between gap-4 ${
+                    n.is_read ? 'border-[#E3EAF3] bg-white' : 'border-[#123B78]/30 bg-[#EAF1FB]/40'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs text-[#526075]">
+                      <Bell className="h-3.5 w-3.5 text-[#123B78]" />
+                      <span className="capitalize font-semibold text-[#2456A4]">{n.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{new Date(n.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <h3 className="font-semibold text-sm text-[#17243A]">{n.title}</h3>
+                    <p className="text-sm text-[#526075]">{n.message}</p>
+                    {n.action_url && (
+                      <Link to={n.action_url} className="text-xs font-semibold text-[#123B78] hover:underline inline-block pt-1">
+                        Open link
+                      </Link>
+                    )}
+                  </div>
+                  {!n.is_read && (
+                    <button
+                      type="button"
+                      onClick={() => markRead(n.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[#123B78] shrink-0"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      Mark Read
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="lg:col-span-4 rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4 self-start">
+            <h2 className="font-display text-lg font-bold text-[#17243A]">Email Preferences</h2>
+            <div className="space-y-3 text-sm">
+              {[
+                { key: 'email_events' as const, label: 'Event reminders' },
+                { key: 'email_announcements' as const, label: 'Fellowship announcements' },
+                { key: 'email_celebrations' as const, label: 'Birthday & anniversary reminders' },
+                { key: 'email_games' as const, label: 'Weekly Bible game challenges' },
+              ].map((item) => (
+                <label key={item.key} className="flex items-center justify-between gap-3 py-1.5">
+                  <span className="text-[#17243A]">{item.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={prefs[item.key]}
+                    onChange={() => togglePref(item.key)}
+                    className="h-4 w-4 accent-[#123B78]"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+}
