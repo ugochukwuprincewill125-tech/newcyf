@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { Camera, CheckCircle2, Download, QrCode, RefreshCw } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
@@ -179,7 +179,7 @@ export function AttendancePage() {
               <button
                 type="button"
                 onClick={cameraActive ? stopCamera : startCameraScan}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E3EAF3] text-xs font-semibold text-[#123B78] hover:bg-[#EAF1FB]"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E3EAF3] text-xs font-semibold text-[var(--family-muted,#123B78)] hover:bg-[var(--family-soft,#EAF1FB)]"
               >
                 <Camera className="h-4 w-4" />
                 {cameraActive ? 'Stop Camera' : 'Scan with Camera'}
@@ -209,7 +209,7 @@ export function AttendancePage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] disabled:opacity-60 whitespace-nowrap"
+                  className="px-5 py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95 disabled:opacity-60 whitespace-nowrap"
                 >
                   {submitting ? 'Verifying...' : 'Check In'}
                 </button>
@@ -225,7 +225,7 @@ export function AttendancePage() {
             ) : (
               <div className="space-y-4">
                 {sessions.slice(0, 2).map((s) => (
-                  <div key={s.id} className="rounded-lg border border-[#E3EAF3] bg-[#F5F8FC] p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div key={s.id} className="rounded-lg border border-[#E3EAF3] bg-[var(--family-soft,#F5F8FC)] p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
                     {qrPreviewMap[s.id] && (
                       <img
                         src={qrPreviewMap[s.id]}
@@ -238,7 +238,7 @@ export function AttendancePage() {
                       <p className="text-xs text-[#526075]">
                         {s.service_type_name} · {s.session_date} · <span className="tabular-nums">{s.total_present} present</span>
                       </p>
-                      <p className="text-xs font-mono text-[#123B78] break-all">
+                      <p className="text-xs font-mono text-[var(--family-muted,#123B78)] break-all">
                         Token: {s.qr_token} {s.is_qr_expired ? '(Expired)' : ''}
                       </p>
                       <div className="pt-2 flex flex-wrap gap-2">
@@ -246,7 +246,7 @@ export function AttendancePage() {
                           <button
                             type="button"
                             onClick={() => submitCheckIn(s.qr_token)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#123B78] text-white text-xs font-semibold"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-xs font-semibold"
                           >
                             <QrCode className="h-3.5 w-3.5" />
                             Check In Now
@@ -318,3 +318,5 @@ export function AttendancePage() {
     </PageTransition>
   );
 }
+
+

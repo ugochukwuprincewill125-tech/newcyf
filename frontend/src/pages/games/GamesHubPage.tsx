@@ -83,7 +83,7 @@ export function GamesHubPage() {
                 type="button"
                 onClick={() => setDifficulty(d)}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold capitalize ${
-                  difficulty === d ? 'bg-[#123B78] text-white' : 'text-[#526075]'
+                  difficulty === d ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)]' : 'text-[#526075]'
                 }`}
               >
                 {d}
@@ -102,7 +102,7 @@ export function GamesHubPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Puzzle Games */}
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-[#123B78]">
+                <div className="flex items-center gap-2 text-[var(--family-muted,#123B78)]">
                   <Puzzle className="h-5 w-5" />
                   <h2 className="font-display text-lg font-bold text-[#17243A]">Scripture Puzzle Games</h2>
                 </div>
@@ -121,7 +121,7 @@ export function GamesHubPage() {
                         <button
                           type="button"
                           onClick={() => setActivePuzzle(p)}
-                          className="px-4 py-2 rounded-lg bg-[#123B78] text-white text-xs font-semibold hover:bg-[#081D3A] whitespace-nowrap"
+                          className="px-4 py-2 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-xs font-semibold hover:brightness-95 whitespace-nowrap"
                         >
                           Play Puzzle
                         </button>
@@ -133,7 +133,7 @@ export function GamesHubPage() {
 
               {/* Word Search Games */}
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-[#123B78]">
+                <div className="flex items-center gap-2 text-[var(--family-muted,#123B78)]">
                   <Grid3X3 className="h-5 w-5" />
                   <h2 className="font-display text-lg font-bold text-[#17243A]">Bible Word Search</h2>
                 </div>
@@ -152,7 +152,7 @@ export function GamesHubPage() {
                         <button
                           type="button"
                           onClick={() => setActiveWordSearch(w)}
-                          className="px-4 py-2 rounded-lg bg-[#123B78] text-white text-xs font-semibold hover:bg-[#081D3A] whitespace-nowrap"
+                          className="px-4 py-2 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-xs font-semibold hover:brightness-95 whitespace-nowrap"
                         >
                           Play Grid
                         </button>
@@ -167,7 +167,7 @@ export function GamesHubPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-[#123B78]" />
+                  <Trophy className="h-5 w-5 text-[var(--family-muted,#123B78)]" />
                   <h2 className="font-display text-lg font-bold text-[#17243A]">Individual Leaderboard</h2>
                 </div>
                 {leaderboard.individuals.length === 0 ? (
@@ -177,13 +177,13 @@ export function GamesHubPage() {
                     {leaderboard.individuals.slice(0, 8).map((row, idx) => (
                       <div key={row.user_id} className="py-2.5 flex items-center justify-between text-sm">
                         <div className="flex items-center gap-3">
-                          <span className="font-mono tabular-nums text-xs font-bold text-[#123B78] w-6">#{idx + 1}</span>
+                          <span className="font-mono tabular-nums text-xs font-bold text-[var(--family-muted,#123B78)] w-6">#{idx + 1}</span>
                           <div>
                             <p className="font-semibold text-[#17243A]">{row.full_name}</p>
                             <p className="text-xs text-[#526075]">{row.family_name || 'Member'}</p>
                           </div>
                         </div>
-                        <span className="font-mono tabular-nums font-bold text-[#123B78]">{row.points} pts</span>
+                        <span className="font-mono tabular-nums font-bold text-[var(--family-muted,#123B78)]">{row.points} pts</span>
                       </div>
                     ))}
                   </div>
@@ -192,14 +192,14 @@ export function GamesHubPage() {
 
               <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Gamepad2 className="h-5 w-5 text-[#123B78]" />
+                  <Gamepad2 className="h-5 w-5 text-[var(--family-muted,#123B78)]" />
                   <h2 className="font-display text-lg font-bold text-[#17243A]">Family Standings</h2>
                 </div>
                 <div className="divide-y divide-[#E3EAF3]">
                   {familyStandings.map((fam, idx) => (
                     <div key={fam.id} className="py-2.5 flex items-center justify-between text-sm">
                       <div className="flex items-center gap-3">
-                        <span className="font-mono tabular-nums text-xs font-bold text-[#123B78] w-6">#{idx + 1}</span>
+                        <span className="font-mono tabular-nums text-xs font-bold text-[var(--family-muted,#123B78)] w-6">#{idx + 1}</span>
                         <span
                           className="h-2.5 w-2.5 rounded-full"
                           style={{ backgroundColor: fam.color_hex }}
@@ -219,3 +219,5 @@ export function GamesHubPage() {
     </PageTransition>
   );
 }
+
+

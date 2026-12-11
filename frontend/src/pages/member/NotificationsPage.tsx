@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, Check } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
@@ -77,12 +77,12 @@ export function NotificationsPage() {
                 <div
                   key={n.id}
                   className={`rounded-xl border p-5 flex items-start justify-between gap-4 ${
-                    n.is_read ? 'border-[#E3EAF3] bg-white' : 'border-[#123B78]/30 bg-[#EAF1FB]/40'
+                    n.is_read ? 'border-[#E3EAF3] bg-white' : 'border-[var(--family-color,#123B78)]/30 bg-[var(--family-soft,#EAF1FB)]/40'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs text-[#526075]">
-                      <Bell className="h-3.5 w-3.5 text-[#123B78]" />
+                      <Bell className="h-3.5 w-3.5 text-[var(--family-muted,#123B78)]" />
                       <span className="capitalize font-semibold text-[#2456A4]">{n.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{new Date(n.created_at).toLocaleDateString()}</span>
@@ -90,7 +90,7 @@ export function NotificationsPage() {
                     <h3 className="font-semibold text-sm text-[#17243A]">{n.title}</h3>
                     <p className="text-sm text-[#526075]">{n.message}</p>
                     {n.action_url && (
-                      <Link to={n.action_url} className="text-xs font-semibold text-[#123B78] hover:underline inline-block pt-1">
+                      <Link to={n.action_url} className="text-xs font-semibold text-[var(--family-muted,#123B78)] hover:underline inline-block pt-1">
                         Open link
                       </Link>
                     )}
@@ -99,7 +99,7 @@ export function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => markRead(n.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[#123B78] shrink-0"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[var(--family-muted,#123B78)] shrink-0"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Mark Read
@@ -136,3 +136,4 @@ export function NotificationsPage() {
     </PageTransition>
   );
 }
+

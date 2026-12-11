@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Lock, Globe } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -81,14 +81,14 @@ export function PrayersTestimoniesPage() {
             <button
               type="button"
               onClick={() => setTab('prayers')}
-              className={`px-4 py-2 rounded-md text-xs font-semibold ${tab === 'prayers' ? 'bg-[#123B78] text-white' : 'text-[#526075]'}`}
+              className={`px-4 py-2 rounded-md text-xs font-semibold ${tab === 'prayers' ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)]' : 'text-[#526075]'}`}
             >
               Prayer Requests
             </button>
             <button
               type="button"
               onClick={() => setTab('testimonies')}
-              className={`px-4 py-2 rounded-md text-xs font-semibold ${tab === 'testimonies' ? 'bg-[#123B78] text-white' : 'text-[#526075]'}`}
+              className={`px-4 py-2 rounded-md text-xs font-semibold ${tab === 'testimonies' ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)]' : 'text-[#526075]'}`}
             >
               Testimonies
             </button>
@@ -148,7 +148,7 @@ export function PrayersTestimoniesPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A]"
+                className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
               >
                 {submitting ? 'Submitting...' : 'Submit Prayer Request'}
               </button>
@@ -165,12 +165,12 @@ export function PrayersTestimoniesPage() {
                         {p.is_private ? <Lock className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
                         {p.category} · {p.is_private ? 'Private' : 'Fellowship'}
                       </span>
-                      <span className="capitalize font-semibold text-[#123B78]">{p.status}</span>
+                      <span className="capitalize font-semibold text-[var(--family-muted,#123B78)]">{p.status}</span>
                     </div>
                     <h3 className="font-display text-base font-bold text-[#17243A]">{p.title}</h3>
                     <p className="text-sm text-[#526075]">{p.request_text}</p>
                     {p.admin_followup_note && (
-                      <p className="text-xs text-[#123B78] bg-[#F5F8FC] rounded-lg p-3 border border-[#E3EAF3]">
+                      <p className="text-xs text-[var(--family-muted,#123B78)] bg-[var(--family-soft,#F5F8FC)] rounded-lg p-3 border border-[#E3EAF3]">
                         Pastoral Note: {p.admin_followup_note}
                       </p>
                     )}
@@ -217,7 +217,7 @@ export function PrayersTestimoniesPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A]"
+                className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
               >
                 {submitting ? 'Submitting...' : 'Submit Testimony'}
               </button>
@@ -231,7 +231,7 @@ export function PrayersTestimoniesPage() {
                   <div key={t.id} className="rounded-xl border border-[#E3EAF3] bg-white p-5 space-y-2">
                     <div className="flex items-center justify-between text-xs text-[#526075]">
                       <span>{t.member_name}</span>
-                      <span className="capitalize font-semibold text-[#123B78]">{t.moderation_status}</span>
+                      <span className="capitalize font-semibold text-[var(--family-muted,#123B78)]">{t.moderation_status}</span>
                     </div>
                     <h3 className="font-display text-base font-bold text-[#17243A]">{t.title}</h3>
                     <p className="text-sm text-[#526075]">{t.story}</p>
@@ -245,3 +245,5 @@ export function PrayersTestimoniesPage() {
     </PageTransition>
   );
 }
+
+

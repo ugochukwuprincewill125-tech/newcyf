@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { BookOpen, CheckCircle2, Circle } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -77,8 +77,8 @@ export function SpiritualGrowthPage() {
                   <span className="font-mono tabular-nums">{selectedManna.devotional_date}</span>
                 </div>
                 <h2 className="font-display text-2xl font-bold text-[#17243A]">{selectedManna.title}</h2>
-                <blockquote className="rounded-lg border border-[#E3EAF3] bg-[#F5F8FC] p-4 text-sm italic text-[#123B78]">
-                  “{selectedManna.scripture_text}”
+                <blockquote className="rounded-lg border border-[#E3EAF3] bg-[var(--family-soft,#F5F8FC)] p-4 text-sm italic text-[var(--family-muted,#123B78)]">
+                  â€œ{selectedManna.scripture_text}â€
                 </blockquote>
                 <div className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#526075]">Reflection</h3>
@@ -100,8 +100,8 @@ export function SpiritualGrowthPage() {
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedManna(item)}
-                      className={`w-full text-left py-2.5 flex items-center justify-between text-sm hover:text-[#123B78] ${
-                        selectedManna?.id === item.id ? 'font-bold text-[#123B78]' : 'text-[#526075]'
+                      className={`w-full text-left py-2.5 flex items-center justify-between text-sm hover:text-[var(--family-muted,#123B78)] ${
+                        selectedManna?.id === item.id ? 'font-bold text-[var(--family-muted,#123B78)]' : 'text-[#526075]'
                       }`}
                     >
                       <span>{item.title} · {item.scripture_reference}</span>
@@ -123,11 +123,11 @@ export function SpiritualGrowthPage() {
                   <div>
                     <div className="flex items-center justify-between text-xs text-[#526075]">
                       <span className="font-semibold text-[#2456A4]">Reading Plan</span>
-                      <span className="font-mono tabular-nums font-bold text-[#123B78]">{completed}/{plan.days.length} ({pct}%)</span>
+                      <span className="font-mono tabular-nums font-bold text-[var(--family-muted,#123B78)]">{completed}/{plan.days.length} ({pct}%)</span>
                     </div>
                     <h2 className="font-display text-xl font-bold text-[#17243A] mt-1">{plan.title}</h2>
                     <p className="text-xs text-[#526075] mt-1">{plan.description}</p>
-                    <div className="w-full h-2 rounded-full bg-[#EAF1FB] mt-3 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[var(--family-soft,#EAF1FB)] mt-3 overflow-hidden">
                       <div className="h-full bg-[#123B78] transition-all" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -138,10 +138,10 @@ export function SpiritualGrowthPage() {
                         key={day.id}
                         type="button"
                         onClick={() => toggleDay(day.id)}
-                        className="w-full py-3 flex items-start gap-3 text-left hover:bg-[#F5F8FC] px-2 rounded-lg transition-colors"
+                        className="w-full py-3 flex items-start gap-3 text-left hover:bg-[var(--family-soft,#F5F8FC)] px-2 rounded-lg transition-colors"
                       >
                         {day.is_completed ? (
-                          <CheckCircle2 className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-5 w-5 text-[var(--family-muted,#123B78)] shrink-0 mt-0.5" />
                         ) : (
                           <Circle className="h-5 w-5 text-[#CBD5E1] shrink-0 mt-0.5" />
                         )}
@@ -163,3 +163,4 @@ export function SpiritualGrowthPage() {
     </PageTransition>
   );
 }
+

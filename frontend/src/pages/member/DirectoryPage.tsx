@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Search, Shield } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -56,7 +56,7 @@ export function DirectoryPage() {
               {count} fellowship members · Private contact fields are protected on the server
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs text-[#123B78] font-medium">
+          <div className="inline-flex items-center gap-1.5 text-xs text-[var(--family-muted,#123B78)] font-medium">
             <Shield className="h-4 w-4" />
             <span>Role-based contact privacy active</span>
           </div>
@@ -115,7 +115,7 @@ export function DirectoryPage() {
         ) : (
           <div className="rounded-xl border border-[#E3EAF3] bg-white overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F5F8FC] border-b border-[#E3EAF3] text-xs uppercase text-[#526075]">
+              <thead className="bg-[var(--family-soft,#F5F8FC)] border-b border-[#E3EAF3] text-xs uppercase text-[#526075]">
                 <tr>
                   <th className="px-4 py-3">Member</th>
                   <th className="px-4 py-3">Family</th>
@@ -156,7 +156,7 @@ export function DirectoryPage() {
                         <span>Private</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums font-semibold text-[#123B78]">{m.points}</td>
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums font-semibold text-[var(--family-muted,#123B78)]">{m.points}</td>
                   </tr>
                 ))}
               </tbody>
@@ -191,3 +191,4 @@ export function DirectoryPage() {
     </PageTransition>
   );
 }
+

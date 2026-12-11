@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -81,7 +81,7 @@ export function PastoralFollowUpPage() {
               Confidential member care notes and follow-up schedules. Strictly restricted to pastoral leaders and admins.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B78]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--family-muted,#123B78)]">
             <ShieldAlert className="h-4 w-4" />
             <span>Confidential Care Module</span>
           </div>
@@ -139,7 +139,7 @@ export function PastoralFollowUpPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A]"
+              className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
             >
               {submitting ? 'Saving...' : 'Create Follow-Up'}
             </button>
@@ -160,14 +160,14 @@ export function PastoralFollowUpPage() {
                       value={rec.status}
                       onChange={(e) => updateStatus(rec.id, e.target.value as 'open' | 'in_progress' | 'resolved')}
                       aria-label={`Status for ${rec.member_name}`}
-                      className="rounded-lg border border-[#E3EAF3] bg-[#F5F8FC] px-3 py-1.5 text-xs font-semibold"
+                      className="rounded-lg border border-[#E3EAF3] bg-[var(--family-soft,#F5F8FC)] px-3 py-1.5 text-xs font-semibold"
                     >
                       <option value="open">Open</option>
                       <option value="in_progress">In Progress</option>
                       <option value="resolved">Resolved</option>
                     </select>
                   </div>
-                  <p className="text-sm text-[#17243A] bg-[#F5F8FC] rounded-lg p-3.5 border border-[#E3EAF3]">
+                  <p className="text-sm text-[#17243A] bg-[var(--family-soft,#F5F8FC)] rounded-lg p-3.5 border border-[#E3EAF3]">
                     {rec.private_notes}
                   </p>
                   {rec.follow_up_date && (
@@ -191,3 +191,5 @@ export function PastoralFollowUpPage() {
     </PageTransition>
   );
 }
+
+

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/auth.service';
+import { getAccessToken, getRefreshToken } from '../services/api';
 import type { AuthUser } from '../types';
 
 interface AuthContextValue {
@@ -29,6 +30,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
+    // Avoid noisy 401s on first load when there is no session.
+    if (!getAccessToken() && !getRefreshToken()) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const me = await authService.me();
       setUser(me);

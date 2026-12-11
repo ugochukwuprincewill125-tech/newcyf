@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Cake, Heart } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -72,7 +72,7 @@ export function CelebrationsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
-              <div className="flex items-center gap-2 text-[#123B78]">
+              <div className="flex items-center gap-2 text-[var(--family-muted,#123B78)]">
                 <Cake className="h-5 w-5" />
                 <h2 className="font-display text-lg font-bold text-[#17243A]">Birthdays in {MONTHS[month - 1]}</h2>
               </div>
@@ -89,7 +89,7 @@ export function CelebrationsPage() {
                         <p className="font-semibold text-sm text-[#17243A]">{b.member_name}</p>
                         <p className="text-xs text-[#526075]">{b.family_name || 'CYF Member'}</p>
                       </div>
-                      <span className="font-mono text-xs font-bold text-[#123B78] tabular-nums">
+                      <span className="font-mono text-xs font-bold text-[var(--family-muted,#123B78)] tabular-nums">
                         {MONTHS[b.month - 1]} {b.day}
                       </span>
                     </div>
@@ -99,7 +99,7 @@ export function CelebrationsPage() {
             </div>
 
             <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
-              <div className="flex items-center gap-2 text-[#123B78]">
+              <div className="flex items-center gap-2 text-[var(--family-muted,#123B78)]">
                 <Heart className="h-5 w-5" />
                 <h2 className="font-display text-lg font-bold text-[#17243A]">Wedding Anniversaries in {MONTHS[month - 1]}</h2>
               </div>
@@ -116,7 +116,7 @@ export function CelebrationsPage() {
                         <p className="font-semibold text-sm text-[#17243A]">{a.member_name}</p>
                         <p className="text-xs text-[#526075]">{a.family_name || 'CYF Member'}</p>
                       </div>
-                      <span className="font-mono text-xs font-bold text-[#123B78] tabular-nums">
+                      <span className="font-mono text-xs font-bold text-[var(--family-muted,#123B78)] tabular-nums">
                         {MONTHS[a.month - 1]} {a.day}
                       </span>
                     </div>
@@ -130,3 +130,4 @@ export function CelebrationsPage() {
     </PageTransition>
   );
 }
+

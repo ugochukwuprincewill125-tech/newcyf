@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
   QrCode,
-  Calendar,
   BookOpen,
   Gamepad2,
   HeartHandshake,
@@ -18,9 +17,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useFamilyTheme } from '../context/FamilyThemeContext';
 
 export function DashboardLayout() {
   const { user, isAdmin, isPastoral, logout } = useAuth();
+  const { theme, cssVars, hasFamily } = useFamilyTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -44,12 +45,23 @@ export function DashboardLayout() {
   const navContent = (
     <div className="flex flex-col h-full">
       <div className="px-5 py-5 border-b border-[#E3EAF3]">
-        <Link to="/" className="font-display text-lg font-extrabold text-[#123B78] tracking-tight block">
+        <Link to="/" className="font-display text-xl font-extrabold text-[#123B78] tracking-tight block">
           CYF AVMCC
         </Link>
-        <p className="text-xs text-[#526075] mt-1 truncate">
-          {user?.first_name} {user?.last_name} · {user?.family_name || 'Fellowship Member'}
+        <p className="text-xs text-[#526075] mt-1.5 truncate">
+          {user?.first_name} {user?.last_name}
         </p>
+        {user?.family_name ? (
+          <span
+            className="mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[11px] font-semibold border"
+            style={{ backgroundColor: theme.soft, color: theme.mutedText, borderColor: theme.border }}
+          >
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.color }} aria-hidden="true" />
+            <span className="truncate">{user.family_name}</span>
+          </span>
+        ) : (
+          <p className="text-[11px] text-[#7A8798] mt-2">Fellowship Member</p>
+        )}
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Member portal navigation">
@@ -62,15 +74,24 @@ export function DashboardLayout() {
               end={item.end}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                `group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap border-l-2 ${
                   isActive
-                    ? 'bg-[#123B78] text-white'
-                    : 'text-[#526075] hover:bg-[#EAF1FB] hover:text-[#123B78]'
+                    ? 'text-[#0F2F63]'
+                    : 'text-[#526075] hover:bg-[#F5F8FC] hover:text-[#123B78] border-l-transparent'
                 }`
               }
+              style={({ isActive }) =>
+                isActive
+                  ? { backgroundColor: theme.soft, borderLeftColor: theme.color, color: theme.mutedText }
+                  : undefined
+              }
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
+                  <span className="truncate">{item.label}</span>
+                </>
+              )}
             </NavLink>
           );
         })}
@@ -80,9 +101,12 @@ export function DashboardLayout() {
             to="/dashboard/pastoral"
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                isActive ? 'bg-[#123B78] text-white' : 'text-[#526075] hover:bg-[#EAF1FB] hover:text-[#123B78]'
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap border-l-2 ${
+                isActive ? '' : 'text-[#526075] hover:bg-[#F5F8FC] hover:text-[#123B78] border-l-transparent'
               }`
+            }
+            style={({ isActive }) =>
+              isActive ? { backgroundColor: theme.soft, borderLeftColor: theme.color, color: theme.mutedText } : undefined
             }
           >
             <HeartHandshake className="h-4 w-4 shrink-0" />
@@ -95,7 +119,7 @@ export function DashboardLayout() {
             to="/admin"
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap mt-2 ${
                 isActive ? 'bg-[#123B78] text-white' : 'text-[#123B78] bg-[#EAF1FB]/70 hover:bg-[#EAF1FB]'
               }`
             }
@@ -127,7 +151,7 @@ export function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] text-[#17243A] flex">
+    <div className="min-h-screen bg-[#F6F8FB] text-[#17243A] flex" style={cssVars}>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 bg-white border-r border-[#E3EAF3] sticky top-0 h-screen">
         {navContent}
@@ -153,7 +177,7 @@ export function DashboardLayout() {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="lg:hidden bg-white border-b border-[#E3EAF3] px-4 h-14 flex items-center justify-between sticky top-0 z-30">
+        <header className="lg:hidden bg-white/95 backdrop-blur border-b border-[#E3EAF3] px-4 h-14 flex items-center justify-between sticky top-0 z-30">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -163,10 +187,16 @@ export function DashboardLayout() {
             <Menu className="h-5 w-5" />
           </button>
           <span className="font-display font-bold text-[#123B78]">CYF Portal</span>
-          <Link to="/dashboard/attendance" className="text-xs font-semibold text-[#123B78]">
+          <Link
+            to="/dashboard/attendance"
+            className="text-xs font-semibold px-2.5 py-1.5 rounded-md"
+            style={{ color: theme.mutedText, backgroundColor: theme.soft }}
+          >
             QR Check-In
           </Link>
         </header>
+        {/* subtle family accent bar */}
+        <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, ${theme.color} 0%, ${theme.color} 28%, #123B78 28%, #123B78 100%)` }} aria-hidden="true" />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
           <Outlet />
         </main>

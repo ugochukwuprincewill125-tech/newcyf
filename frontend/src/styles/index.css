@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -24,9 +24,15 @@
     scroll-behavior: smooth;
   }
 
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.01em;
   }
 
   .tabular-nums {
@@ -36,6 +42,26 @@
   *:focus-visible {
     outline: 2px solid #3976D5;
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #123B78;
+    color: #fff;
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply bg-white rounded-2xl border border-[#E3EAF3] shadow-[0_1px_2px_rgba(8,29,58,0.04)];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] transition-all duration-200 shadow-sm;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[#D5E2F2] bg-white text-[#123B78] text-sm font-semibold hover:bg-[#F5F8FC] transition-all duration-200;
+  }
+  .section-kicker {
+    @apply text-xs font-semibold tracking-[0.18em] uppercase text-[#2456A4];
   }
 }
 

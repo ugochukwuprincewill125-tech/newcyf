@@ -43,10 +43,12 @@ export function InteractiveCard({
   children,
   className = '',
   onClick,
+  style,
 }: {
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
+  style?: React.CSSProperties;
 }) {
   const reduced = useReducedMotion();
   return (
@@ -55,6 +57,7 @@ export function InteractiveCard({
       transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
       onClick={onClick}
       className={className}
+      style={style}
     >
       {children}
     </motion.div>
