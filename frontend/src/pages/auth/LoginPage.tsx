@@ -8,6 +8,8 @@ import { authService } from '../../services/auth.service';
 import { extractApiError } from '../../services/api';
 import { validateEmail } from '../../utils/validation';
 
+const REMEMBERED_EMAIL_KEY = 'cyf_remembered_email';
+
 export function LoginPage() {
   const { login, setUserDirect } = useAuth();
   const { showToast } = useToast();
@@ -19,7 +21,8 @@ export function LoginPage() {
     passcode_configured: false,
   });
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem(REMEMBERED_EMAIL_KEY) || '');
+  const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem(REMEMBERED_EMAIL_KEY)));
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -57,6 +60,11 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(email.trim(), password);
+      if (rememberMe) {
+        localStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim());
+      } else {
+        localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+      }
       showToast(`Welcome back, ${user.first_name || user.username}.`, 'success');
       navigate(user.role === 'admin' || user.role === 'super_admin' ? '/admin' : '/dashboard');
     } catch (err) {
@@ -172,6 +180,7 @@ export function LoginPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ubongudoekpoernest@gmail.com"
                     className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
                   />
                   <p className="mt-1 text-[11px] text-[#526075]">Use the email you used to register your account.</p>
@@ -187,6 +196,7 @@ export function LoginPage() {
                       autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 pr-11 text-sm"
                     />
                     <button
@@ -200,7 +210,17 @@ export function LoginPage() {
                   </div>
                   <p className="mt-1 text-[11px] text-[#526075]">Enter your password. Click the eye icon to show it.</p>
                 </div>
-                <div className="text-right text-xs">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <label htmlFor="remember-me" className="inline-flex items-center gap-2 text-[#526075] cursor-pointer select-none">
+                    <input
+                      id="remember-me"
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="h-4 w-4 rounded border-[#CBD7E6] text-[#123B78] focus:ring-[#123B78]"
+                    />
+                    Remember me
+                  </label>
                   <button
                     type="button"
                     onClick={() => switchMode('reset')}
@@ -246,6 +266,7 @@ export function LoginPage() {
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      placeholder="ubongudoekpoernest@gmail.com"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
                     />
                     <p className="mt-1 text-[11px] text-[#526075]">
@@ -281,6 +302,7 @@ export function LoginPage() {
                       type="text"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="Ernest"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
                     <p className="mt-1 text-[11px] text-[#526075]">Your first name.</p>
@@ -291,6 +313,7 @@ export function LoginPage() {
                       type="text"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Prince"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
                     <p className="mt-1 text-[11px] text-[#526075]">Your last name.</p>
@@ -302,6 +325,7 @@ export function LoginPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      placeholder="ubongudoekpoernest@gmail.com"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
                     <p className="mt-1 text-[11px] text-[#526075]">You will sign in with this email.</p>

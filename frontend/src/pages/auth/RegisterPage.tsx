@@ -149,6 +149,7 @@ export function RegisterPage() {
                     id="reg-first"
                     type="text"
                     autoComplete="given-name"
+                    placeholder="Ernest"
                     value={form.first_name}
                     onChange={(e) => setField('first_name', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
@@ -163,6 +164,7 @@ export function RegisterPage() {
                     id="reg-last"
                     type="text"
                     autoComplete="family-name"
+                    placeholder="Prince"
                     value={form.last_name}
                     onChange={(e) => setField('last_name', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
@@ -180,6 +182,7 @@ export function RegisterPage() {
                     id="reg-email"
                     type="email"
                     autoComplete="email"
+                    placeholder="ubongudoekpoernest@gmail.com"
                     value={form.email}
                     onChange={(e) => setField('email', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
@@ -196,12 +199,12 @@ export function RegisterPage() {
                     inputMode="numeric"
                     autoComplete="tel-national"
                     maxLength={11}
-                    placeholder="08031234567"
+                    placeholder="09025968416"
                     value={form.phone}
                     onChange={(e) => handlePhoneChange(e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
                   />
-                  <p className="mt-1 text-[11px] text-[#6B7C93]">11 digits, e.g. 08031234567.</p>
+                  <p className="mt-1 text-[11px] text-[#6B7C93]">11 digits, e.g. 09025968416.</p>
                 </div>
               </div>
 
@@ -270,6 +273,7 @@ export function RegisterPage() {
                     id="reg-password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
+                    placeholder="Enter your password"
                     value={form.password}
                     onChange={(e) => setField('password', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 pr-11 text-sm focus:border-[#3976D5] focus:ring-0"
@@ -297,6 +301,7 @@ export function RegisterPage() {
                     id="reg-confirm-password"
                     type={showConfirmPassword ? 'text' : 'password'}
                     autoComplete="new-password"
+                    placeholder="Type the same password again"
                     value={form.confirm_password}
                     onChange={(e) => setField('confirm_password', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 pr-11 text-sm focus:border-[#3976D5] focus:ring-0"
