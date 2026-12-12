@@ -122,6 +122,27 @@ uploads on the local filesystem under `MEDIA_ROOT`. Set both (plus
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_S3_REGION_NAME`) to route
 uploads to a Supabase Storage bucket via the S3-compatible API.
 
+## Deploying to Render
+
+This repository is a monorepo, so set Render's **Root Directory** to `backend`.
+
+| Setting | Value |
+| --- | --- |
+| Build Command | `./build.sh` |
+| Start Command | `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT` |
+| Health Check Path | `/api/v1/health/` |
+
+Set at least `DJANGO_SECRET_KEY` and `DATABASE_URL` in the Render dashboard.
+`RENDER_EXTERNAL_HOSTNAME` is provided by Render and is added to `ALLOWED_HOSTS`
+automatically, so `DJANGO_ALLOWED_HOSTS` only needs custom domains. Also set
+`CORS_ALLOWED_ORIGINS` to your frontend URL and `CSRF_TRUSTED_ORIGINS` to your
+API URL (for example `https://newcyf.onrender.com`).
+
+If Render's health check points at a Django endpoint and every request returns
+`400 Bad Request`, the `Host` header is not in `ALLOWED_HOSTS`. Use
+`/api/v1/health/` as the health check path; it returns `{"status": "ok"}` without
+touching the database.
+
 ## Running Tests
 
 ```bash

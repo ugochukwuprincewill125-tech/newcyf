@@ -4,7 +4,10 @@ from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
 
+from .views import health
+
 urlpatterns = [
+    path("api/v1/health/", health, name="health"),
     path("django-admin/", admin.site.urls),
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("api/v1/members/", include("apps.members.urls")),

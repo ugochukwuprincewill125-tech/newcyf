@@ -59,6 +59,7 @@ Key environment variables in `backend/.env`:
 DJANGO_SECRET_KEY=replace-with-strong-random-key
 DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,your-domain.com
+# On Render, RENDER_EXTERNAL_HOSTNAME is added automatically.
 DATABASE_URL=postgresql://postgres.<PROJECT_REF>:<DB_PASSWORD>@aws-0-<REGION>.pooler.supabase.com:6543/postgres?sslmode=require
 USE_SUPABASE_POOLER=True
 DB_SSLMODE=require

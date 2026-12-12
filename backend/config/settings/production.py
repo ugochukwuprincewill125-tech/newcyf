@@ -4,6 +4,14 @@ from .base import *  # noqa: F401, F403
 
 DEBUG = False
 
+# Render injects RENDER_EXTERNAL_HOSTNAME (for example
+# "newcyf-api.onrender.com") for every web service. Add it automatically so
+# Render's health checks and API requests are not rejected by Django with
+# "400 Bad Request" (DisallowedHost) when DJANGO_ALLOWED_HOSTS is unset.
+_render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+
 # Render (and Vercel) end HTTPS at their proxy and forward the request as HTTP
 # with an X-Forwarded-Proto header. Without this line SECURE_SSL_REDIRECT
 # causes an endless redirect loop.
