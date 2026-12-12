@@ -34,7 +34,11 @@ class PrayerRequestViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = PrayerRequest.objects.select_related("member__profile__family").all()
         user = self.request.user
-        if getattr(user, "role", None) in PASTORAL_ROLES or getattr(user, "is_superuser", False):
+        if (
+            getattr(user, "role", None) in PASTORAL_ROLES
+            or getattr(user, "is_superuser", False)
+            or getattr(user, "is_staff", False)
+        ):
             return queryset
         return queryset.filter(Q(member=user) | Q(is_private=False))
 

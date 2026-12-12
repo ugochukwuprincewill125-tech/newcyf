@@ -2,17 +2,24 @@ import csv
 import re
 import secrets
 from datetime import timedelta
+from io import BytesIO
 from urllib.parse import parse_qs, urlparse
+from xml.sax.saxutils import escape
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.http import HttpResponse
 from django.utils import timezone
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from apps.accounts.permissions import LEADER_ROLES, IsApprovedMember, IsLeaderOrAdmin
+from apps.accounts.permissions import LEADER_ROLES, IsAdminRole, IsApprovedMember, IsLeaderOrAdmin
 from apps.accounts.services import log_audit_event
 from .models import AttendanceRecord, AttendanceSession, ServiceType
 from .serializers import AttendanceRecordSerializer, AttendanceSessionSerializer, ServiceTypeSerializer
@@ -83,6 +90,10 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ["list", "retrieve", "check_in", "checkin", "my_history"]:
             return [IsApprovedMember()]
+        # Deleting a session also deletes its attendance history, so keep that
+        # to administrators only.
+        if self.action == "destroy":
+            return [IsAdminRole()]
         return [IsLeaderOrAdmin()]
 
     def perform_create(self, serializer):
@@ -235,7 +246,7 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
         response["Content-Disposition"] = f'attachment; filename="attendance-{session.id}.csv"'
         writer = csv.writer(response)
         writer.writerow(["Member", "Email", "Family", "Method", "Checked In At"])
-        for record in session.records.select_related("member", "family"):
+        for record in session.records.select_related("member", "family").order_by("checked_in_at"):
             writer.writerow(
                 [
                     record.member.get_full_name() or record.member.email,
@@ -245,4 +256,160 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
                     record.checked_in_at.isoformat(),
                 ]
             )
+        return response
+
+    @action(detail=True, methods=["get"], url_path="export-pdf")
+    def export_pdf(self, request, pk=None):
+        session = self.get_object()
+        records = list(
+            session.records.select_related("member", "family").order_by("checked_in_at")
+        )
+
+        buffer = BytesIO()
+        page_size = landscape(A4)
+        doc = SimpleDocTemplate(
+            buffer,
+            pagesize=page_size,
+            leftMargin=14 * mm,
+            rightMargin=14 * mm,
+            topMargin=14 * mm,
+            bottomMargin=16 * mm,
+            title=f"Attendance - {session.title}",
+            author="CYF AVMCC",
+        )
+
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            "AttendanceTitle",
+            parent=styles["Title"],
+            fontName="Helvetica-Bold",
+            fontSize=18,
+            leading=22,
+            textColor=colors.HexColor("#123B78"),
+            alignment=0,
+            spaceAfter=4,
+        )
+        service_style = ParagraphStyle(
+            "AttendanceService",
+            parent=styles["Heading2"],
+            fontName="Helvetica-Bold",
+            fontSize=13,
+            leading=17,
+            textColor=colors.HexColor("#17243A"),
+            spaceAfter=3,
+        )
+        meta_style = ParagraphStyle(
+            "AttendanceMeta",
+            parent=styles["Normal"],
+            fontName="Helvetica",
+            fontSize=9,
+            leading=13,
+            textColor=colors.HexColor("#526075"),
+            spaceAfter=2,
+        )
+        cell_style = ParagraphStyle(
+            "AttendanceCell",
+            parent=styles["Normal"],
+            fontName="Helvetica",
+            fontSize=9,
+            leading=11.5,
+            textColor=colors.HexColor("#17243A"),
+        )
+        header_style = ParagraphStyle(
+            "AttendanceHeader",
+            parent=cell_style,
+            fontName="Helvetica-Bold",
+            textColor=colors.white,
+        )
+
+        generated_at = timezone.localtime().strftime("%d %B %Y, %I:%M %p")
+        story = [
+            Paragraph("CYF AVMCC Attendance Report", title_style),
+            Paragraph(escape(session.title), service_style),
+            Paragraph(
+                f"{escape(session.service_type.name)} &nbsp;·&nbsp; "
+                f"{session.session_date.strftime('%A, %d %B %Y')} &nbsp;·&nbsp; "
+                f"Status: {session.status.title()} &nbsp;·&nbsp; "
+                f"Present: {len(records)}",
+                meta_style,
+            ),
+            Paragraph(f"Generated {generated_at}", meta_style),
+            Spacer(1, 8),
+        ]
+
+        if records:
+            data = [
+                [
+                    Paragraph("#", header_style),
+                    Paragraph("Member", header_style),
+                    Paragraph("Email", header_style),
+                    Paragraph("Family", header_style),
+                    Paragraph("Method", header_style),
+                    Paragraph("Checked in", header_style),
+                ]
+            ]
+            for index, record in enumerate(records, start=1):
+                data.append(
+                    [
+                        Paragraph(str(index), cell_style),
+                        Paragraph(escape(record.member.get_full_name() or record.member.username), cell_style),
+                        Paragraph(escape(record.member.email), cell_style),
+                        Paragraph(escape(record.family.name if record.family else "-"), cell_style),
+                        Paragraph(escape(record.method.replace("_", " ").title()), cell_style),
+                        Paragraph(timezone.localtime(record.checked_in_at).strftime("%I:%M %p"), cell_style),
+                    ]
+                )
+
+            table = Table(
+                data,
+                colWidths=[10 * mm, 55 * mm, 85 * mm, 40 * mm, 28 * mm, 35 * mm],
+                repeatRows=1,
+                hAlign="LEFT",
+            )
+            table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#123B78")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F5F8FC")]),
+                        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D7E3F3")),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                        ("TOPPADDING", (0, 0), (-1, -1), 4),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ]
+                )
+            )
+            story.append(table)
+        else:
+            story.append(
+                Paragraph(
+                    "No attendance records were marked for this service.",
+                    meta_style,
+                )
+            )
+
+        def draw_footer(canvas, document):
+            canvas.saveState()
+            canvas.setStrokeColor(colors.HexColor("#D7E3F3"))
+            canvas.setLineWidth(0.4)
+            canvas.line(14 * mm, 12 * mm, page_size[0] - 14 * mm, 12 * mm)
+            canvas.setFont("Helvetica", 7.5)
+            canvas.setFillColor(colors.HexColor("#526075"))
+            canvas.drawString(14 * mm, 8 * mm, "Christian Youth Fellowship, AVMCC")
+            canvas.drawRightString(
+                page_size[0] - 14 * mm,
+                8 * mm,
+                f"Page {document.page}",
+            )
+            canvas.restoreState()
+
+        doc.build(story, onFirstPage=draw_footer, onLaterPages=draw_footer)
+
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "-", session.title).strip("-").lower()
+        filename = f"attendance-{slug or 'service'}-{session.session_date.isoformat()}.pdf"
+        log_audit_event(request.user, "attendance.export_pdf", "AttendanceSession", session.id)
+        response = HttpResponse(buffer.getvalue(), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
         return response

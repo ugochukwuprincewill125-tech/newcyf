@@ -27,7 +27,7 @@ const MISSING_LABELS: Record<string, string> = {
 };
 
 export function DashboardLayout() {
-  const { user, isPastoral, logout } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, cssVars, familyLabel } = useFamilyTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -146,22 +146,6 @@ export function DashboardLayout() {
             </NavLink>
           );
         })}
-
-        {isPastoral && (
-          <NavLink
-            to="/dashboard/pastoral"
-            onClick={() => setSidebarOpen(false)}
-            className={({ isActive }) => navLinkClass(isActive)}
-          >
-            {({ isActive }) => (
-              <>
-                <HeartHandshake className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
-                <span className="truncate">Pastoral Follow-Up</span>
-              </>
-            )}
-          </NavLink>
-        )}
-
 
       </nav>
 

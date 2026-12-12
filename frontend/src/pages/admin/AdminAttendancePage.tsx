@@ -10,9 +10,11 @@ import {
   Radio,
   RefreshCw,
   StopCircle,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
 import { attendanceService, type AttendanceRecordItem, type ServiceTypeItem } from '../../services/attendance.service';
@@ -51,6 +53,8 @@ export function AdminAttendancePage() {
   const [error, setError] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AttendanceSession | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [regenMinutes, setRegenMinutes] = useState('60');
   const [, setTick] = useState(0);
   const expiredRef = useRef<number | null>(null);
@@ -234,6 +238,48 @@ export function AdminAttendancePage() {
       showToast(extractApiError(err, 'Unable to close check-in.'), 'error');
     } finally {
       setBusy(null);
+    }
+  };
+
+  const downloadPdf = async () => {
+    if (!selected) return;
+    setBusy('pdf');
+    try {
+      const { blob, filename } = await attendanceService.downloadSessionPdf(selected.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('Attendance PDF downloaded.', 'success');
+    } catch (err) {
+      showToast(extractApiError(err, 'Could not download the attendance PDF.'), 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const confirmDeleteSession = async () => {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
+    try {
+      await attendanceService.deleteSession(deleteTarget.id);
+      const remaining = sessions.filter((item) => item.id !== deleteTarget.id);
+      const next = remaining.find((item) => item.is_open) ?? remaining[0] ?? null;
+      setSessions(remaining);
+      setSelectedId(next?.id ?? null);
+      setRecords([]);
+      setRecordsUpdatedAt(null);
+      setDeleteTarget(null);
+      showToast('Attendance service deleted.', 'success');
+      void load(next?.id);
+    } catch (err) {
+      showToast(extractApiError(err, 'Could not delete the attendance service.'), 'error');
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -530,6 +576,14 @@ export function AdminAttendancePage() {
                             {busy === 'close' ? 'Closing...' : 'Close check-in now'}
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(selected)}
+                          disabled={deleteBusy}
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E6B8C4] bg-white px-3 py-2 text-xs font-semibold text-[#9F1239] hover:bg-[#FCECEC] disabled:opacity-60"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Delete service
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -544,17 +598,28 @@ export function AdminAttendancePage() {
                         {records.length}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-[#526075]">
-                      {selected.is_open ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
-                          <Radio className="h-3 w-3 animate-pulse" />
-                          Live · updates every 5s
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
-                          <CheckCircle2 className="h-3 w-3" /> Final list
-                        </span>
-                      )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={downloadPdf}
+                        disabled={busy === 'pdf'}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#D7E3F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#123B78] hover:bg-[#F5F8FC] disabled:opacity-60"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {busy === 'pdf' ? 'Preparing PDF...' : 'Download PDF'}
+                      </button>
+                      <div className="flex items-center gap-2 text-[11px] text-[#526075]">
+                        {selected.is_open ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+                            <Radio className="h-3 w-3 animate-pulse" />
+                            Live · updates every 5s
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
+                            <CheckCircle2 className="h-3 w-3" /> Final list
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   {recordsUpdatedAt && (
@@ -608,6 +673,23 @@ export function AdminAttendancePage() {
             )}
           </div>
         </div>
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete attendance service?"
+          message={
+            <>
+              This permanently deletes <strong>{deleteTarget?.title}</strong> and its attendance records
+              {deleteTarget ? ` (${deleteTarget.total_present})` : ''}. This action cannot be undone.
+            </>
+          }
+          confirmLabel="Delete service"
+          busy={deleteBusy}
+          onConfirm={confirmDeleteSession}
+          onClose={() => {
+            if (!deleteBusy) setDeleteTarget(null);
+          }}
+        />
       </div>
     </PageTransition>
   );

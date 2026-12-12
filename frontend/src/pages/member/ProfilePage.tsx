@@ -47,8 +47,8 @@ export function ProfilePage() {
         family_name: p.family_name || 'Unassigned',
         membership_status: p.membership_status || 'active',
       });
-    } catch {
-      setError('Unable to load your profile.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load your profile.'));
     } finally {
       setLoading(false);
     }

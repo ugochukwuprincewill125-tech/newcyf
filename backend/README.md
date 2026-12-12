@@ -122,6 +122,22 @@ uploads on the local filesystem under `MEDIA_ROOT`. Set both (plus
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_S3_REGION_NAME`) to route
 uploads to a Supabase Storage bucket via the S3-compatible API.
 
+For Render deployments this is effectively required, because the local disk is
+ephemeral. Create a bucket under **Supabase -> Storage**, generate keys under
+**Storage -> S3 access**, then set:
+
+```env
+SUPABASE_S3_ENDPOINT_URL=https://<PROJECT_REF>.supabase.co/storage/v1/s3
+SUPABASE_STORAGE_BUCKET=<bucket-name>
+AWS_ACCESS_KEY_ID=<access-key-id>
+AWS_SECRET_ACCESS_KEY=<secret-access-key>
+AWS_S3_REGION_NAME=<project-region>
+```
+
+Django then returns cloud URLs for uploaded files and `/media/` is no longer
+used. Make the bucket public (or keep signed URLs enabled) so `<img>` tags can
+load the files.
+
 ## Deploying to Render
 
 This repository is a monorepo, so set Render's **Root Directory** to `backend`.
@@ -142,6 +158,13 @@ If Render's health check points at a Django endpoint and every request returns
 `400 Bad Request`, the `Host` header is not in `ALLOWED_HOSTS`. Use
 `/api/v1/health/` as the health check path; it returns `{"status": "ok"}` without
 touching the database.
+
+Uploaded images (family banners, gallery items, event banners, portraits, member
+avatars) are written to Render's local disk by default. That disk is wiped on
+every deploy and restart, so configure **Supabase Storage** (section 7) or mount
+a Render persistent disk at `backend/media`. Images uploaded on your laptop live
+in `backend/media/`, which is git-ignored and never transferred by a deploy, so
+re-upload them after enabling cloud storage.
 
 ## Running Tests
 

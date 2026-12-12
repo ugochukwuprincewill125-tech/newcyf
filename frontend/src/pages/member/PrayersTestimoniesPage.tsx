@@ -26,8 +26,8 @@ export function PrayersTestimoniesPage() {
       const [p, t] = await Promise.all([contentService.listPrayers(), contentService.listTestimonies()]);
       setPrayers(p);
       setTestimonies(t);
-    } catch {
-      setError('Unable to load prayer requests and testimonies.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load prayer requests and testimonies.'));
     } finally {
       setLoading(false);
     }

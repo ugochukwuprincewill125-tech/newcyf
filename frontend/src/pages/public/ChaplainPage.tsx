@@ -60,7 +60,7 @@ export function ChaplainPage() {
               <div className="lg:col-span-5">
                 <div className="aspect-[3/4] rounded-xl overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC]">
                   <ImageWithFallback
-                    src={chaplain.portrait_url || '/src/assets/images/chaplain_portrait_1796881309696.jpg'}
+                    src={chaplain.portrait_url || '/images/chaplain_portrait_1796881309696.jpg'}
                     alt={chaplain.full_name}
                     className="w-full h-full object-cover"
                   />

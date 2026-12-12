@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
+import { resolveImageUrl } from '../../utils/media';
 
 interface ImageWithFallbackProps {
   src?: string | null;
@@ -10,8 +11,13 @@ interface ImageWithFallbackProps {
 
 export function ImageWithFallback({ src, alt, className = '', fallbackLabel }: ImageWithFallbackProps) {
   const [failed, setFailed] = useState(false);
+  const resolved = resolveImageUrl(src);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolved]);
+
+  if (!resolved || failed) {
     return (
       <div
         role="img"
@@ -28,7 +34,7 @@ export function ImageWithFallback({ src, alt, className = '', fallbackLabel }: I
 
   return (
     <img
-      src={src}
+      src={resolved}
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"

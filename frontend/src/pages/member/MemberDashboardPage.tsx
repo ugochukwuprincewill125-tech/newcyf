@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFamilyTheme } from '../../context/FamilyThemeContext';
 import { contentService } from '../../services/content.service';
 import { eventService } from '../../services/event.service';
+import { extractApiError } from '../../services/api';
 import { getFamilyPresetBySlug } from '../../theme/familyTheme';
 import type { AnnouncementItem, DailyMannaItem, EventItem } from '../../types';
 
@@ -50,8 +51,8 @@ export function MemberDashboardPage() {
       setManna(mannaList[0] || null);
       setEvents(evList.slice(0, 3));
       setAnnouncements(annList.slice(0, 3));
-    } catch {
-      setError('Unable to load your dashboard right now.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load your dashboard right now.'));
     } finally {
       setLoading(false);
     }

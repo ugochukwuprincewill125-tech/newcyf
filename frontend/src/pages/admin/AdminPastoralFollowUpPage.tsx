@@ -8,7 +8,7 @@ import { memberService } from '../../services/member.service';
 import { extractApiError } from '../../services/api';
 import type { MemberDirectoryEntry, PastoralRecord } from '../../types';
 
-export function PastoralFollowUpPage() {
+export function AdminPastoralFollowUpPage() {
   const { showToast } = useToast();
   const [records, setRecords] = useState<PastoralRecord[]>([]);
   const [members, setMembers] = useState<MemberDirectoryEntry[]>([]);
@@ -27,8 +27,8 @@ export function PastoralFollowUpPage() {
       ]);
       setRecords(recs);
       setMembers(dir.results);
-    } catch {
-      setError('Access restricted to authorized pastoral leaders and administrators.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load pastoral follow-up records.'));
     } finally {
       setLoading(false);
     }
@@ -81,7 +81,7 @@ export function PastoralFollowUpPage() {
               Confidential member care notes and follow-up schedules. Strictly restricted to pastoral leaders and admins.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--family-muted,#123B78)]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B78]">
             <ShieldAlert className="h-4 w-4" />
             <span>Confidential Care Module</span>
           </div>

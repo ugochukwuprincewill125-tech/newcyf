@@ -3,6 +3,7 @@ import { Cake, Heart } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
+import { extractApiError } from '../../services/api';
 
 interface CelebrationItem {
   member_name: string;
@@ -30,8 +31,8 @@ export function CelebrationsPage() {
       const res = await contentService.getCelebrations(m);
       setBirthdays(res.birthdays);
       setAnniversaries(res.anniversaries);
-    } catch {
-      setError('Unable to load celebrations calendar.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load celebrations calendar.'));
     } finally {
       setLoading(false);
     }

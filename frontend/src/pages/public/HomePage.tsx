@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ArrowRight, Calendar, MapPin } from 'lucide-react';
 import { EditorialReveal, InteractiveCard, PageTransition } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
+import { resolveFamilyImage } from '../../utils/media';
 import { LoadingSkeleton, ErrorState } from '../../components/ui/StateViews';
 import { familyService } from '../../services/family.service';
 import { eventService } from '../../services/event.service';
@@ -70,7 +71,7 @@ export function HomePage() {
       <section className="relative min-h-[88vh] flex items-end bg-[#081D3A] text-white overflow-hidden">
         <div ref={heroImgRef} className="absolute inset-0 will-change-transform">
           <ImageWithFallback
-            src="/src/assets/images/hero_cyf_fellowship_1796881309648.jpg"
+            src="/images/hero_cyf_fellowship_1796881309648.jpg"
             alt="Christian Youth Fellowship AVMCC sanctuary worship gathering"
             className="w-full h-full object-cover"
           />
@@ -135,7 +136,7 @@ export function HomePage() {
             <div className="lg:col-span-7">
               <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
                 <ImageWithFallback
-                  src="/src/assets/images/about_cyf_community_1796881313058.jpg"
+                  src="/images/about_cyf_community_1796881313058.jpg"
                   alt="CYF AVMCC youth studying Scripture together in small groups"
                   className="w-full h-full object-cover"
                 />
@@ -164,7 +165,7 @@ export function HomePage() {
               <div className="lg:col-span-5">
                 <div className="aspect-[3/4] max-w-md mx-auto lg:mx-0 rounded-xl overflow-hidden border border-white/15">
                   <ImageWithFallback
-                    src={chaplain.portrait_url || '/src/assets/images/chaplain_portrait_1796881309696.jpg'}
+                    src={chaplain.portrait_url || '/images/chaplain_portrait_1796881309696.jpg'}
                     alt={chaplain.full_name}
                     className="w-full h-full object-cover"
                   />
@@ -237,7 +238,7 @@ export function HomePage() {
                 >
                   <div className="sm:w-44 h-48 sm:h-auto shrink-0 overflow-hidden bg-[#EAF1FB]">
                     <ImageWithFallback
-                      src={fam.banner_image}
+                      src={resolveFamilyImage(fam.banner_image, fam.slug)}
                       alt={fam.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

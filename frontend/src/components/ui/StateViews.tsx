@@ -31,10 +31,15 @@ export function EmptyState({
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const displayMessage = offline
+    ? 'No internet connection. Please check your connection and try again.'
+    : message;
+
   return (
-    <div className="rounded-lg border border-red-200 bg-red-50/70 px-6 py-8 text-center">
+    <div className="rounded-lg border border-red-200 bg-red-50/70 px-6 py-8 text-center" role="alert">
       <AlertTriangle className="h-7 w-7 text-red-600 mx-auto mb-2" />
-      <p className="text-sm font-medium text-red-900">{message}</p>
+      <p className="text-sm font-medium text-red-900">{displayMessage}</p>
       {onRetry && (
         <button
           type="button"

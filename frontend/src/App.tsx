@@ -36,7 +36,6 @@ import { SpiritualGrowthPage } from './pages/member/SpiritualGrowthPage';
 import { PrayersTestimoniesPage } from './pages/member/PrayersTestimoniesPage';
 import { CelebrationsPage } from './pages/member/CelebrationsPage';
 import { NotificationsPage } from './pages/member/NotificationsPage';
-import { PastoralFollowUpPage } from './pages/member/PastoralFollowUpPage';
 import { GamesHubPage } from './pages/games/GamesHubPage';
 
 // Admin Console
@@ -47,6 +46,7 @@ import { AdminFamiliesPage } from './pages/admin/AdminFamiliesPage';
 import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
 import { AdminPrayersPage } from './pages/admin/AdminPrayersPage';
 import { AdminTestimoniesPage } from './pages/admin/AdminTestimoniesPage';
+import { AdminPastoralFollowUpPage } from './pages/admin/AdminPastoralFollowUpPage';
 
 export default function App() {
   return (
@@ -90,13 +90,6 @@ export default function App() {
           </Route>
         </Route>
 
-        {/* Pastoral Follow-Up (Pastoral Leaders & Admins Only) */}
-        <Route element={<ProtectedRoute allowedRoles={['pastoral_leader', 'admin', 'super_admin']} />}>
-          <Route path="/dashboard" element={<DashboardLayout />}>
-            <Route path="pastoral" element={<PastoralFollowUpPage />} />
-          </Route>
-        </Route>
-
         {/* Admin Console */}
         <Route element={<AdminRoute />}>
           <Route element={<AdminLayout />}>
@@ -108,6 +101,7 @@ export default function App() {
             <Route path="/dashboard/admin/attendance" element={<AdminAttendancePage />} />
             <Route path="/dashboard/admin/prayers" element={<AdminPrayersPage />} />
             <Route path="/dashboard/admin/testimonies" element={<AdminTestimoniesPage />} />
+            <Route path="/dashboard/admin/pastoral-follow-up" element={<AdminPastoralFollowUpPage />} />
           </Route>
         </Route>
 

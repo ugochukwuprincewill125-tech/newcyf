@@ -4,6 +4,7 @@ import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
+import { resolveImageUrl } from '../../utils/media';
 import type { PrayerRequestItem } from '../../types';
 
 const STATUS_OPTIONS: Array<{ value: PrayerRequestItem['status']; label: string }> = [
@@ -28,20 +29,23 @@ export function AdminPrayersPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [savingId, setSavingId] = useState<number | null>(null);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       setPrayers(await contentService.listPrayers());
     } catch (err) {
-      setError(extractApiError(err, 'Unable to load prayer requests.'));
+      if (!silent) setError(extractApiError(err, 'Unable to load prayer requests.'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    void load();
+    // New member submissions appear automatically without a manual refresh.
+    const timer = window.setInterval(() => void load(true), 15000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const visible = useMemo(() => {
@@ -80,7 +84,7 @@ export function AdminPrayersPage() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load()}
           className="inline-flex items-center gap-2 self-start rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
@@ -115,7 +119,7 @@ export function AdminPrayersPage() {
                 <div className="flex items-start gap-3 min-w-0">
                   {prayer.member_avatar_url ? (
                     <img
-                      src={prayer.member_avatar_url}
+                      src={resolveImageUrl(prayer.member_avatar_url)}
                       alt=""
                       className="h-10 w-10 rounded-full object-cover border border-[#E3EAF3] shrink-0"
                     />

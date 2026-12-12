@@ -53,7 +53,7 @@ export function AboutPage() {
           <EditorialReveal delay={0.1} className="lg:col-span-6">
             <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
               <ImageWithFallback
-                src="/src/assets/images/about_cyf_community_1796881313058.jpg"
+                src="/images/about_cyf_community_1796881313058.jpg"
                 alt="CYF AVMCC fellowship Bible study"
                 className="w-full h-full object-cover"
               />

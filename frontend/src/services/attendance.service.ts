@@ -69,4 +69,18 @@ export const attendanceService = {
     const { data } = await api.get(`/attendance/sessions/${sessionId}/records/`);
     return unwrapList<AttendanceRecordItem>(data);
   },
+  async deleteSession(sessionId: number): Promise<void> {
+    await api.delete(`/attendance/sessions/${sessionId}/`);
+  },
+  async downloadSessionPdf(sessionId: number): Promise<{ blob: Blob; filename: string }> {
+    const response = await api.get(`/attendance/sessions/${sessionId}/export-pdf/`, {
+      responseType: 'blob',
+    });
+    const disposition = String(response.headers?.['content-disposition'] || '');
+    const match = disposition.match(/filename="?([^";]+)"?/i);
+    return {
+      blob: response.data as Blob,
+      filename: match?.[1] || `attendance-${sessionId}.pdf`,
+    };
+  },
 };

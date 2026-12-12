@@ -6,6 +6,7 @@ import { WordSearchBoard } from '../../components/games/WordSearchBoard';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { gameService } from '../../services/game.service';
 import { familyService } from '../../services/family.service';
+import { extractApiError } from '../../services/api';
 import type { Family, PuzzleGame, WordSearchGame } from '../../types';
 
 export function GamesHubPage() {
@@ -36,8 +37,8 @@ export function GamesHubPage() {
       setWordSearches(ws);
       setLeaderboard(lb);
       setFamilyStandings(fams);
-    } catch {
-      setError('Unable to load Bible games and leaderboards.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load Bible games and leaderboards.'));
     } finally {
       setLoading(false);
     }

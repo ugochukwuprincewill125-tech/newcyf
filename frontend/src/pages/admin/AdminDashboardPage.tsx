@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, FileText, HandHeart, HeartHandshake, QrCode, Sparkles, Users } from 'lucide-react';
+import { CalendarDays, FileText, HandHeart, HeartHandshake, HeartPulse, QrCode, Sparkles, Users } from 'lucide-react';
 import { api, extractApiError } from '../../services/api';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 
@@ -9,6 +9,8 @@ type Overview = {
   total_attendance_records?: number;
   upcoming_events?: number;
   open_followups?: number;
+  pending_prayers?: number;
+  total_prayers?: number;
   pending_testimonies?: number;
   total_announcements?: number;
   total_game_plays?: number;
@@ -50,6 +52,12 @@ const QUICK_LINKS = [
     label: 'Testimonies',
     description: 'Review testimonies before publication.',
     icon: Sparkles,
+  },
+  {
+    to: '/dashboard/admin/pastoral-follow-up',
+    label: 'Pastoral Follow-Up',
+    description: 'Confidential care notes and follow-up schedules.',
+    icon: HeartPulse,
   },
 ];
 
@@ -134,6 +142,10 @@ export function AdminDashboardPage() {
           <li className="flex justify-between border-b border-[#EEF3F8] py-2">
             <span>Announcements</span>
             <span className="tabular-nums">{overview?.total_announcements ?? 0}</span>
+          </li>
+          <li className="flex justify-between border-b border-[#EEF3F8] py-2">
+            <span>Prayer requests awaiting prayer</span>
+            <span className="tabular-nums">{overview?.pending_prayers ?? 0}</span>
           </li>
           <li className="flex justify-between border-b border-[#EEF3F8] py-2">
             <span>Pending testimonies</span>

@@ -21,3 +21,12 @@ class PastoralPrivacyTests(TestCase):
         client.force_authenticate(user=self.pastoral)
         res = client.get("/api/v1/pastoral/")
         self.assertEqual(res.status_code, 200)
+
+    def test_admin_authorized(self):
+        admin = User.objects.create_user(
+            email="admin-pastoral@cyf.org", username="adminpastoral", password="Password123!", role="admin"
+        )
+        client = APIClient()
+        client.force_authenticate(user=admin)
+        res = client.get("/api/v1/pastoral/")
+        self.assertEqual(res.status_code, 200)

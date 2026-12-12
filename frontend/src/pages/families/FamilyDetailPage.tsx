@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, Users, Award } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
+import { resolveFamilyImage } from '../../utils/media';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { familyService } from '../../services/family.service';
 import { useAuth } from '../../context/AuthContext';
@@ -85,7 +86,7 @@ export function FamilyDetailPage() {
               </div>
               <div className="lg:col-span-5">
                 <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
-                  <ImageWithFallback src={data.banner_image} alt={data.name} className="w-full h-full object-cover" />
+                  <ImageWithFallback src={resolveFamilyImage(data.banner_image, data.slug)} alt={data.name} className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>

@@ -11,6 +11,7 @@ from apps.games.models import GameResult
 from apps.members.models import MemberProfile
 from apps.testimonies.models import Testimony
 from apps.pastoral_followup.models import PastoralFollowUpRecord
+from apps.prayer_requests.models import PrayerRequest
 
 
 class AdminOverviewView(APIView):
@@ -39,6 +40,8 @@ class AdminOverviewView(APIView):
             'total_announcements': Announcement.objects.count(),
             'total_game_plays': GameResult.objects.count(),
             'pending_testimonies': Testimony.objects.filter(moderation_status='pending').count(),
+            'pending_prayers': PrayerRequest.objects.filter(status=PrayerRequest.Status.SUBMITTED).count(),
+            'total_prayers': PrayerRequest.objects.count(),
             'open_followups': PastoralFollowUpRecord.objects.filter(status__in=['open', 'in_progress']).count(),
             'family_distribution': family_distribution,
             'attendance_trend': trend,

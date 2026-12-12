@@ -4,6 +4,7 @@ import {
   FileText,
   HandHeart,
   HeartHandshake,
+  HeartPulse,
   Home,
   LayoutDashboard,
   LogOut,
@@ -24,6 +25,7 @@ const ADMIN_LINKS = [
   { to: '/dashboard/admin/attendance', label: 'Attendance & QR', icon: QrCode, end: false },
   { to: '/dashboard/admin/prayers', label: 'Prayers', icon: HandHeart, end: false },
   { to: '/dashboard/admin/testimonies', label: 'Testimonies', icon: Sparkles, end: false },
+  { to: '/dashboard/admin/pastoral-follow-up', label: 'Pastoral Follow-Up', icon: HeartPulse, end: false },
 ];
 
 export function AdminLayout() {

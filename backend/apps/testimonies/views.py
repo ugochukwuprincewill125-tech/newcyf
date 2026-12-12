@@ -54,7 +54,9 @@ class TestimonyViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = Testimony.objects.select_related("member__profile__family", "reviewed_by").all()
         user = self.request.user
-        if user.is_authenticated and (user.role in ADMIN_ROLES or user.is_superuser):
+        if user.is_authenticated and (
+            user.role in ADMIN_ROLES or user.is_superuser or user.is_staff
+        ):
             return queryset
         approved_public = Q(moderation_status=Testimony.ModerationStatus.APPROVED, is_public_submission=True)
         if user.is_authenticated:

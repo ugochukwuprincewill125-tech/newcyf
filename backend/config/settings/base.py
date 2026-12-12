@@ -202,6 +202,8 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r.strip() for r in os.environ.get('CORS_ALLOWED_ORIGIN_REGEXES', '').split(',') if r.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
+# Let the browser read the attendance PDF filename from the API response.
+CORS_EXPOSE_HEADERS = ['Content-Disposition']
 
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:3000').strip().rstrip('/')
 

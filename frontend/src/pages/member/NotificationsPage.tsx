@@ -5,6 +5,7 @@ import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
 import { contentService } from '../../services/content.service';
+import { extractApiError } from '../../services/api';
 import type { NotificationItem } from '../../types';
 
 export function NotificationsPage() {
@@ -34,8 +35,8 @@ export function NotificationsPage() {
         email_celebrations: Boolean(p.email_celebrations),
         email_games: Boolean(p.email_games),
       });
-    } catch {
-      setError('Unable to load notifications.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load notifications.'));
     } finally {
       setLoading(false);
     }
@@ -46,15 +47,25 @@ export function NotificationsPage() {
   }, []);
 
   const markRead = async (id: number) => {
-    await contentService.markNotificationRead(id);
-    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: 1 } : n)));
+    try {
+      await contentService.markNotificationRead(id);
+      setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: 1 } : n)));
+    } catch (err) {
+      showToast(extractApiError(err, 'Could not mark this notification as read.'), 'error');
+    }
   };
 
   const togglePref = async (key: keyof typeof prefs) => {
+    const previous = prefs;
     const next = { ...prefs, [key]: !prefs[key] };
     setPrefs(next);
-    await contentService.updateNotificationPrefs(next);
-    showToast('Notification preferences updated.', 'success');
+    try {
+      await contentService.updateNotificationPrefs(next);
+      showToast('Notification preferences updated.', 'success');
+    } catch (err) {
+      setPrefs(previous);
+      showToast(extractApiError(err, 'Could not update notification preferences.'), 'error');
+    }
   };
 
   if (loading) return <LoadingSkeleton rows={3} />;

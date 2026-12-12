@@ -4,6 +4,7 @@ import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
 import { contentService } from '../../services/content.service';
+import { extractApiError } from '../../services/api';
 import type { BibleReadingPlan, DailyMannaItem } from '../../types';
 
 export function SpiritualGrowthPage() {
@@ -25,8 +26,8 @@ export function SpiritualGrowthPage() {
       setManna(mList);
       setSelectedManna(mList[0] || null);
       setPlans(pList);
-    } catch {
-      setError('Unable to load Daily Manna and reading plans.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load Daily Manna and reading plans.'));
     } finally {
       setLoading(false);
     }
@@ -46,8 +47,8 @@ export function SpiritualGrowthPage() {
         }))
       );
       showToast(res.completed ? 'Day marked complete.' : 'Day marked unread.', 'success');
-    } catch {
-      showToast('Could not update reading progress.', 'error');
+    } catch (err) {
+      showToast(extractApiError(err, 'Could not update reading progress.'), 'error');
     }
   };
 

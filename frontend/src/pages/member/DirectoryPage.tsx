@@ -3,6 +3,7 @@ import { Search, Shield } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { memberService } from '../../services/member.service';
+import { extractApiError } from '../../services/api';
 import type { MemberDirectoryEntry } from '../../types';
 
 export function DirectoryPage() {
@@ -29,8 +30,8 @@ export function DirectoryPage() {
       setMembers(res.results);
       setCount(res.count);
       setTotalPages(res.total_pages);
-    } catch {
-      setError('Unable to load member directory.');
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to load member directory.'));
     } finally {
       setLoading(false);
     }

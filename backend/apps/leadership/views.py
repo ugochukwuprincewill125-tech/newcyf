@@ -17,7 +17,7 @@ class CurrentChaplainView(APIView):
         chaplain = CurrentChaplain.objects.order_by("-updated_at").first()
         if not chaplain:
             return Response(None)
-        return Response(CurrentChaplainSerializer(chaplain).data)
+        return Response(CurrentChaplainSerializer(chaplain, context={"request": request}).data)
 
     def put(self, request):
         chaplain = CurrentChaplain.objects.order_by("-updated_at").first() or CurrentChaplain()
@@ -25,7 +25,7 @@ class CurrentChaplainView(APIView):
         serializer.is_valid(raise_exception=True)
         saved = serializer.save()
         log_audit_event(request.user, "leadership.current_chaplain_updated", "CurrentChaplain", saved.id)
-        return Response(CurrentChaplainSerializer(saved).data)
+        return Response(CurrentChaplainSerializer(saved, context={"request": request}).data)
 
 
 class HistoricalLeadershipViewSet(viewsets.ModelViewSet):
