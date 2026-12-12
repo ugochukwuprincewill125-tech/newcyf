@@ -782,6 +782,81 @@ function verifyPassword(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
+function normalizeEmail(input: unknown): string {
+  return String(input ?? '').trim().toLowerCase();
+}
+
+function isValidEmail(email: string): boolean {
+  return email.length > 0 && email.length <= 254 && /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email);
+}
+
+function normalizePhone(input: unknown): string {
+  let digits = String(input ?? '').trim().replace(/[^0-9+]/g, '');
+  if (digits.startsWith('+')) digits = digits.slice(1);
+  if (digits.length === 13 && digits.startsWith('234')) digits = '0' + digits.slice(3);
+  else if (digits.length === 10 && '789'.includes(digits[0])) digits = '0' + digits;
+  return digits;
+}
+
+function phoneError(input: unknown): string | null {
+  const digits = normalizePhone(input);
+  if (!digits) return null;
+  if (digits.length > 11) return 'Phone number must not be more than 11 digits.';
+  if (!/^0(70|71|80|81|90|91)\d{8}$/.test(digits)) {
+    return 'Enter a valid 11-digit Nigerian phone number, for example 08031234567.';
+  }
+  return null;
+}
+
+function passwordError(input: unknown): string | null {
+  const password = String(input ?? '');
+  if (password.length < 8) return 'Password must be at least 8 characters.';
+  if (password.length > 128) return 'Password must not be more than 128 characters.';
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    return 'Password must include at least one letter and one number.';
+  }
+  return null;
+}
+
+function frontendBaseUrl(req: Request): string {
+  const origin = String(req.headers.origin || '').trim();
+  if (origin) return origin.replace(/\/+$/, '');
+  const configured = String(process.env.FRONTEND_URL || '').trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  return `http://localhost:${PORT}`;
+}
+
+async function sendResetEmail(email: string, resetUrl: string): Promise<boolean> {
+  const apiKey = String(process.env.RESEND_API_KEY || '').trim();
+  const from = String(process.env.EMAIL_FROM || 'CYF AVMCC <onboarding@resend.dev>').trim();
+  if (!apiKey) {
+    console.log(`[password-reset] Link for ${email}: ${resetUrl}`);
+    return false;
+  }
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: 'Reset your CYF AVMCC password',
+        text:
+          'We received a request to reset your CYF AVMCC password.\n' +
+          'Open this link to choose a new password. The link expires in 2 hours:\n\n' +
+          `${resetUrl}\n\n` +
+          'If you did not request this, ignore this email. Your password will not change.',
+      }),
+    });
+    if (!response.ok) throw new Error(`Email provider responded with ${response.status}`);
+    return true;
+  } catch (error) {
+    console.error('[password-reset] Email delivery failed:', error);
+    console.log(`[password-reset] Link for ${email}: ${resetUrl}`);
+    return false;
+  }
+}
+
 function signToken(payload: { uid: number; role: string; exp: number }): string {
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const sig = crypto.createHmac('sha256', SIGNING_KEY).update(encoded).digest('base64url');
@@ -993,21 +1068,44 @@ async function startServer() {
   });
 
   api.post('/auth/register/', (req, res) => {
-    const { email, first_name, last_name, password, family_slug, phone } = req.body || {};
-    if (!email || !password || String(password).length < 8) {
-      return res.status(400).json({ detail: 'Valid email and password (at least 8 characters) are required.' });
-    }
-    const cleanEmail = String(email).trim().toLowerCase();
-    const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
-    if (exists) return res.status(409).json({ detail: 'An account with this email already exists.' });
+    const body = req.body || {};
+    const email = normalizeEmail(body.email);
+    const firstName = String(body.first_name ?? '').trim();
+    const lastName = String(body.last_name ?? '').trim();
+    const familySlug = String(body.family_slug ?? '').trim();
+    const phone = normalizePhone(body.phone);
 
-    const username = cleanEmail.split('@')[0].replace(/[^a-z0-9_]/gi, '') + '_' + crypto.randomBytes(2).toString('hex');
-    const result = db
-      .prepare('INSERT INTO users (email, username, first_name, last_name, password_hash, role, is_approved) VALUES (?, ?, ?, ?, ?, ?, 1)')
-      .run(cleanEmail, username, String(first_name || ''), String(last_name || ''), hashPassword(String(password)), 'member');
-    const uid = Number(result.lastInsertRowid);
-    const fam = family_slug ? (db.prepare('SELECT id FROM families WHERE slug = ?').get(String(family_slug)) as { id: number } | undefined) : undefined;
-    db.prepare('INSERT INTO member_profiles (user_id, family_id, phone) VALUES (?, ?, ?)').run(uid, fam ? fam.id : null, String(phone || ''));
+    if (!email) return res.status(400).json({ detail: 'Please enter your email address.' });
+    if (!isValidEmail(email)) return res.status(400).json({ detail: 'Enter a valid email address.' });
+    if (!firstName) return res.status(400).json({ detail: 'Please enter your first name.' });
+    if (!lastName) return res.status(400).json({ detail: 'Please enter your last name.' });
+    if (firstName.length > 150 || lastName.length > 150) {
+      return res.status(400).json({ detail: 'Names must not be more than 150 characters.' });
+    }
+    const passwordIssue = passwordError(body.password);
+    if (passwordIssue) return res.status(400).json({ detail: passwordIssue });
+    const phoneIssue = phoneError(body.phone);
+    if (phoneIssue) return res.status(400).json({ detail: phoneIssue });
+
+    const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    if (exists) return res.status(409).json({ detail: 'An account with this email already exists. Please sign in instead.' });
+
+    const fam = familySlug
+      ? (db.prepare('SELECT id FROM families WHERE slug = ?').get(familySlug) as { id: number } | undefined)
+      : undefined;
+    if (familySlug && !fam) return res.status(400).json({ detail: 'The selected family does not exist.' });
+
+    const username = email.split('@')[0].replace(/[^a-z0-9_]/gi, '') + '_' + crypto.randomBytes(2).toString('hex');
+    let uid: number;
+    try {
+      const result = db
+        .prepare('INSERT INTO users (email, username, first_name, last_name, password_hash, role, is_approved) VALUES (?, ?, ?, ?, ?, ?, 1)')
+        .run(email, username, firstName, lastName, hashPassword(String(body.password)), 'member');
+      uid = Number(result.lastInsertRowid);
+    } catch {
+      return res.status(409).json({ detail: 'An account with this email already exists. Please sign in instead.' });
+    }
+    db.prepare('INSERT INTO member_profiles (user_id, family_id, phone) VALUES (?, ?, ?)').run(uid, fam ? fam.id : null, phone);
     db.prepare('INSERT INTO notifications (recipient_id, category, title, message, action_url) VALUES (?, ?, ?, ?, ?)').run(
       uid,
       'announcement',
@@ -1024,9 +1122,14 @@ async function startServer() {
   });
 
   api.post('/auth/login/', (req, res) => {
-    const { email, password } = req.body || {};
-    if (!email || !password) return res.status(400).json({ detail: 'Email and password are required.' });
-    const row = db.prepare('SELECT id, password_hash, role, is_approved FROM users WHERE email = ?').get(String(email).trim().toLowerCase()) as
+    const body = req.body || {};
+    const email = normalizeEmail(body.email);
+    const password = body.password;
+    if (!email || password === undefined || password === null || String(password) === '') {
+      return res.status(400).json({ detail: 'Please enter your email address and password.' });
+    }
+    if (!isValidEmail(email)) return res.status(400).json({ detail: 'Enter a valid email address.' });
+    const row = db.prepare('SELECT id, password_hash, role, is_approved FROM users WHERE email = ?').get(email) as
       | { id: number; password_hash: string; role: string; is_approved: number }
       | undefined;
     if (!row || !verifyPassword(String(password), row.password_hash)) {
@@ -1050,17 +1153,54 @@ async function startServer() {
     res.json(req.authUser);
   });
 
-  api.post('/auth/password-reset/', (req, res) => {
-    const { email } = req.body || {};
-    if (email) {
-      const user = db.prepare('SELECT id FROM users WHERE email = ?').get(String(email).trim().toLowerCase()) as { id: number } | undefined;
-      if (user) {
-        const token = crypto.randomBytes(16).toString('hex');
-        const exp = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
-        db.prepare('UPDATE users SET reset_token = ?, reset_expires_at = ? WHERE id = ?').run(token, exp, user.id);
-      }
+  api.post('/auth/password-reset/', async (req, res) => {
+    const email = normalizeEmail((req.body || {}).email);
+    if (!email) {
+      return res.status(400).json({ detail: 'Please enter the email address for your account.' });
     }
-    res.json({ detail: 'If an account matches that email, a password reset link has been prepared.' });
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ detail: 'Enter a valid email address.' });
+    }
+    const user = db.prepare('SELECT id, email FROM users WHERE email = ?').get(email) as
+      | { id: number; email: string }
+      | undefined;
+    if (user) {
+      const token = crypto.randomBytes(24).toString('hex');
+      const exp = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
+      db.prepare('UPDATE users SET reset_token = ?, reset_expires_at = ? WHERE id = ?').run(token, exp, user.id);
+      const resetUrl = `${frontendBaseUrl(req)}/reset-password?token=${token}`;
+      await sendResetEmail(user.email, resetUrl);
+      logAudit(user.id, 'auth.password_reset_requested', 'User', user.id);
+    }
+    res.json({ detail: 'If an account matches that email, a password reset link has been sent.' });
+  });
+
+  api.post('/auth/password-reset/confirm/', (req, res) => {
+    const body = req.body || {};
+    const token = String(body.token ?? '').trim();
+    const newPassword = String(body.new_password ?? '');
+    const confirmPassword = body.confirm_password;
+    if (!token) {
+      return res.status(400).json({ detail: 'This reset link is invalid. Request a new link from the sign-in page.' });
+    }
+    if (!newPassword) return res.status(400).json({ detail: 'Please enter your new password.' });
+    if (confirmPassword !== undefined && newPassword !== String(confirmPassword)) {
+      return res.status(400).json({ detail: 'The two passwords do not match.' });
+    }
+    const passwordIssue = passwordError(newPassword);
+    if (passwordIssue) return res.status(400).json({ detail: passwordIssue });
+    const row = db
+      .prepare("SELECT id FROM users WHERE reset_token = ? AND reset_expires_at != '' AND reset_expires_at > ?")
+      .get(token, new Date().toISOString()) as { id: number } | undefined;
+    if (!row) {
+      return res.status(400).json({ detail: 'This reset link is invalid or has expired. Request a new link.' });
+    }
+    db.prepare("UPDATE users SET password_hash = ?, reset_token = '', reset_expires_at = '' WHERE id = ?").run(
+      hashPassword(newPassword),
+      row.id
+    );
+    logAudit(row.id, 'auth.password_reset_completed', 'User', row.id);
+    res.json({ detail: 'Your password has been changed. You can now sign in.' });
   });
 
   api.get('/auth/users/', requireRoles('admin', 'super_admin') as express.RequestHandler, (_req, res) => {

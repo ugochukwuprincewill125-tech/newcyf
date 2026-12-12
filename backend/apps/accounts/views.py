@@ -1,5 +1,10 @@
+import logging
+import re
+
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError
 from django.db.models import Count, F, Q
 from django.utils import timezone
 from rest_framework import permissions, status, viewsets
@@ -12,7 +17,20 @@ from apps.members.models import MemberProfile
 from .models import AuditLog, User
 from .permissions import IsAdminRole
 from .serializers import AuditLogSerializer, RegisterSerializer, UserSerializer
-from .services import issue_email_verification_token, issue_password_reset_token, log_audit_event
+from .services import (
+    issue_email_verification_token,
+    issue_password_reset_token,
+    log_audit_event,
+    send_password_reset_email,
+)
+from .validators import (
+    build_frontend_url,
+    is_valid_email,
+    normalize_email,
+    validate_strong_password,
+)
+
+logger = logging.getLogger(__name__)
 
 
 def effective_role(user: User) -> str:
@@ -109,7 +127,7 @@ class RegisterView(APIView):
     def post(self, request):
         payload = request.data.copy()
         if not payload.get('username'):
-            base = (payload.get('email') or 'member').split('@')[0]
+            base = re.sub(r'[^a-z0-9_]', '', (str(payload.get('email') or 'member')).split('@')[0].lower()) or 'member'
             username = base
             i = 1
             while User.objects.filter(username=username).exists():
@@ -118,7 +136,14 @@ class RegisterView(APIView):
             payload['username'] = username
         serializer = RegisterSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
+        try:
+            user = serializer.save()
+        except IntegrityError:
+            logger.warning('Registration integrity error for %s', payload.get('email'))
+            return Response(
+                {'detail': 'An account with this email already exists. Please sign in instead.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         issue_email_verification_token(user)
         log_audit_event(user, 'user.registered', 'User', user.id)
         return Response(issue_tokens_for_user(user), status=status.HTTP_201_CREATED)
@@ -129,18 +154,23 @@ class LoginView(APIView):
     throttle_scope = 'auth'
 
     def post(self, request):
-        email = (request.data.get('email') or '').strip().lower()
-        password = request.data.get('password') or ''
+        email = normalize_email(request.data.get('email'))
+        password = request.data.get('password')
+        if not email or not password:
+            return Response(
+                {'detail': 'Please enter your email address and password.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not is_valid_email(email):
+            return Response(
+                {'detail': 'Enter a valid email address.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         user = authenticate(request, username=email, password=password)
-        if not user:
-            # allow username login fallback
-            u = User.objects.filter(email=email).first()
-            if u:
-                user = authenticate(request, username=u.email, password=password)
         if not user:
             return Response({'detail': 'Invalid email or password.'}, status=status.HTTP_401_UNAUTHORIZED)
         if not user.is_active:
-            return Response({'detail': 'This account is inactive.'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({'detail': 'This account is inactive. Contact a fellowship administrator.'}, status=status.HTTP_403_FORBIDDEN)
         return Response(issue_tokens_for_user(user))
 
 
@@ -173,32 +203,63 @@ class PasswordResetRequestView(APIView):
     throttle_scope = 'auth'
 
     def post(self, request):
-        email = request.data.get('email', '').strip().lower()
-        user = User.objects.filter(email=email).first()
-        if user:
-            issue_password_reset_token(user)
-        return Response({'detail': 'If an account exists, reset instructions have been issued.'})
+        email = normalize_email(request.data.get('email'))
+        if not email:
+            return Response(
+                {'detail': 'Please enter the email address for your account.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not is_valid_email(email):
+            return Response({'detail': 'Enter a valid email address.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.filter(email__iexact=email).first()
+        if user and user.is_active:
+            token = issue_password_reset_token(user)
+            reset_url = build_frontend_url(request, f'/reset-password?token={token}')
+            sent = send_password_reset_email(user, reset_url)
+            if not sent:
+                logger.warning('Password reset link for %s: %s', email, reset_url)
+            log_audit_event(user, 'user.password_reset_requested', 'User', user.id)
+        return Response({'detail': 'If an account exists, a password reset link has been sent to that email.'})
 
 
 class PasswordResetConfirmView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = 'auth'
 
     def post(self, request):
-        token = request.data.get('token', '')
-        new_password = request.data.get('new_password', '')
-        if len(new_password) < 8:
-            return Response({'detail': 'Password must be at least 8 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+        token = str(request.data.get('token') or '').strip()
+        new_password = str(request.data.get('new_password') or '')
+        confirm_password = request.data.get('confirm_password')
+        if not token:
+            return Response(
+                {'detail': 'This reset link is invalid. Request a new link from the sign-in page.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not new_password:
+            return Response({'detail': 'Please enter your new password.'}, status=status.HTTP_400_BAD_REQUEST)
+        if confirm_password is not None and new_password != str(confirm_password):
+            return Response({'detail': 'The two passwords do not match.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_strong_password(new_password)
+        except DjangoValidationError as exc:
+            return Response({'detail': ' '.join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
         user = User.objects.filter(
             password_reset_token=token,
             password_reset_expires_at__gt=timezone.now(),
         ).first()
         if not user:
-            return Response({'detail': 'Reset token is invalid or expired.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'detail': 'This reset link is invalid or has expired. Request a new link.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         user.set_password(new_password)
         user.password_reset_token = ''
         user.password_reset_expires_at = None
         user.save(update_fields=['password', 'password_reset_token', 'password_reset_expires_at'])
-        return Response({'detail': 'Password reset successful.'})
+        log_audit_event(user, 'user.password_reset_completed', 'User', user.id)
+        return Response({'detail': 'Your password has been changed. You can now sign in.'})
 
 
 class UserManagementViewSet(viewsets.ModelViewSet):

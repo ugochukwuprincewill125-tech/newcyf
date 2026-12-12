@@ -2,7 +2,7 @@
 
 This directory contains the complete Python, Django, Django REST Framework backend for **Christian Youth Fellowship, AVMCC**.
 
-The default configuration uses **SQLite**, so the backend runs with no external database server. Switch to PostgreSQL at any time by setting `DB_ENGINE=postgres` in `.env`.
+This backend uses **Supabase Postgres**. Put the Supabase Session pooler URI in `SUPABASE_CONNECTION_STRING` (or `DATABASE_URL`) in `.env`. Use the Session pooler, not the Direct connection, on networks without IPv6.
 
 ## Requirements
 
@@ -40,8 +40,14 @@ The API is served at `http://127.0.0.1:8000/api/v1/` and the Django admin at `ht
 
 ## Database
 
-- **SQLite (default):** leave `DB_ENGINE=sqlite` in `.env`. The database file is created at `backend/db.sqlite3`.
-- **PostgreSQL:** set `DB_ENGINE=postgres` and fill in `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `.env`.
+The backend uses Supabase Postgres only. There is no local SQLite fallback.
+
+1. Open your Supabase project, then click **Connect**.
+2. Choose **Session pooler** and copy the URI.
+3. Put it in `backend/.env` as `SUPABASE_CONNECTION_STRING=...`.
+4. Run `python manage.py migrate`.
+
+The Session pooler works on IPv4. The Direct connection is IPv6 only on many networks.
 
 ## Running Tests
 

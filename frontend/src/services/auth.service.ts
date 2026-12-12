@@ -46,6 +46,14 @@ export const authService = {
     const { data } = await api.post('/auth/password-reset/', { email });
     return data;
   },
+  async confirmPasswordReset(payload: {
+    token: string;
+    new_password: string;
+    confirm_password: string;
+  }): Promise<{ detail: string }> {
+    const { data } = await api.post('/auth/password-reset/confirm/', payload);
+    return data;
+  },
   async listUsers() {
     const { data } = await api.get('/auth/users/');
     return data;

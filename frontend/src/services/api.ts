@@ -41,7 +41,11 @@ export function unwrapList<T = unknown>(data: unknown): T[] {
 
 export function extractApiError(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (axios.isAxiosError(err)) {
-    const data = err.response?.data as { detail?: string; message?: string; error?: string } | undefined;
+    if (!err.response) {
+      if (err.code === 'ECONNABORTED') return 'The request timed out. Check your connection and try again.';
+      return 'Cannot reach the server. Check your internet connection and try again.';
+    }
+    const data = err.response.data as { detail?: string; message?: string; error?: string } | undefined;
     if (typeof data?.detail === 'string') return data.detail;
     if (typeof data?.message === 'string') return data.message;
     if (typeof data?.error === 'string') return data.error;
@@ -49,6 +53,7 @@ export function extractApiError(err: unknown, fallback = 'Something went wrong. 
       const first = Object.values(data as Record<string, unknown>).flat().find((v) => typeof v === 'string');
       if (typeof first === 'string') return first;
     }
+    if (err.response.status >= 500) return 'Something went wrong on the server. Please try again.';
   }
   return fallback;
 }

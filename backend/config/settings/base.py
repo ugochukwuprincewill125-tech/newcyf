@@ -1,7 +1,9 @@
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -75,27 +77,36 @@ TEMPLATES = [
     },
 ]
 
-DB_ENGINE = os.environ.get('DB_ENGINE', 'sqlite').strip().lower()
+DATABASE_URL = (
+    os.environ.get('DATABASE_URL') or os.environ.get('SUPABASE_CONNECTION_STRING') or ''
+).strip()
 
-if DB_ENGINE in {'postgres', 'postgresql'}:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', 'cyf_avmcc'),
-            'USER': os.environ.get('DB_USER', 'cyf_user'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
-            'PORT': os.environ.get('DB_PORT', '5432'),
-            'CONN_MAX_AGE': 60,
-        }
+if not DATABASE_URL:
+    raise ImproperlyConfigured(
+        'Set DATABASE_URL or SUPABASE_CONNECTION_STRING in backend/.env to your Supabase Postgres URI.'
+    )
+
+_database_url = urlsplit(DATABASE_URL)
+if _database_url.scheme not in {'postgres', 'postgresql'}:
+    raise ImproperlyConfigured('The Supabase database URI must start with postgresql:// or postgres://.')
+
+_allowed_db_options = {'sslmode', 'connect_timeout', 'application_name', 'options'}
+_db_options = {key: value for key, value in parse_qsl(_database_url.query) if key in _allowed_db_options}
+_db_options.setdefault('sslmode', 'require')
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': unquote((_database_url.path or '').lstrip('/')) or 'postgres',
+        'USER': unquote(_database_url.username or ''),
+        'PASSWORD': unquote(_database_url.password or ''),
+        'HOST': _database_url.hostname or '',
+        'PORT': str(_database_url.port or 5432),
+        'OPTIONS': _db_options,
+        'CONN_MAX_AGE': 60,
+        'CONN_HEALTH_CHECKS': True,
     }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
+}
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -140,6 +151,21 @@ CORS_ALLOWED_ORIGINS = [
     o.strip() for o in os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',') if o.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:3000').strip().rstrip('/')
+
+# Password reset email. The console backend prints the email to the server log.
+# Set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend and the EMAIL_* values
+# below to deliver real email.
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() == 'true'
+EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() == 'true'
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'CYF AVMCC <no-reply@cyfavmcc.org>')
 
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Africa/Lagos'

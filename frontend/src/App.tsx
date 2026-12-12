@@ -24,6 +24,7 @@ import { SermonsPage } from './pages/resources/SermonsPage';
 // Auth Pages
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 
 // Member Portal Pages
 import { MemberDashboardPage } from './pages/member/MemberDashboardPage';
@@ -65,6 +66,7 @@ export default function App() {
         {/* Auth Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* Authenticated Member Portal */}
         <Route element={<ProtectedRoute />}>
