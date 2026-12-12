@@ -183,7 +183,7 @@ export function LoginPage() {
                     placeholder="ubongudoekpoernest@gmail.com"
                     className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
                   />
-                  <p className="mt-1 text-[11px] text-[#526075]">Use the email you used to register your account.</p>
+                  <p className="mt-1 text-[11px] text-[#526075]/65">Use the email you used to register your account.</p>
                 </div>
                 <div>
                   <label htmlFor="login-password" className="block text-xs font-semibold text-[#17243A] mb-1.5">
@@ -208,7 +208,7 @@ export function LoginPage() {
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#526075]">Enter your password. Click the eye icon to show it.</p>
+                  <p className="mt-1 text-[11px] text-[#526075]/65">Enter your password. Click the eye icon to show it.</p>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <label htmlFor="remember-me" className="inline-flex items-center gap-2 text-[#526075] cursor-pointer select-none">
@@ -269,7 +269,7 @@ export function LoginPage() {
                       placeholder="ubongudoekpoernest@gmail.com"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-[#526075]">
+                    <p className="mt-1 text-[11px] text-[#526075]/65">
                       Enter the email linked to your account. We will send a reset link that expires in 2 hours.
                     </p>
                   </div>
@@ -305,7 +305,7 @@ export function LoginPage() {
                       placeholder="Ernest"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-[#526075]">Your first name.</p>
+                    <p className="mt-1 text-[11px] text-[#526075]/65">Your first name.</p>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-[#17243A] mb-1">Last Name</label>
@@ -316,7 +316,7 @@ export function LoginPage() {
                       placeholder="Prince"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-[#526075]">Your last name.</p>
+                    <p className="mt-1 text-[11px] text-[#526075]/65">Your last name.</p>
                   </div>
                 </div>
                 <div>
@@ -328,7 +328,7 @@ export function LoginPage() {
                       placeholder="ubongudoekpoernest@gmail.com"
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-[#526075]">You will sign in with this email.</p>
+                    <p className="mt-1 text-[11px] text-[#526075]/65">You will sign in with this email.</p>
                   </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#17243A] mb-1">Password (min 8 chars)</label>
@@ -338,7 +338,7 @@ export function LoginPage() {
                       onChange={(e) => setPassword(e.target.value)}
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-[#526075]">
+                    <p className="mt-1 text-[11px] text-[#526075]/65">
                       At least 8 characters, with one letter and one number.
                     </p>
                   </div>
@@ -351,7 +351,7 @@ export function LoginPage() {
                       onChange={(e) => setPasscode(e.target.value)}
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-[#526075]">The passcode set in the server settings.</p>
+                    <p className="mt-1 text-[11px] text-[#526075]/65">The passcode set in the server settings.</p>
                   </div>
                 )}
                 <button

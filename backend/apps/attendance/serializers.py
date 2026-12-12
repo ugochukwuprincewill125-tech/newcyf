@@ -72,7 +72,8 @@ class AttendanceSessionSerializer(serializers.ModelSerializer):
         return obj.qr_expires_at <= timezone.now()
 
     def get_total_present(self, obj):
-        return obj.records.count()
+        annotated = getattr(obj, "_total_present", None)
+        return annotated if annotated is not None else obj.records.count()
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

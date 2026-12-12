@@ -5,6 +5,7 @@ from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import status, viewsets
@@ -70,7 +71,10 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
     pagination_class = None
 
     def get_queryset(self):
-        qs = AttendanceSession.objects.select_related("service_type").all()
+        qs = (
+            AttendanceSession.objects.select_related("service_type")
+            .annotate(_total_present=Count("records"))
+        )
         # Members only see services that are open for check-in right now.
         if self.request.user.is_authenticated and not _is_leader(self.request.user):
             qs = qs.filter(is_active=True, qr_expires_at__gt=timezone.now())

@@ -14,6 +14,8 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: false,
+    // Allow shared dev tunnels (VS Code devtunnels, ngrok, cloudflare, localtunnel).
+    allowedHosts: ['.devtunnels.ms', '.ngrok-free.app', '.ngrok-free.dev', '.trycloudflare.com', '.loca.lt'],
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8000',

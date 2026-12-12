@@ -8,7 +8,6 @@ import {
   Gamepad2,
   HeartHandshake,
   Bell,
-  ShieldCheck,
   LogOut,
   Menu,
   X,
@@ -28,7 +27,7 @@ const MISSING_LABELS: Record<string, string> = {
 };
 
 export function DashboardLayout() {
-  const { user, isAdmin, isPastoral, logout } = useAuth();
+  const { user, isPastoral, logout } = useAuth();
   const { theme, cssVars, familyLabel } = useFamilyTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -163,42 +162,7 @@ export function DashboardLayout() {
           </NavLink>
         )}
 
-        {isAdmin && (
-          <>
-            <NavLink
-              to="/dashboard/admin/attendance"
-              onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `mt-2 group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
-                  isActive ? 'family-nav-active' : 'family-nav-item'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <QrCode className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
-                  <span className="truncate">Manage Attendance</span>
-                </>
-              )}
-            </NavLink>
-            <NavLink
-              to="/admin"
-              onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
-                  isActive ? 'family-nav-active' : 'family-nav-item'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <ShieldCheck className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
-                  <span className="truncate">Admin Console</span>
-                </>
-              )}
-            </NavLink>
-          </>
-        )}
+
       </nav>
 
       <div className="p-3 border-t space-y-1" style={{ borderColor: theme.onHeroSoft }}>

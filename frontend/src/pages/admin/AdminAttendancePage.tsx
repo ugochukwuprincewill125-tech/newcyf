@@ -187,9 +187,12 @@ export function AdminAttendancePage() {
         session_date: form.session_date,
         expires_in_minutes: minutes,
       });
-      showToast('Service created. Share the QR code or check-in code now.', 'success');
+      setSessions((prev) => [session, ...prev.filter((item) => item.id !== session.id)]);
+      setSelectedId(session.id);
+      expiredRef.current = null;
       setForm((prev) => ({ ...prev, title: '' }));
-      await load(session.id);
+      showToast('Service created. Share the QR code or check-in code now.', 'success');
+      void load(session.id);
     } catch (err) {
       showToast(extractApiError(err, 'Unable to create the attendance session.'), 'error');
     } finally {
@@ -206,10 +209,11 @@ export function AdminAttendancePage() {
     }
     setBusy('regenerate');
     try {
-      await attendanceService.regenerateQr(selected.id, minutes);
+      const updated = await attendanceService.regenerateQr(selected.id, minutes);
+      setSessions((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       showToast('New QR code and check-in code generated.', 'success');
       expiredRef.current = null;
-      await load(selected.id);
+      void load(selected.id);
     } catch (err) {
       showToast(extractApiError(err, 'Unable to generate a new code.'), 'error');
     } finally {
@@ -222,9 +226,10 @@ export function AdminAttendancePage() {
     if (!window.confirm('Close check-in for this service? Members cannot mark attendance after this.')) return;
     setBusy('close');
     try {
-      await attendanceService.closeSession(selected.id);
+      const updated = await attendanceService.closeSession(selected.id);
+      setSessions((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       showToast('Check-in closed for this service.', 'success');
-      await load(selected.id);
+      void load(selected.id);
     } catch (err) {
       showToast(extractApiError(err, 'Unable to close check-in.'), 'error');
     } finally {
