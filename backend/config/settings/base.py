@@ -3,6 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -81,32 +82,71 @@ DATABASE_URL = (
     os.environ.get('DATABASE_URL') or os.environ.get('SUPABASE_CONNECTION_STRING') or ''
 ).strip()
 
-if not DATABASE_URL:
-    raise ImproperlyConfigured(
-        'Set DATABASE_URL or SUPABASE_CONNECTION_STRING in backend/.env to your Supabase Postgres URI.'
-    )
+if DATABASE_URL:
+    _scheme = DATABASE_URL.split('://', 1)[0].lower()
+    if _scheme not in {'postgres', 'postgresql', 'postgis', 'sqlite', 'sqlite3'}:
+        raise ImproperlyConfigured(
+            'DATABASE_URL must start with postgresql://, postgres://, or sqlite://.'
+        )
 
-_database_url = urlsplit(DATABASE_URL)
-if _database_url.scheme not in {'postgres', 'postgresql'}:
-    raise ImproperlyConfigured('The Supabase database URI must start with postgresql:// or postgres://.')
 
-_allowed_db_options = {'sslmode', 'connect_timeout', 'application_name', 'options'}
-_db_options = {key: value for key, value in parse_qsl(_database_url.query) if key in _allowed_db_options}
-_db_options.setdefault('sslmode', 'require')
+def _env_bool(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {'1', 'true', 'yes', 'on'}
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': unquote((_database_url.path or '').lstrip('/')) or 'postgres',
-        'USER': unquote(_database_url.username or ''),
-        'PASSWORD': unquote(_database_url.password or ''),
-        'HOST': _database_url.hostname or '',
-        'PORT': str(_database_url.port or 5432),
-        'OPTIONS': _db_options,
-        'CONN_MAX_AGE': 60,
-        'CONN_HEALTH_CHECKS': True,
+
+DB_ENGINE = os.environ.get('DB_ENGINE', '').strip().lower()
+
+
+def _fallback_database_url() -> str:
+    user = os.environ.get('DB_USER', 'cyf_user')
+    password = os.environ.get('DB_PASSWORD', '')
+    host = os.environ.get('DB_HOST', '127.0.0.1')
+    port = os.environ.get('DB_PORT', '5432')
+    name = os.environ.get('DB_NAME', 'cyf_avmcc')
+    auth = f'{user}:{password}' if password else user
+    return f'postgresql://{auth}@{host}:{port}/{name}'
+
+
+def _database_is_postgres() -> bool:
+    if DATABASE_URL:
+        return DATABASE_URL.split('://', 1)[0].lower() in {'postgres', 'postgresql', 'postgis'}
+    return DB_ENGINE in {'postgres', 'postgresql'}
+
+
+if _database_is_postgres():
+    db_default = DATABASE_URL or _fallback_database_url()
+    parsed = dj_database_url.parse(db_default)
+    host = (parsed.get('HOST') or '').strip().lower()
+    port = str(parsed.get('PORT') or '')
+    is_local = host in {'', 'localhost', '127.0.0.1', '::1', 'host.docker.internal'} or host.endswith('.local')
+    is_supabase = 'supabase.co' in host or 'supabase.com' in host
+    use_pooler = _env_bool('USE_SUPABASE_POOLER', port == '6543')
+
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=db_default,
+            conn_max_age=0 if use_pooler else 60,
+            conn_health_checks=not use_pooler,
+        )
     }
-}
+    db_config = DATABASES['default']
+    # PgBouncer transaction pooling does not support server-side cursors or
+    # long-lived prepared statements, so keep connections short-lived there.
+    db_config['DISABLE_SERVER_SIDE_CURSORS'] = use_pooler
+
+    if not is_local or is_supabase:
+        options = db_config.setdefault('OPTIONS', {})
+        options.setdefault('sslmode', os.environ.get('DB_SSLMODE', 'require'))
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -176,6 +216,32 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'static'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+SUPABASE_S3_ENDPOINT_URL = os.environ.get('SUPABASE_S3_ENDPOINT_URL', '').strip()
+SUPABASE_STORAGE_BUCKET = os.environ.get('SUPABASE_STORAGE_BUCKET', '').strip()
+
+if SUPABASE_S3_ENDPOINT_URL and SUPABASE_STORAGE_BUCKET:
+    AWS_S3_ENDPOINT_URL = SUPABASE_S3_ENDPOINT_URL
+    AWS_STORAGE_BUCKET_NAME = SUPABASE_STORAGE_BUCKET
+    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID', '')
+    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', '')
+    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', 'us-east-1')
+    AWS_S3_ADDRESSING_STYLE = 'path'
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = True
+    AWS_S3_FILE_OVERWRITE = False
+    STORAGES = {
+        'default': {'BACKEND': 'storages.backends.s3.S3Storage'},
+        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    }
+else:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+            'OPTIONS': {'location': MEDIA_ROOT, 'base_url': MEDIA_URL},
+        },
+        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 ADMIN_PASSCODE = os.environ.get('ADMIN_PASSCODE', '').strip()
