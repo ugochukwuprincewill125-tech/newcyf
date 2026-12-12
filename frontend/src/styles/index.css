@@ -65,6 +65,202 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Family-personalised member dashboard
+   These classes read the --family-* variables set by FamilyThemeContext and are
+   only used inside the member dashboard. The public site and admin console keep
+   the CYF blue/white brand identity.
+   --------------------------------------------------------------------------- */
+.family-dashboard {
+  background:
+    radial-gradient(1100px 520px at 100% -12%, var(--family-soft-alt) 0%, transparent 55%),
+    radial-gradient(900px 520px at -10% 112%, var(--family-soft) 0%, transparent 55%),
+    linear-gradient(180deg, var(--family-soft) 0%, #F8FAFC 42%, var(--family-soft) 100%);
+  transition: background-color 0.35s ease;
+}
+
+.family-sidebar {
+  background: var(--family-sidebar-gradient);
+  transition: background 0.35s ease;
+}
+
+.family-hero {
+  background-image: var(--family-hero-gradient);
+  color: var(--family-on-hero);
+}
+
+.family-panel {
+  background-color: #ffffff;
+  border: 1px solid var(--family-border);
+  box-shadow: 0 14px 34px -24px var(--family-glow);
+}
+
+.family-panel-tint {
+  background-image: linear-gradient(180deg, var(--family-soft) 0%, #ffffff 62%);
+  border: 1px solid var(--family-border);
+  box-shadow: 0 14px 34px -24px var(--family-glow);
+}
+
+.family-panel-accent {
+  border-top: 3px solid var(--family-color);
+}
+
+.family-tile {
+  background-color: var(--family-soft);
+  border: 1px solid var(--family-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.family-tile:hover {
+  background-color: var(--family-soft-alt);
+  border-color: var(--family-ring);
+  transform: translateY(-1px);
+}
+
+.family-chip {
+  background-color: var(--family-soft);
+  color: var(--family-muted);
+  border: 1px solid var(--family-border);
+}
+
+.family-chip-on-hero {
+  background-color: var(--family-on-hero-soft);
+  color: var(--family-on-hero);
+  border: 1px solid var(--family-on-hero-soft);
+  backdrop-filter: blur(6px);
+}
+
+.family-icon {
+  background-color: var(--family-soft);
+  color: var(--family-color);
+}
+
+.family-nav-item {
+  color: var(--family-on-hero-muted);
+  border-left: 3px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.family-nav-item:hover {
+  background-color: var(--family-on-hero-soft);
+  color: var(--family-on-hero);
+}
+
+.family-nav-active {
+  background-color: #ffffff;
+  color: var(--family-muted);
+  border-left: 3px solid var(--family-color);
+  box-shadow: 0 10px 22px -14px var(--family-glow);
+}
+
+.family-nav-active:hover {
+  background-color: #ffffff;
+  color: var(--family-muted);
+}
+
+.family-btn {
+  background-image: var(--family-action-gradient);
+  color: var(--family-on-hero);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.family-btn:hover {
+  filter: brightness(1.04);
+}
+
+.family-outline-btn {
+  background-color: #ffffff;
+  color: var(--family-muted);
+  border: 1px solid var(--family-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.family-outline-btn:hover {
+  background-color: var(--family-soft);
+  border-color: var(--family-ring);
+}
+
+.family-text {
+  color: var(--family-muted);
+}
+
+.family-link {
+  color: var(--family-muted);
+  transition: color 0.2s ease;
+}
+
+.family-link:hover {
+  color: var(--family-dark);
+  text-decoration: underline;
+}
+
+.family-progress {
+  background-color: var(--family-soft-alt);
+}
+
+.family-progress-bar {
+  background-image: var(--family-action-gradient);
+}
+
+.family-divider {
+  border-color: var(--family-border);
+}
+
+.family-title {
+  color: var(--family-ink);
+}
+
+.family-dashboard :focus-visible {
+  outline-color: var(--family-ring);
+}
+
+/* Re-tint the neutral card borders / dividers used by the existing member
+   pages so every dashboard screen follows the family palette. Semantic colours
+   (e.g. red error borders) are intentionally left untouched. */
+.family-dashboard main .border-\[\#E3EAF3\],
+.family-dashboard main .border-\[\#E7ECF2\],
+.family-dashboard main .border-\[\#EDF1F6\],
+.family-dashboard main .border-\[\#D5E2F2\] {
+  border-color: var(--family-border);
+}
+
+.family-dashboard main .divide-\[\#E3EAF3\] > :not([hidden]) ~ :not([hidden]),
+.family-dashboard main .divide-\[\#EDF1F6\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--family-border);
+}
+
+.family-dashboard main .bg-\[\#F5F8FC\],
+.family-dashboard main .bg-\[\#FAFCFF\],
+.family-dashboard main .bg-\[\#F8FAFD\] {
+  background-color: var(--family-soft);
+}
+
+.family-dashboard main .bg-\[\#EAF1FB\] {
+  background-color: var(--family-soft-alt);
+}
+
+.family-dashboard main .text-\[\#2456A4\],
+.family-dashboard main .text-\[\#3976D5\] {
+  color: var(--family-muted);
+}
+
+/* Tint form controls inside the dashboard so every member page follows the
+   family palette without duplicating styles. */
+.family-dashboard input:not([type='checkbox']):not([type='radio']),
+.family-dashboard textarea,
+.family-dashboard select {
+  border-color: var(--family-border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.family-dashboard input:not([type='checkbox']):not([type='radio']):focus,
+.family-dashboard textarea:focus,
+.family-dashboard select:focus {
+  border-color: var(--family-color);
+  box-shadow: 0 0 0 3px var(--family-soft-alt);
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

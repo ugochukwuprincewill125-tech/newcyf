@@ -2,12 +2,14 @@
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useAuth } from '../../context/AuthContext';
+import { useFamilyTheme } from '../../context/FamilyThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { memberService } from '../../services/member.service';
 import { extractApiError } from '../../services/api';
 
 export function ProfilePage() {
   const { refreshUser } = useAuth();
+  const { theme, familyLabel } = useFamilyTheme();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,17 +85,38 @@ export function ProfilePage() {
   if (loading) return <LoadingSkeleton rows={3} />;
   if (error) return <ErrorState message={error} onRetry={load} />;
 
+  const displayFamily = familyLabel || form.family_name || 'Unassigned';
+
   return (
     <PageTransition>
       <div className="max-w-3xl space-y-6">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">My Member Profile</h1>
-          <p className="text-sm text-[#526075] mt-1">
-            {form.family_name} · <span className="capitalize">{form.membership_status.replace('_', ' ')}</span>
-          </p>
+        <div className="family-hero relative overflow-hidden rounded-2xl p-6 shadow-[0_24px_60px_-40px_var(--family-glow)]">
+          <div
+            className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full"
+            style={{ backgroundColor: theme.onHeroSoft }}
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: theme.onHeroMuted }}>
+                Member Profile
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1" style={{ color: theme.onHero }}>
+                {displayFamily}
+              </h1>
+              <p className="text-sm mt-1" style={{ color: theme.onHeroMuted }}>
+                {theme.months ? `${theme.months} · ` : ''}
+                <span className="capitalize">{form.membership_status.replace('_', ' ')}</span>
+              </p>
+            </div>
+            <span className="family-chip-on-hero inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold w-fit">
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.onHero }} aria-hidden="true" />
+              {displayFamily}
+            </span>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-xl border border-[#E3EAF3] bg-white p-6 sm:p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="family-panel rounded-2xl p-6 sm:p-8 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#17243A] mb-1.5">First Name</label>
@@ -149,7 +172,7 @@ export function ProfilePage() {
             />
           </div>
 
-          <div className="pt-4 border-t border-[#E3EAF3] grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-6" style={{ borderColor: theme.border }}>
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-[#17243A]">Birthday</label>
               <input
