@@ -153,6 +153,7 @@ export function RegisterPage() {
                     onChange={(e) => setField('first_name', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
                   />
+                  <p className="mt-1 text-[11px] text-[#6B7C93]">Enter your first name.</p>
                 </div>
                 <div>
                   <label htmlFor="reg-last" className="block text-xs font-semibold text-[#17243A] mb-1.5">
@@ -166,6 +167,7 @@ export function RegisterPage() {
                     onChange={(e) => setField('last_name', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
                   />
+                  <p className="mt-1 text-[11px] text-[#6B7C93]">Enter your last name.</p>
                 </div>
               </div>
 
@@ -182,6 +184,7 @@ export function RegisterPage() {
                     onChange={(e) => setField('email', e.target.value)}
                     className="w-full rounded-xl border border-[#D9E4F2] px-3.5 py-3 text-sm focus:border-[#3976D5] focus:ring-0"
                   />
+                  <p className="mt-1 text-[11px] text-[#6B7C93]">Use an email you can access. You will sign in with it.</p>
                 </div>
                 <div>
                   <label htmlFor="reg-phone" className="block text-xs font-semibold text-[#17243A] mb-1.5">
@@ -307,6 +310,7 @@ export function RegisterPage() {
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                <p className="mt-1 text-[11px] text-[#6B7C93]">Type the same password again.</p>
               </div>
 
               <div className="pt-2 flex flex-col sm:flex-row items-center gap-4">

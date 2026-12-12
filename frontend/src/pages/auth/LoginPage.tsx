@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -27,6 +27,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [resetSent, setResetSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     authService
@@ -173,19 +174,31 @@ export function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
                   />
+                  <p className="mt-1 text-[11px] text-[#526075]">Use the email you used to register your account.</p>
                 </div>
                 <div>
                   <label htmlFor="login-password" className="block text-xs font-semibold text-[#17243A] mb-1.5">
                     Password
                   </label>
-                  <input
-                    id="login-password"
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
-                  />
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 pr-11 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-[#526075] hover:text-[#123B78]"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#526075]">Enter your password. Click the eye icon to show it.</p>
                 </div>
                 <div className="text-right text-xs">
                   <button
@@ -235,6 +248,9 @@ export function LoginPage() {
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
                     />
+                    <p className="mt-1 text-[11px] text-[#526075]">
+                      Enter the email linked to your account. We will send a reset link that expires in 2 hours.
+                    </p>
                   </div>
                 )}
                 {!resetSent && (
@@ -267,6 +283,7 @@ export function LoginPage() {
                       onChange={(e) => setFirstName(e.target.value)}
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
+                    <p className="mt-1 text-[11px] text-[#526075]">Your first name.</p>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-[#17243A] mb-1">Last Name</label>
@@ -276,26 +293,31 @@ export function LoginPage() {
                       onChange={(e) => setLastName(e.target.value)}
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
+                    <p className="mt-1 text-[11px] text-[#526075]">Your last name.</p>
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#17243A] mb-1">Admin Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
-                  />
-                </div>
+                                      <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
+                    />
+                    <p className="mt-1 text-[11px] text-[#526075]">You will sign in with this email.</p>
+                  </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#17243A] mb-1">Password (min 8 chars)</label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
-                  />
-                </div>
+                                      <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
+                    />
+                    <p className="mt-1 text-[11px] text-[#526075]">
+                      At least 8 characters, with one letter and one number.
+                    </p>
+                  </div>
                 {bootstrapInfo.passcode_configured && (
                   <div>
                     <label className="block text-xs font-semibold text-[#17243A] mb-1">Setup Passcode</label>
@@ -305,6 +327,7 @@ export function LoginPage() {
                       onChange={(e) => setPasscode(e.target.value)}
                       className="w-full rounded-lg border border-[#E3EAF3] px-3 py-2 text-sm"
                     />
+                    <p className="mt-1 text-[11px] text-[#526075]">The passcode set in the server settings.</p>
                   </div>
                 )}
                 <button
