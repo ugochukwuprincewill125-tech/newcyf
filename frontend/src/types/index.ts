@@ -190,10 +190,23 @@ export interface AttendanceSession {
   total_present: number;
 }
 
-export interface PrayerRequestItem {
-  id: number;
+export interface MemberMeta {
   member_id: number;
   member_name: string;
+  member_email: string;
+  member_phone: string;
+  member_role: UserRole;
+  member_family_name: string;
+  member_family_color: string;
+  member_membership_status: string;
+  member_department: string;
+  member_avatar_url: string;
+  member_joined_at: string | null;
+  member_last_login: string | null;
+}
+
+export interface PrayerRequestItem extends MemberMeta {
+  id: number;
   category: string;
   title: string;
   request_text: string;
@@ -203,14 +216,14 @@ export interface PrayerRequestItem {
   created_at: string;
 }
 
-export interface TestimonyItem {
+export interface TestimonyItem extends MemberMeta {
   id: number;
-  member_id: number;
-  member_name: string;
   title: string;
   story: string;
   is_public_submission: number | boolean;
   moderation_status: 'pending' | 'approved' | 'rejected';
+  reviewed_by_name: string;
+  reviewed_at: string | null;
   created_at: string;
 }
 

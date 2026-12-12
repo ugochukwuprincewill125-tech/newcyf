@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   FileText,
+  HandHeart,
   HeartHandshake,
   Home,
   LayoutDashboard,
@@ -9,6 +10,7 @@ import {
   Menu,
   QrCode,
   ShieldCheck,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -20,6 +22,8 @@ const ADMIN_LINKS = [
   { to: '/dashboard/admin/families', label: 'Families', icon: HeartHandshake, end: false },
   { to: '/dashboard/admin/audit-logs', label: 'Audit Log', icon: FileText, end: false },
   { to: '/dashboard/admin/attendance', label: 'Attendance & QR', icon: QrCode, end: false },
+  { to: '/dashboard/admin/prayers', label: 'Prayers', icon: HandHeart, end: false },
+  { to: '/dashboard/admin/testimonies', label: 'Testimonies', icon: Sparkles, end: false },
 ];
 
 export function AdminLayout() {

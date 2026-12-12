@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, FileText, HeartHandshake, QrCode, Users } from 'lucide-react';
+import { CalendarDays, FileText, HandHeart, HeartHandshake, QrCode, Sparkles, Users } from 'lucide-react';
 import { api, extractApiError } from '../../services/api';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 
@@ -38,6 +38,18 @@ const QUICK_LINKS = [
     label: 'Attendance',
     description: 'Create sessions and open QR check-in.',
     icon: QrCode,
+  },
+  {
+    to: '/dashboard/admin/prayers',
+    label: 'Prayers',
+    description: 'Read the prayer requests members post.',
+    icon: HandHeart,
+  },
+  {
+    to: '/dashboard/admin/testimonies',
+    label: 'Testimonies',
+    description: 'Review testimonies before publication.',
+    icon: Sparkles,
   },
 ];
 

@@ -1,23 +1,29 @@
 from django.db.models import Q
 from rest_framework import serializers, viewsets
+from apps.accounts.member_meta import MEMBER_META_FIELDS, MemberMetaSerializerMixin
 from apps.accounts.permissions import PASTORAL_ROLES, IsApprovedMember, IsPastoralAuthorized
 from .models import PrayerRequest
 
 
-class PrayerRequestSerializer(serializers.ModelSerializer):
-    member_name = serializers.SerializerMethodField()
-
+class PrayerRequestSerializer(MemberMetaSerializerMixin, serializers.ModelSerializer):
     class Meta:
         model = PrayerRequest
-        fields = ["id", "member", "member_name", "category", "title", "request_text", "is_private", "status", "admin_followup_note", "created_at"]
-        read_only_fields = ["id", "member", "status", "admin_followup_note", "created_at"]
-
-    def get_member_name(self, obj):
-        return obj.member.get_full_name() or obj.member.username
+        fields = [
+            "id",
+            "member",
+            "category",
+            "title",
+            "request_text",
+            "is_private",
+            "status",
+            "admin_followup_note",
+            "created_at",
+            *MEMBER_META_FIELDS,
+        ]
+        read_only_fields = ["id", "member", "created_at"]
 
 
 class PrayerRequestViewSet(viewsets.ModelViewSet):
-    queryset = PrayerRequest.objects.select_related("member").all()
     serializer_class = PrayerRequestSerializer
 
     def get_permissions(self):
@@ -26,10 +32,16 @@ class PrayerRequestViewSet(viewsets.ModelViewSet):
         return [IsApprovedMember()]
 
     def get_queryset(self):
+        queryset = PrayerRequest.objects.select_related("member__profile__family").all()
         user = self.request.user
-        if user.role in PASTORAL_ROLES or user.is_superuser:
-            return super().get_queryset()
-        return super().get_queryset().filter(Q(member=user) | Q(is_private=False))
+        if getattr(user, "role", None) in PASTORAL_ROLES or getattr(user, "is_superuser", False):
+            return queryset
+        return queryset.filter(Q(member=user) | Q(is_private=False))
 
     def perform_create(self, serializer):
-        serializer.save(member=self.request.user)
+        # Members always start a new request; only pastoral leaders change the status later.
+        serializer.save(
+            member=self.request.user,
+            status=PrayerRequest.Status.SUBMITTED,
+            admin_followup_note="",
+        )

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import jsQR from 'jsqr';
 import { Camera, CheckCircle2, Clock, QrCode } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -90,21 +91,34 @@ export function AttendancePage() {
     type BarcodeDetectorLike = {
       detect: (video: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
     };
+    // Chrome on Android, macOS and ChromeOS can decode QR codes natively.
+    // Other browsers (Windows Chrome, Safari, Firefox) use the jsQR decoder below.
     const BarcodeDetectorCtor = (window as unknown as {
       BarcodeDetector?: new (options: { formats: string[] }) => BarcodeDetectorLike;
     }).BarcodeDetector;
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      showToast('Camera scanning is not available on this browser. Type the code instead.', 'error');
+      showToast('This browser cannot open the camera. Type the code instead.', 'error');
       return;
     }
-    if (!BarcodeDetectorCtor) {
-      showToast('This browser cannot scan QR codes. Type the 6-character code instead.', 'error');
+    if (!window.isSecureContext) {
+      showToast('The camera needs a secure page. Open the site with https or on localhost.', 'error');
       return;
     }
 
+    let detector: BarcodeDetectorLike | null = null;
+    if (BarcodeDetectorCtor) {
+      try {
+        detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+      } catch {
+        detector = null;
+      }
+    }
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
       streamRef.current = stream;
       setCameraActive(true);
       window.setTimeout(() => {
@@ -114,24 +128,49 @@ export function AttendancePage() {
         }
       }, 50);
 
-      const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+
+      const readFrame = async (video: HTMLVideoElement): Promise<string> => {
+        if (detector) {
+          const codes = await detector.detect(video);
+          return codes[0]?.rawValue || '';
+        }
+        if (!context || !video.videoWidth || !video.videoHeight) return '';
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const image = context.getImageData(0, 0, canvas.width, canvas.height);
+        const result = jsQR(image.data, image.width, image.height, { inversionAttempts: 'attemptBoth' });
+        return result?.data || '';
+      };
+
+      let reading = false;
       scanTimerRef.current = window.setInterval(async () => {
         const video = videoRef.current;
-        if (!video || !video.srcObject) return;
+        if (!video || !video.srcObject || reading || submittingRef.current) return;
+        reading = true;
         try {
-          const codes = await detector.detect(video);
-          const value = codes[0]?.rawValue;
+          const value = await readFrame(video);
           if (value) {
             stopCamera();
             setCodeInput(value);
             await submitCheckIn(value);
           }
         } catch {
-          // Ignore frames the detector cannot read.
+          // Ignore frames the decoder cannot read and keep scanning.
+        } finally {
+          reading = false;
         }
-      }, 600);
-    } catch {
-      showToast('Camera permission was denied. Allow access or type the code instead.', 'error');
+      }, 400);
+    } catch (err) {
+      const denied = err instanceof DOMException && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
+      showToast(
+        denied
+          ? 'Camera permission was denied. Allow camera access or type the code instead.'
+          : 'Could not start the camera. Type the code instead.',
+        'error',
+      );
       stopCamera();
     }
   };
@@ -189,7 +228,7 @@ export function AttendancePage() {
 
             {cameraActive && (
               <div className="rounded-lg overflow-hidden border border-[#E3EAF3] bg-[#081D3A]">
-                <video ref={videoRef} className="w-full h-56 object-cover" muted playsInline />
+                <video ref={videoRef} className="w-full h-56 object-cover" autoPlay muted playsInline />
                 <p className="px-3 py-2 text-[11px] text-white/80">Point the camera at the QR code on the screen.</p>
               </div>
             )}
