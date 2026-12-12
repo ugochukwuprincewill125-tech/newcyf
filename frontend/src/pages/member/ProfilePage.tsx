@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useAuth } from '../../context/AuthContext';
@@ -191,7 +191,7 @@ export function ProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] disabled:opacity-60 transition-colors"
+              className="px-6 py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95 disabled:opacity-60 transition-colors"
             >
               {saving ? 'Saving Changes...' : 'Save Profile'}
             </button>
@@ -201,3 +201,5 @@ export function ProfilePage() {
     </PageTransition>
   );
 }
+
+

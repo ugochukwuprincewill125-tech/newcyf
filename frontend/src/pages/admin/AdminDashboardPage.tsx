@@ -5,7 +5,7 @@ import { familyService } from '../../services/family.service';
 import type { AttendanceSession, Family } from '../../types';
 import { LoadingSkeleton, ErrorState } from '../../components/ui/StateViews';
 
-type AdminUser = { id:number; full_name:string; email:string; role:string; is_active:boolean; is_approved:boolean; family_name?:string|null };
+type AdminUser = { id:number; full_name?:string; first_name?:string; last_name?:string; email:string; role:string; is_active?:boolean; is_approved:boolean | number; family_name?:string|null };
 type AuditLog = { id:number; action:string; actor_name?:string; actor_email?:string; created_at:string };
 
 export function AdminDashboardPage() {
@@ -26,12 +26,12 @@ export function AdminDashboardPage() {
     setLoading(true); setError(null);
     try {
       const [ov, us, fams, sess, types, logs] = await Promise.all([
-        api.get('/dashboard/overview/').then(r=>r.data),
-        api.get('/auth/admin/users/').then(r=>unwrapList<AdminUser>(r.data)),
+        api.get('/dashboard/admin-overview/').then(r=>r.data),
+        api.get('/auth/users/').then(r=>unwrapList<AdminUser>(r.data)),
         familyService.list(),
         attendanceService.listSessions(),
         attendanceService.listServiceTypes(),
-        api.get('/auth/admin/audit-logs/').then(r=>unwrapList<AuditLog>(r.data)).catch(()=>[] as AuditLog[]),
+        api.get('/auth/audit-logs/').then(r=>unwrapList<AuditLog>(r.data)).catch(()=>[] as AuditLog[]),
       ]);
       setOverview(ov); setUsers(us as AdminUser[]); setFamilies(fams); setSessions(sess); setServiceTypes(types as ServiceTypeItem[]); setAuditLogs(logs as AuditLog[]);
       if (sess[0]?.id) setSelectedSessionId((prev) => prev || sess[0].id);
@@ -58,13 +58,18 @@ export function AdminDashboardPage() {
     } catch (err:any) { setNotice(err?.response?.data?.detail || 'Failed to create session.'); }
   };
 
-  const setRole = async (userId:number, role:string) => { await api.post(`/auth/admin/users/${userId}/set-role/`, { role }); await load(); };
-  const toggleApproval = async (userId:number, is_approved:boolean) => { await api.post(`/auth/admin/users/${userId}/approve/`, { is_approved }); await load(); };
+  const setRole = async (userId:number, role:string) => { await api.post(`/auth/users/${userId}/assign-role/`, { role }); await load(); };
+  const toggleApproval = async (userId:number, is_approved:boolean) => { await api.post(`/auth/users/${userId}/set-approval/`, { is_approved }); await load(); };
 
   if (loading) return <LoadingSkeleton rows={6} />;
   if (error) return <ErrorState message={error} onRetry={load} />;
 
-  const stats = overview?.stats || {};
+  const stats = {
+    total_members: overview?.total_members ?? 0,
+    pending_users: users.filter((u) => !Boolean(u.is_approved)).length,
+    upcoming_events: overview?.upcoming_events ?? 0,
+    open_followups: overview?.open_followups ?? 0,
+  };
   return (
     <div className="min-h-screen bg-[#F5F8FC] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -77,7 +82,7 @@ export function AdminDashboardPage() {
         </div>
         {notice && <div className="rounded-lg border border-[#D7E3F3] bg-white px-4 py-3 text-sm text-[#17243A]">{notice}</div>}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[['Members', stats.total_members ?? 0],['Pending Users', stats.pending_users ?? 0],['Events', stats.total_events ?? 0],['Open Follow-ups', stats.open_followups ?? 0]].map(([label, value]) => (
+          {[['Members', stats.total_members],['Pending Users', stats.pending_users],['Upcoming Events', stats.upcoming_events],['Open Follow-ups', stats.open_followups]].map(([label, value]) => (
             <div key={String(label)} className="rounded-xl border border-[#E3EAF3] bg-white p-4">
               <p className="text-xs font-semibold text-[#526075]">{label}</p>
               <p className="font-display text-2xl font-extrabold text-[#17243A] mt-2 tabular-nums">{String(value)}</p>
@@ -125,12 +130,12 @@ export function AdminDashboardPage() {
               <tbody>
                 {users.map(u => (
                   <tr key={u.id} className="border-b border-[#EEF3F8]">
-                    <td className="py-2 pr-2">{u.full_name || '-'}</td>
+                    <td className="py-2 pr-2">{u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || '-'}</td>
                     <td className="py-2 pr-2">{u.email}</td>
                     <td className="py-2 pr-2">{u.role}</td>
-                    <td className="py-2 pr-2">{u.is_approved ? 'Yes':'No'}</td>
+                    <td className="py-2 pr-2">{Boolean(u.is_approved) ? 'Yes':'No'}</td>
                     <td className="py-2 flex gap-2 flex-wrap">
-                      <button onClick={()=>toggleApproval(u.id, !u.is_approved)} className="px-2 py-1 rounded border border-[#D7E3F3] text-xs">{u.is_approved?'Unapprove':'Approve'}</button>
+                      <button onClick={()=>toggleApproval(u.id, !Boolean(u.is_approved))} className="px-2 py-1 rounded border border-[#D7E3F3] text-xs">{Boolean(u.is_approved)?'Unapprove':'Approve'}</button>
                       <button onClick={()=>setRole(u.id,'admin')} className="px-2 py-1 rounded border border-[#D7E3F3] text-xs">Make Admin</button>
                       <button onClick={()=>setRole(u.id,'member')} className="px-2 py-1 rounded border border-[#D7E3F3] text-xs">Make Member</button>
                     </td>

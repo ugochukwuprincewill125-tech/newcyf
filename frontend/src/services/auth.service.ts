@@ -1,4 +1,4 @@
-import { api, setAccessToken } from './api';
+import { api, clearAuthTokens, setAccessToken, setRefreshToken } from './api';
 import type { AuthUser } from '../types';
 
 export const authService = {
@@ -15,6 +15,7 @@ export const authService = {
   }): Promise<{ access: string; user: AuthUser }> {
     const { data } = await api.post('/auth/bootstrap-admin/', payload);
     setAccessToken(data.access);
+    if (data.refresh) setRefreshToken(data.refresh);
     return data;
   },
   async register(payload: {
@@ -27,16 +28,21 @@ export const authService = {
   }): Promise<{ access: string; user: AuthUser }> {
     const { data } = await api.post('/auth/register/', payload);
     setAccessToken(data.access);
+    if (data.refresh) setRefreshToken(data.refresh);
     return data;
   },
   async login(payload: { email: string; password: string }): Promise<{ access: string; user: AuthUser }> {
     const { data } = await api.post('/auth/login/', payload);
     setAccessToken(data.access);
+    if (data.refresh) setRefreshToken(data.refresh);
     return data;
   },
   async logout(): Promise<void> {
-    await api.post('/auth/logout/');
-    setAccessToken(null);
+    try {
+      await api.post('/auth/logout/');
+    } finally {
+      clearAuthTokens();
+    }
   },
   async me(): Promise<AuthUser> {
     const { data } = await api.get('/auth/me/');
