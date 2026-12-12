@@ -181,6 +181,9 @@ REST_FRAMEWORK = {
         'user': '240/minute',
         'auth': '10/minute',
     },
+    # Render forwards every request through one proxy, so the client IP is in
+    # X-Forwarded-For. Without this, all visitors share one throttle counter.
+    'NUM_PROXIES': 1,
 }
 
 SIMPLE_JWT = {
@@ -192,6 +195,11 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = [
     o.strip() for o in os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',') if o.strip()
+]
+# Optional patterns for changing domains, e.g. Vercel preview deploys:
+# CORS_ALLOWED_ORIGIN_REGEXES=https://.*\.vercel\.app
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r.strip() for r in os.environ.get('CORS_ALLOWED_ORIGIN_REGEXES', '').split(',') if r.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
 

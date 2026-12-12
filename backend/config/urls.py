@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path("django-admin/", admin.site.urls),
@@ -26,3 +27,10 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif not (settings.SUPABASE_S3_ENDPOINT_URL and settings.SUPABASE_STORAGE_BUCKET):
+    # No cloud storage is configured, so uploaded files sit on the server disk.
+    # Serve them here so images still load. Render clears this disk on each
+    # deploy or restart, so set the Supabase S3 values to keep uploads.
+    urlpatterns += [
+        re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]
