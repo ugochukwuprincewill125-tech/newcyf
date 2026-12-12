@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -22,9 +22,12 @@ export function RegisterPage() {
     phone: '',
     family_slug: 'agape',
     password: '',
+    confirm_password: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     familyService.list().then(setFamilies).catch(() => {});
@@ -63,6 +66,10 @@ export function RegisterPage() {
     const passwordIssue = validatePassword(form.password);
     if (passwordIssue) {
       setError(passwordIssue);
+      return;
+    }
+    if (form.password !== form.confirm_password) {
+      setError('The two passwords do not match.');
       return;
     }
 
@@ -206,17 +213,51 @@ export function RegisterPage() {
                 <label htmlFor="reg-password" className="block text-xs font-semibold text-[#17243A] mb-1.5">
                   Password
                 </label>
-                <input
-                  id="reg-password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={form.password}
-                  onChange={(e) => setField('password', e.target.value)}
-                  className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
-                />
+                <div className="relative">
+                  <input
+                    id="reg-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={form.password}
+                    onChange={(e) => setField('password', e.target.value)}
+                    className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 pr-11 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-[#526075] hover:text-[#123B78]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 <p className="mt-1 text-[11px] text-[#526075]">
                   At least 8 characters, with one letter and one number.
                 </p>
+              </div>
+
+              <div>
+                <label htmlFor="reg-confirm-password" className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="reg-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={form.confirm_password}
+                    onChange={(e) => setField('confirm_password', e.target.value)}
+                    className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 pr-11 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((visible) => !visible)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-[#526075] hover:text-[#123B78]"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <button
