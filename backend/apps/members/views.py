@@ -3,7 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from apps.accounts.permissions import IsAdminRole, IsApprovedMember
 from .models import MemberProfile
-from .serializers import MemberDirectorySerializer
+from .serializers import MemberDirectorySerializer, MyProfileSerializer, MyProfileUpdateSerializer
 
 
 class MemberProfileViewSet(viewsets.ModelViewSet):
@@ -22,13 +22,19 @@ class MemberProfileViewSet(viewsets.ModelViewSet):
     def me(self, request):
         profile, _ = MemberProfile.objects.get_or_create(user=request.user)
         if request.method == 'PATCH':
-            for field in ['phone', 'bio', 'department', 'birthday', 'show_birthday_publicly', 'wedding_anniversary', 'show_anniversary_publicly']:
-                if field in request.data:
-                    setattr(profile, field, request.data[field])
-            if 'first_name' in request.data:
-                request.user.first_name = request.data['first_name']
-            if 'last_name' in request.data:
-                request.user.last_name = request.data['last_name']
+            incoming = MyProfileUpdateSerializer(data=request.data, partial=True)
+            incoming.is_valid(raise_exception=True)
+            data = incoming.validated_data
+            for field in [
+                'phone', 'bio', 'department', 'birthday',
+                'show_birthday_publicly', 'wedding_anniversary', 'show_anniversary_publicly',
+            ]:
+                if field in data:
+                    setattr(profile, field, data[field])
+            if 'first_name' in data:
+                request.user.first_name = data['first_name'].strip()
+            if 'last_name' in data:
+                request.user.last_name = data['last_name'].strip()
             request.user.save()
             profile.save()
-        return Response(MemberDirectorySerializer(profile, context={'request': request}).data)
+        return Response(MyProfileSerializer(profile, context={'request': request}).data)

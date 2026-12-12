@@ -177,12 +177,15 @@ export interface MemberDirectoryEntry {
 export interface AttendanceSession {
   id: number;
   title: string;
-  service_type_id: number;
+  service_type: number;
   service_type_name: string;
   session_date: string;
-  qr_token: string;
+  qr_token?: string;
+  check_in_code?: string | null;
   qr_expires_at: string;
   is_qr_expired: boolean;
+  is_open: boolean;
+  status: 'open' | 'closed' | 'expired';
   is_active: number | boolean;
   total_present: number;
 }

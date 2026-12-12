@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,14 +18,70 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useFamilyTheme } from '../context/FamilyThemeContext';
+import { memberService } from '../services/member.service';
+
+const MISSING_LABELS: Record<string, string> = {
+  first_name: 'first name',
+  last_name: 'last name',
+  bio: 'bio',
+  birthday: 'birthday',
+};
 
 export function DashboardLayout() {
   const { user, isAdmin, isPastoral, logout } = useAuth();
   const { theme, cssVars, familyLabel } = useFamilyTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showProfileBanner, setShowProfileBanner] = useState(false);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
 
   const familyName = familyLabel || user?.family_name || null;
+
+  useEffect(() => {
+    let active = true;
+    memberService
+      .getMyProfile()
+      .then((profile: any) => {
+        if (!active || !profile) return;
+        if (profile.profile_completed === false) {
+          setMissingFields(Array.isArray(profile.profile_missing_fields) ? profile.profile_missing_fields : []);
+          setShowProfileBanner(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showProfileBanner) return;
+    const timer = window.setTimeout(() => setShowProfileBanner(false), 60000);
+    return () => window.clearTimeout(timer);
+  }, [showProfileBanner]);
+
+  useEffect(() => {
+    const refreshCompletion = () => {
+      memberService
+        .getMyProfile()
+        .then((profile: any) => {
+          if (!profile) return;
+          if (profile.profile_completed) {
+            setShowProfileBanner(false);
+          } else {
+            setMissingFields(Array.isArray(profile.profile_missing_fields) ? profile.profile_missing_fields : []);
+            setShowProfileBanner(true);
+          }
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('cyf-profile-updated', refreshCompletion);
+    return () => window.removeEventListener('cyf-profile-updated', refreshCompletion);
+  }, []);
+
+  const missingText = missingFields.length
+    ? `Please add your ${missingFields.map((field) => MISSING_LABELS[field] || field).join(', ')}.`
+    : 'Please add your bio and birthday.';
 
   const memberLinks = [
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -108,22 +164,40 @@ export function DashboardLayout() {
         )}
 
         {isAdmin && (
-          <NavLink
-            to="/admin"
-            onClick={() => setSidebarOpen(false)}
-            className={({ isActive }) =>
-              `mt-2 group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
-                isActive ? 'family-nav-active' : 'family-nav-item'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <ShieldCheck className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
-                <span className="truncate">Admin Console</span>
-              </>
-            )}
-          </NavLink>
+          <>
+            <NavLink
+              to="/dashboard/admin/attendance"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `mt-2 group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                  isActive ? 'family-nav-active' : 'family-nav-item'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <QrCode className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
+                  <span className="truncate">Manage Attendance</span>
+                </>
+              )}
+            </NavLink>
+            <NavLink
+              to="/admin"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                  isActive ? 'family-nav-active' : 'family-nav-item'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <ShieldCheck className="h-4 w-4 shrink-0" style={isActive ? { color: theme.color } : undefined} />
+                  <span className="truncate">Admin Console</span>
+                </>
+              )}
+            </NavLink>
+          </>
         )}
       </nav>
 
@@ -206,6 +280,32 @@ export function DashboardLayout() {
         <div className="h-1.5 w-full" style={{ background: theme.heroGradient }} aria-hidden="true" />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+          {showProfileBanner && (
+            <div
+              role="status"
+              className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#F3D9A4] bg-[#FFF8E8] px-4 py-3 text-sm text-[#6B4E12]"
+            >
+              <UserCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <p className="flex-1">
+                <span className="font-semibold">Complete your profile.</span> {missingText} This helps your leaders
+                know you better.
+              </p>
+              <Link
+                to="/dashboard/profile"
+                className="inline-flex items-center justify-center rounded-lg bg-[#123B78] px-4 py-2 text-xs font-semibold text-white hover:bg-[#081D3A] transition-colors"
+              >
+                Complete profile
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowProfileBanner(false)}
+                aria-label="Dismiss profile reminder"
+                className="p-1.5 rounded-md hover:bg-[#F3E3BE] transition-colors self-start sm:self-auto"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

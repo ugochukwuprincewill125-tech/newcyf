@@ -58,11 +58,15 @@ export function ProfilePage() {
     load();
   }, []);
 
+  const handlePhoneChange = (value: string) => {
+    setForm((prev) => ({ ...prev, phone: value.replace(/[^0-9]/g, '').slice(0, 11) }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await memberService.updateMyProfile({
+      const updated = await memberService.updateMyProfile({
         first_name: form.first_name,
         last_name: form.last_name,
         phone: form.phone,
@@ -73,6 +77,13 @@ export function ProfilePage() {
         wedding_anniversary: form.wedding_anniversary || null,
         show_anniversary_publicly: form.show_anniversary_publicly,
       });
+      setForm((prev) => ({
+        ...prev,
+        phone: updated?.phone || '',
+        birthday: updated?.birthday || '',
+        wedding_anniversary: updated?.wedding_anniversary || '',
+      }));
+      window.dispatchEvent(new Event('cyf-profile-updated'));
       await refreshUser();
       showToast('Profile updated successfully.', 'success');
     } catch (err) {
@@ -102,10 +113,11 @@ export function ProfilePage() {
                 Member Profile
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1" style={{ color: theme.onHero }}>
-                {displayFamily}
+                {`${form.first_name} ${form.last_name}`.trim() || displayFamily}
               </h1>
               <p className="text-sm mt-1" style={{ color: theme.onHeroMuted }}>
-                {theme.months ? `${theme.months} · ` : ''}
+                {displayFamily}
+                {theme.months ? ` · ${theme.months}` : ''} ·{' '}
                 <span className="capitalize">{form.membership_status.replace('_', ' ')}</span>
               </p>
             </div>
@@ -145,10 +157,14 @@ export function ProfilePage() {
               <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Phone Number (Authorized Leaders Only)</label>
               <input
                 type="tel"
+                inputMode="numeric"
+                maxLength={11}
+                placeholder="09025968416"
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => handlePhoneChange(e.target.value)}
                 className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
               />
+              <p className="mt-1 text-[11px] text-[#526075]">11 digits, e.g. 09025968416.</p>
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Service Unit / Department</label>

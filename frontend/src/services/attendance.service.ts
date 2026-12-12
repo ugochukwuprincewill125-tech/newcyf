@@ -1,9 +1,26 @@
 import { api, unwrapList } from "./api";
 import type { AttendanceSession } from "../types";
 
-export interface AttendanceHistoryItem { id: number; session_title: string; session_date: string; method: string; checked_in_at: string; }
-export interface AttendanceRecordItem { id: number; member_name: string; family_name: string | null; method: string; checked_in_at: string; }
-export interface ServiceTypeItem { id: number; name: string; }
+export interface AttendanceHistoryItem {
+  id: number;
+  session: number;
+  session_title: string;
+  session_date: string;
+  method: string;
+  checked_in_at: string;
+}
+export interface AttendanceRecordItem {
+  id: number;
+  member_name: string;
+  member_email?: string;
+  family_name: string | null;
+  method: string;
+  checked_in_at: string;
+}
+export interface ServiceTypeItem {
+  id: number;
+  name: string;
+}
 
 export const attendanceService = {
   async listServiceTypes(): Promise<ServiceTypeItem[]> {
@@ -14,16 +31,30 @@ export const attendanceService = {
     const { data } = await api.get("/attendance/sessions/");
     return unwrapList<AttendanceSession>(data);
   },
-  async createSession(payload: { title: string; service_type_id: number; session_date: string; expires_in_minutes: number }) {
-    const { data } = await api.post("/attendance/sessions/", { ...payload, service_type: payload.service_type_id });
+  async createSession(payload: {
+    title: string;
+    service_type_id: number;
+    session_date: string;
+    expires_in_minutes: number;
+  }): Promise<AttendanceSession> {
+    const { data } = await api.post("/attendance/sessions/", {
+      ...payload,
+      service_type: payload.service_type_id,
+    });
     return data;
   },
-  async regenerateQr(sessionId: number, expires_in_minutes = 60) {
-    const { data } = await api.post(`/attendance/sessions/${sessionId}/regenerate-qr/`, { expires_in_minutes });
+  async regenerateQr(sessionId: number, expires_in_minutes = 60): Promise<AttendanceSession> {
+    const { data } = await api.post(`/attendance/sessions/${sessionId}/regenerate-qr/`, {
+      expires_in_minutes,
+    });
     return data;
   },
-  async checkIn(qr_token: string) {
-    const { data } = await api.post("/attendance/sessions/check-in/", { qr_token });
+  async closeSession(sessionId: number): Promise<AttendanceSession> {
+    const { data } = await api.post(`/attendance/sessions/${sessionId}/close/`);
+    return data;
+  },
+  async checkIn(code: string) {
+    const { data } = await api.post("/attendance/sessions/check-in/", { code });
     return data;
   },
   async manualMark(sessionId: number, member_id: number) {

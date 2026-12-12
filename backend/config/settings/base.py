@@ -140,6 +140,9 @@ if _database_is_postgres():
     if not is_local or is_supabase:
         options = db_config.setdefault('OPTIONS', {})
         options.setdefault('sslmode', os.environ.get('DB_SSLMODE', 'require'))
+        if use_pooler:
+            # PgBouncer transaction mode cannot keep prepared statements.
+            options.setdefault('prepare_threshold', None)
 else:
     DATABASES = {
         'default': {

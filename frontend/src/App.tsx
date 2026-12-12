@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { AdminLayout } from './layouts/AdminLayout';
 import { ProtectedRoute, AdminRoute } from './routes/ProtectedRoute';
 
 // Public Pages
@@ -40,6 +41,10 @@ import { GamesHubPage } from './pages/games/GamesHubPage';
 
 // Admin Console
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminAttendancePage } from './pages/admin/AdminAttendancePage';
+import { AdminMembersPage } from './pages/admin/AdminMembersPage';
+import { AdminFamiliesPage } from './pages/admin/AdminFamiliesPage';
+import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
 
 export default function App() {
   return (
@@ -92,7 +97,14 @@ export default function App() {
 
         {/* Admin Console */}
         <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<Navigate to="/dashboard/admin" replace />} />
+            <Route path="/dashboard/admin" element={<AdminDashboardPage />} />
+            <Route path="/dashboard/admin/members" element={<AdminMembersPage />} />
+            <Route path="/dashboard/admin/families" element={<AdminFamiliesPage />} />
+            <Route path="/dashboard/admin/audit-logs" element={<AdminAuditLogsPage />} />
+            <Route path="/dashboard/admin/attendance" element={<AdminAttendancePage />} />
+          </Route>
         </Route>
 
         {/* Fallback */}
