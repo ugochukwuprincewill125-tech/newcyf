@@ -48,6 +48,19 @@ class AdminOverviewView(APIView):
         })
 
 
+class AdminAttentionView(APIView):
+    """Small counter of items that need an admin look. Used by the sidebar badges."""
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        return Response({
+            'pending_testimonies': Testimony.objects.filter(
+                moderation_status='pending', admin_seen=False
+            ).count(),
+            'pending_prayers': PrayerRequest.objects.filter(has_updates=True).count(),
+        })
+
+
 class MemberDashboardView(APIView):
     permission_classes = [IsApprovedMember]
 

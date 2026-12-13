@@ -1,11 +1,70 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Mail, Phone, RefreshCw, X } from 'lucide-react';
+import { Check, Download, Mail, Pencil, Phone, RefreshCw, X } from 'lucide-react';
 import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
 import { resolveImageUrl } from '../../utils/media';
-import type { TestimonyItem } from '../../types';
+import { saveFile } from '../../utils/download';
+import type { DiffLine, TestimonyItem } from '../../types';
+
+function hasChanges(lines: DiffLine[]) {
+  return lines.some((line) => line.type !== 'same');
+}
+
+const DIFF_SIGN: Record<DiffLine['type'], string> = { same: ' ', added: '+', removed: '-' };
+
+const DIFF_ROW: Record<DiffLine['type'], string> = {
+  same: '',
+  added: 'bg-[#E7F6EC]',
+  removed: 'bg-[#FCECEC]',
+};
+
+const DIFF_SIGN_STYLE: Record<DiffLine['type'], string> = {
+  same: 'text-[#8A95A5]',
+  added: 'text-[#1F6B3B]',
+  removed: 'text-[#9B2C2C]',
+};
+
+/** Line by line patch of one edited field, in the same layout as a GitHub diff. */
+function DiffBlock({ label, lines }: { label: string; lines: DiffLine[] }) {
+  const added = lines.filter((line) => line.type === 'added').length;
+  const removed = lines.filter((line) => line.type === 'removed').length;
+
+  return (
+    <div className="overflow-hidden rounded-lg border border-[#D7E3F3] bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D7E3F3] bg-[#F5F8FC] px-3 py-1.5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2456A4]">{label}</span>
+        <span className="text-[11px] font-semibold">
+          <span className="text-[#1F6B3B]">+{added}</span>{' '}
+          <span className="text-[#9B2C2C]">-{removed}</span>
+        </span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse font-mono text-xs leading-5">
+          <tbody>
+            {lines.map((line, index) => (
+              <tr key={index} className={DIFF_ROW[line.type]}>
+                <td className="w-10 select-none border-r border-[#E3EAF3] px-2 text-right align-top text-[#8A95A5]">
+                  {line.old_line ?? ''}
+                </td>
+                <td className="w-10 select-none border-r border-[#E3EAF3] px-2 text-right align-top text-[#8A95A5]">
+                  {line.new_line ?? ''}
+                </td>
+                <td className={`w-5 select-none px-1 text-center align-top font-bold ${DIFF_SIGN_STYLE[line.type]}`}>
+                  {DIFF_SIGN[line.type]}
+                </td>
+                <td className="whitespace-pre-wrap break-words py-0 pr-3 align-top text-[#17243A]">
+                  {line.text || ' '}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 const STATUS_STYLE: Record<TestimonyItem['moderation_status'], string> = {
   pending: 'bg-[#FFF4E0] text-[#8A5A00]',
@@ -22,6 +81,7 @@ export function AdminTestimoniesPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [savingId, setSavingId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const load = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -69,10 +129,26 @@ export function AdminTestimoniesPage() {
     }
   };
 
+  // Download the current tab (all, pending, approved or rejected) as a PDF.
+  const downloadPdf = async () => {
+    setExporting(true);
+    try {
+      const pdf = await contentService.exportTestimoniesPdf(filter === 'all' ? undefined : filter);
+      const suffix = filter === 'all' ? '' : `-${filter}`;
+      saveFile(pdf, `testimonies${suffix}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast('Testimonies downloaded as PDF.', 'success');
+    } catch (err) {
+      showToast(extractApiError(err, 'Could not download the testimonies.'), 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   if (loading) return <LoadingSkeleton rows={4} />;
   if (error) return <ErrorState message={error} onRetry={load} />;
 
   const filters: Filter[] = ['all', 'pending', 'approved', 'rejected'];
+  const filterCount = (value: Filter) => (value === 'all' ? testimonies.length : counts[value]);
 
   return (
     <div className="space-y-5">
@@ -84,13 +160,23 @@ export function AdminTestimoniesPage() {
             {testimonies.length} testimonies · {counts.pending} pending · {counts.approved} approved.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => load()}
-          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
-        >
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh
-        </button>
+        <div className="flex items-center gap-2 self-start">
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0E2E5E] disabled:opacity-60"
+          >
+            <Download className="h-3.5 w-3.5" /> {exporting ? 'Preparing...' : 'Download PDF'}
+          </button>
+          <button
+            type="button"
+            onClick={() => load()}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="inline-flex flex-wrap rounded-lg bg-white border border-[#E3EAF3] p-1">
@@ -104,6 +190,19 @@ export function AdminTestimoniesPage() {
             }`}
           >
             {value}
+            {filterCount(value) > 0 && (
+              <span
+                className={`ml-1.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 py-0.5 text-[10px] font-bold leading-none ${
+                  value === 'pending' && counts.pending > 0
+                    ? 'bg-[#E4572E] text-white'
+                    : filter === value
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[#EEF3F8] text-[#526075]'
+                }`}
+              >
+                {filterCount(value)}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -172,6 +271,29 @@ export function AdminTestimoniesPage() {
                 <h3 className="font-display text-base font-bold text-[#17243A]">{testimony.title}</h3>
                 <p className="text-sm text-[#526075] mt-1 whitespace-pre-line">{testimony.story}</p>
               </div>
+
+              {testimony.has_pending_edits &&
+                (hasChanges(testimony.title_diff) || hasChanges(testimony.story_diff)) && (
+                  <div className="space-y-2 rounded-lg border border-[#E3EAF3] bg-[#F9FBFE] p-3">
+                    <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2456A4]">
+                      <Pencil className="h-3 w-3" /> Member edit
+                      {testimony.edited_at && (
+                        <span className="font-normal normal-case tracking-normal text-[#526075]">
+                          · {new Date(testimony.edited_at).toLocaleString()}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-[#526075]">
+                      Compare the old version with the new one. A green line is added. A red line is removed.
+                    </p>
+                    {hasChanges(testimony.title_diff) && (
+                      <DiffBlock label="Title" lines={testimony.title_diff} />
+                    )}
+                    {hasChanges(testimony.story_diff) && (
+                      <DiffBlock label="Story" lines={testimony.story_diff} />
+                    )}
+                  </div>
+                )}
 
               <div className="flex flex-wrap items-center gap-2 border-t border-[#EEF3F8] pt-3">
                 <button

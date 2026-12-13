@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   FileText,
   HandHeart,
@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { contentService } from '../services/content.service';
 
 const ADMIN_LINKS = [
   { to: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -31,7 +32,42 @@ const ADMIN_LINKS = [
 export function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [attention, setAttention] = useState({ pending_prayers: 0, pending_testimonies: 0 });
+
+  useEffect(() => {
+    let active = true;
+    const loadAttention = async () => {
+      try {
+        const counts = await contentService.getAdminAttention();
+        if (active) setAttention(counts);
+      } catch {
+        // A badge is not worth an error message.
+      }
+    };
+    void loadAttention();
+    const timer = window.setInterval(() => void loadAttention(), 15000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  // Tapping a tab marks its items as read. Refresh the badge soon after the
+  // page sends its own request.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      contentService.getAdminAttention().then(setAttention).catch(() => undefined);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname]);
+
+  const badgeFor = (to: string) => {
+    if (to === '/dashboard/admin/prayers') return attention.pending_prayers;
+    if (to === '/dashboard/admin/testimonies') return attention.pending_testimonies;
+    return 0;
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -57,6 +93,7 @@ export function AdminLayout() {
         </p>
         {ADMIN_LINKS.map((item) => {
           const Icon = item.icon;
+          const badge = badgeFor(item.to);
           return (
             <NavLink
               key={item.to}
@@ -73,6 +110,14 @@ export function AdminLayout() {
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="truncate">{item.label}</span>
+              {badge > 0 && (
+                <span
+                  className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-[#E4572E] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
+                  aria-label={`${badge} new`}
+                >
+                  {badge > 99 ? '99+' : badge}
+                </span>
+              )}
             </NavLink>
           );
         })}

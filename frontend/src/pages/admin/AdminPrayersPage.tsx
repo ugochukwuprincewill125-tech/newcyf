@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Globe, Lock, Mail, Phone, RefreshCw } from 'lucide-react';
+import { Download, Globe, Lock, Mail, Phone, RefreshCw } from 'lucide-react';
 import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
 import { resolveImageUrl } from '../../utils/media';
+import { saveFile } from '../../utils/download';
 import type { PrayerRequestItem } from '../../types';
 
 const STATUS_OPTIONS: Array<{ value: PrayerRequestItem['status']; label: string }> = [
@@ -28,6 +29,7 @@ export function AdminPrayersPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [savingId, setSavingId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const load = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -67,6 +69,19 @@ export function AdminPrayersPage() {
     }
   };
 
+  const downloadPdf = async () => {
+    setExporting(true);
+    try {
+      const pdf = await contentService.exportPrayersPdf();
+      saveFile(pdf, `prayer-requests-${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast('Prayer requests downloaded as PDF.', 'success');
+    } catch (err) {
+      showToast(extractApiError(err, 'Could not download the prayer requests.'), 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const privateCount = prayers.filter((p) => Boolean(p.is_private)).length;
 
   if (loading) return <LoadingSkeleton rows={4} />;
@@ -82,13 +97,23 @@ export function AdminPrayersPage() {
             {prayers.length} prayer requests · {privateCount} private.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => load()}
-          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
-        >
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh
-        </button>
+        <div className="flex items-center gap-2 self-start">
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0E2E5E] disabled:opacity-60"
+          >
+            <Download className="h-3.5 w-3.5" /> {exporting ? 'Preparing...' : 'Download PDF'}
+          </button>
+          <button
+            type="button"
+            onClick={() => load()}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="inline-flex rounded-lg bg-white border border-[#E3EAF3] p-1">
@@ -165,6 +190,11 @@ export function AdminPrayersPage() {
                     {prayer.status}
                   </span>
                   <p className="text-[11px] text-[#526075] mt-1">{new Date(prayer.created_at).toLocaleString()}</p>
+                  {prayer.edited_at && (
+                    <p className="mt-1 inline-block rounded-full bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-semibold text-[#8A5A00]">
+                      Updated {new Date(prayer.edited_at).toLocaleString()}
+                    </p>
+                  )}
                 </div>
               </div>
 

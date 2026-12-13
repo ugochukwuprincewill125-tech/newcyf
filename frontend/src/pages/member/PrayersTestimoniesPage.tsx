@@ -1,23 +1,32 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { Lock, Globe } from 'lucide-react';
+import { Lock, Globe, Pencil, X } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
 import type { PrayerRequestItem, TestimonyItem } from '../../types';
 
+const EMPTY_PRAYER_FORM = { category: 'Personal', title: '', request_text: '', is_private: true };
+const EMPTY_TESTIMONY_FORM = { title: '', story: '', is_public_submission: true };
+
 export function PrayersTestimoniesPage() {
   const { showToast } = useToast();
+  const { user } = useAuth();
   const [tab, setTab] = useState<'prayers' | 'testimonies'>('prayers');
   const [prayers, setPrayers] = useState<PrayerRequestItem[]>([]);
   const [testimonies, setTestimonies] = useState<TestimonyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [prayerForm, setPrayerForm] = useState({ category: 'Personal', title: '', request_text: '', is_private: true });
-  const [testimonyForm, setTestimonyForm] = useState({ title: '', story: '', is_public_submission: true });
+  const [prayerForm, setPrayerForm] = useState(EMPTY_PRAYER_FORM);
+  const [testimonyForm, setTestimonyForm] = useState(EMPTY_TESTIMONY_FORM);
+  const [editingPrayerId, setEditingPrayerId] = useState<number | null>(null);
+  const [editingTestimonyId, setEditingTestimonyId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const isMine = (memberId: number) => Boolean(user?.id) && memberId === user?.id;
 
   const load = async () => {
     setLoading(true);
@@ -37,13 +46,47 @@ export function PrayersTestimoniesPage() {
     load();
   }, []);
 
+  const startPrayerEdit = (prayer: PrayerRequestItem) => {
+    setEditingPrayerId(prayer.id);
+    setPrayerForm({
+      category: prayer.category,
+      title: prayer.title,
+      request_text: prayer.request_text,
+      is_private: Boolean(prayer.is_private),
+    });
+  };
+
+  const cancelPrayerEdit = () => {
+    setEditingPrayerId(null);
+    setPrayerForm(EMPTY_PRAYER_FORM);
+  };
+
+  const startTestimonyEdit = (testimony: TestimonyItem) => {
+    setEditingTestimonyId(testimony.id);
+    setTestimonyForm({
+      title: testimony.title,
+      story: testimony.story,
+      is_public_submission: Boolean(testimony.is_public_submission),
+    });
+  };
+
+  const cancelTestimonyEdit = () => {
+    setEditingTestimonyId(null);
+    setTestimonyForm(EMPTY_TESTIMONY_FORM);
+  };
+
   const handlePrayerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await contentService.submitPrayer(prayerForm);
-      showToast('Prayer request submitted to the fellowship prayer desk.', 'success');
-      setPrayerForm({ category: 'Personal', title: '', request_text: '', is_private: true });
+      if (editingPrayerId) {
+        await contentService.updatePrayer(editingPrayerId, prayerForm);
+        showToast('Prayer request updated.', 'success');
+      } else {
+        await contentService.submitPrayer(prayerForm);
+        showToast('Prayer request submitted to the fellowship prayer desk.', 'success');
+      }
+      cancelPrayerEdit();
       await load();
     } catch (err) {
       showToast(extractApiError(err), 'error');
@@ -56,9 +99,14 @@ export function PrayersTestimoniesPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await contentService.submitTestimony(testimonyForm);
-      showToast('Testimony submitted for administrator review before publication.', 'success');
-      setTestimonyForm({ title: '', story: '', is_public_submission: true });
+      if (editingTestimonyId) {
+        await contentService.updateTestimony(editingTestimonyId, testimonyForm);
+        showToast('Testimony updated. An administrator will review the change again.', 'success');
+      } else {
+        await contentService.submitTestimony(testimonyForm);
+        showToast('Testimony submitted for administrator review before publication.', 'success');
+      }
+      cancelTestimonyEdit();
       await load();
     } catch (err) {
       showToast(extractApiError(err), 'error');
@@ -102,7 +150,23 @@ export function PrayersTestimoniesPage() {
         ) : tab === 'prayers' ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={handlePrayerSubmit} className="lg:col-span-5 rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4 self-start">
-              <h2 className="font-display text-lg font-bold text-[#17243A]">Submit a Prayer Request</h2>
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-display text-lg font-bold text-[#17243A]">
+                  {editingPrayerId ? 'Edit Prayer Request' : 'Submit a Prayer Request'}
+                </h2>
+                {editingPrayerId && (
+                  <button
+                    type="button"
+                    onClick={cancelPrayerEdit}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#526075] hover:text-[#17243A]"
+                  >
+                    <X className="h-3.5 w-3.5" /> Cancel
+                  </button>
+                )}
+              </div>
+              {editingPrayerId && (
+                <p className="text-xs text-[#526075]">Your change shows at once. No new review is needed.</p>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-[#17243A] mb-1">Category</label>
                 <select
@@ -150,7 +214,7 @@ export function PrayersTestimoniesPage() {
                 disabled={submitting}
                 className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
               >
-                {submitting ? 'Submitting...' : 'Submit Prayer Request'}
+                {submitting ? 'Saving...' : editingPrayerId ? 'Update Prayer Request' : 'Submit Prayer Request'}
               </button>
             </form>
 
@@ -174,6 +238,15 @@ export function PrayersTestimoniesPage() {
                         Pastoral Note: {p.admin_followup_note}
                       </p>
                     )}
+                    {isMine(p.member_id) && (
+                      <button
+                        type="button"
+                        onClick={() => startPrayerEdit(p)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAF3] px-2.5 py-1.5 text-xs font-semibold text-[#123B78] hover:bg-[#EAF1FB]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </button>
+                    )}
                   </div>
                 ))
               )}
@@ -182,9 +255,23 @@ export function PrayersTestimoniesPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={handleTestimonySubmit} className="lg:col-span-5 rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4 self-start">
-              <h2 className="font-display text-lg font-bold text-[#17243A]">Share a Testimony</h2>
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-display text-lg font-bold text-[#17243A]">
+                  {editingTestimonyId ? 'Edit Testimony' : 'Share a Testimony'}
+                </h2>
+                {editingTestimonyId && (
+                  <button
+                    type="button"
+                    onClick={cancelTestimonyEdit}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#526075] hover:text-[#17243A]"
+                  >
+                    <X className="h-3.5 w-3.5" /> Cancel
+                  </button>
+                )}
+              </div>
               <p className="text-xs text-[#526075]">
                 All testimonies undergo administrator review before appearing publicly.
+                {editingTestimonyId && ' Your edited version goes back for review.'}
               </p>
               <div>
                 <label className="block text-xs font-semibold text-[#17243A] mb-1">Title</label>
@@ -219,7 +306,7 @@ export function PrayersTestimoniesPage() {
                 disabled={submitting}
                 className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
               >
-                {submitting ? 'Submitting...' : 'Submit Testimony'}
+                {submitting ? 'Saving...' : editingTestimonyId ? 'Update Testimony' : 'Submit Testimony'}
               </button>
             </form>
 
@@ -235,6 +322,20 @@ export function PrayersTestimoniesPage() {
                     </div>
                     <h3 className="font-display text-base font-bold text-[#17243A]">{t.title}</h3>
                     <p className="text-sm text-[#526075]">{t.story}</p>
+                    {t.has_pending_edits && (
+                      <p className="text-xs text-[#8A5A00] bg-[#FFF4E0] rounded-lg px-3 py-2">
+                        Your edit waits for administrator review before it is published again.
+                      </p>
+                    )}
+                    {isMine(t.member_id) && (
+                      <button
+                        type="button"
+                        onClick={() => startTestimonyEdit(t)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAF3] px-2.5 py-1.5 text-xs font-semibold text-[#123B78] hover:bg-[#EAF1FB]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </button>
+                    )}
                   </div>
                 ))
               )}

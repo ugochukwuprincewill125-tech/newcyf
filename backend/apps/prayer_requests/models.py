@@ -16,6 +16,12 @@ class PrayerRequest(models.Model):
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.SUBMITTED)
     admin_followup_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Set when a member changes their request, so the admin console can show a
+    # badge and an "updated" marker.
+    edited_at = models.DateTimeField(null=True, blank=True)
+    # True for new requests and recent member edits. The admin list clears it
+    # once a pastoral leader has opened the prayer page.
+    has_updates = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]

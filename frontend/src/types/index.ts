@@ -214,6 +214,15 @@ export interface PrayerRequestItem extends MemberMeta {
   status: 'submitted' | 'praying' | 'answered';
   admin_followup_note: string;
   created_at: string;
+  edited_at: string | null;
+  has_updates: boolean;
+}
+
+export interface DiffLine {
+  type: 'same' | 'added' | 'removed';
+  text: string;
+  old_line: number | null;
+  new_line: number | null;
 }
 
 export interface TestimonyItem extends MemberMeta {
@@ -225,6 +234,12 @@ export interface TestimonyItem extends MemberMeta {
   reviewed_by_name: string;
   reviewed_at: string | null;
   created_at: string;
+  previous_title: string;
+  previous_story: string;
+  edited_at: string | null;
+  has_pending_edits: boolean;
+  title_diff: DiffLine[];
+  story_diff: DiffLine[];
 }
 
 export interface NotificationItem {
