@@ -26,6 +26,7 @@ urlpatterns = [
     path("api/v1/games/", include("apps.games.urls")),
     path("api/v1/pastoral/", include("apps.pastoral_followup.urls")),
     path("api/v1/dashboard/", include("apps.dashboard.urls")),
+    path("api/v1/site-images/", include("apps.site_images.urls")),
 ]
 
 if settings.DEBUG:

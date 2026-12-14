@@ -6,6 +6,7 @@ import {
   HeartHandshake,
   HeartPulse,
   Home,
+  Image as ImageIcon,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -27,6 +28,7 @@ const ADMIN_LINKS = [
   { to: '/dashboard/admin/prayers', label: 'Prayers', icon: HandHeart, end: false },
   { to: '/dashboard/admin/testimonies', label: 'Testimonies', icon: Sparkles, end: false },
   { to: '/dashboard/admin/pastoral-follow-up', label: 'Pastoral Follow-Up', icon: HeartPulse, end: false },
+  { to: '/dashboard/admin/images', label: 'Images', icon: ImageIcon, end: false },
 ];
 
 export function AdminLayout() {

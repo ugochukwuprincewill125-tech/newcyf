@@ -16,20 +16,8 @@ function apiOrigin(): string {
  *   not ship that folder in a production build, so point it at `public/images`.
  * - Relative `/media/...` or `/static/...` URLs must hit the Django backend,
  *   not the frontend host.
- * - Absolute URLs are already correct.
+ * - Absolute URLs (Cloudinary, S3) are already correct.
  */
-// Matches the artwork used by the local preview seed for each family.
-const FAMILY_FALLBACK_IMAGES: Record<string, string> = {
-  agape: '/images/about_cyf_community_1796881313058.jpg',
-  'gods-favor': '/images/family_worship_gathering_1796881311607.jpg',
-  faith: '/images/memories_retreat_fellowship_1796881310986.jpg',
-  jesus: '/images/hero_cyf_fellowship_1796881309648.jpg',
-};
-
-export function resolveFamilyImage(src?: string | null, slug?: string | null): string {
-  return resolveImageUrl(src) || (slug ? FAMILY_FALLBACK_IMAGES[slug] || '' : '');
-}
-
 export function resolveImageUrl(src?: string | null): string {
   const value = (src || '').trim();
   if (!value) return '';
@@ -46,4 +34,20 @@ export function resolveImageUrl(src?: string | null): string {
   }
 
   return value;
+}
+
+/** Admin Images tab slot for each family card, used when the family has no banner. */
+const FAMILY_SLOT_KEYS: Record<string, string> = {
+  agape: 'family_agape',
+  'gods-favor': 'family_gods_favor',
+  faith: 'family_faith',
+  jesus: 'family_jesus',
+};
+
+export function familySlotKey(slug?: string | null): string {
+  return slug ? FAMILY_SLOT_KEYS[slug] || '' : '';
+}
+
+export function resolveFamilyImage(src?: string | null): string {
+  return resolveImageUrl(src);
 }

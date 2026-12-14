@@ -47,6 +47,7 @@ import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
 import { AdminPrayersPage } from './pages/admin/AdminPrayersPage';
 import { AdminTestimoniesPage } from './pages/admin/AdminTestimoniesPage';
 import { AdminPastoralFollowUpPage } from './pages/admin/AdminPastoralFollowUpPage';
+import { AdminImagesPage } from './pages/admin/AdminImagesPage';
 
 export default function App() {
   return (
@@ -102,6 +103,7 @@ export default function App() {
             <Route path="/dashboard/admin/prayers" element={<AdminPrayersPage />} />
             <Route path="/dashboard/admin/testimonies" element={<AdminTestimoniesPage />} />
             <Route path="/dashboard/admin/pastoral-follow-up" element={<AdminPastoralFollowUpPage />} />
+            <Route path="/dashboard/admin/images" element={<AdminImagesPage />} />
           </Route>
         </Route>
 

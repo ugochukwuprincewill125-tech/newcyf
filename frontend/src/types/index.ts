@@ -91,6 +91,17 @@ export interface AnnouncementItem {
   is_published: number | boolean;
 }
 
+export interface SiteImageSlot {
+  key: string;
+  label: string;
+  group: string;
+  description: string;
+  default_url: string;
+  /** Custom image URL from Cloudinary, or an empty string when none is set. */
+  image_url: string;
+  updated_at: string | null;
+}
+
 export interface MediaAlbum {
   id: number;
   title: string;

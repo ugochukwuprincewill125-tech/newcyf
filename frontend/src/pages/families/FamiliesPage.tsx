@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Trophy, Users } from 'lucide-react';
 import { InteractiveCard, PageTransition } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
-import { resolveFamilyImage } from '../../utils/media';
+import { resolveFamilyImage, familySlotKey } from '../../utils/media';
+import { useSiteImages } from '../../context/SiteImagesContext';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { familyService } from '../../services/family.service';
 import type { Family } from '../../types';
 
 export function FamiliesPage() {
+  const { imageFor } = useSiteImages();
   const [families, setFamilies] = useState<Family[]>([]);
   const [leaderboard, setLeaderboard] = useState<Family[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,7 +64,7 @@ export function FamiliesPage() {
                   >
                     <div className="aspect-[16/9] overflow-hidden bg-[#EAF1FB] relative">
                       <ImageWithFallback
-                        src={resolveFamilyImage(fam.banner_image, fam.slug)}
+                        src={resolveFamilyImage(fam.banner_image) || imageFor(familySlotKey(fam.slug))}
                         alt={fam.name}
                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                       />

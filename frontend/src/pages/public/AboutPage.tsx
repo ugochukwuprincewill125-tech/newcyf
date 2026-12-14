@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { EditorialReveal, PageTransition } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
+import { useSiteImage } from '../../context/SiteImagesContext';
 
 export function AboutPage() {
+  const aboutImage = useSiteImage('about_page', '/images/about_cyf_community_1796881313058.jpg');
   return (
     <PageTransition>
       <section className="pt-28 pb-16 bg-[#F5F8FC] border-b border-[#E3EAF3]">
@@ -53,7 +55,7 @@ export function AboutPage() {
           <EditorialReveal delay={0.1} className="lg:col-span-6">
             <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
               <ImageWithFallback
-                src="/images/about_cyf_community_1796881313058.jpg"
+                src={aboutImage}
                 alt="CYF AVMCC fellowship Bible study"
                 className="w-full h-full object-cover"
               />
