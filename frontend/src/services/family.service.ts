@@ -18,8 +18,12 @@ export const familyService = {
     const { data } = await api.patch(`/families/${slug}/`, payload);
     return data;
   },
-  async transferMember(slug: string, member_id: number) {
-    const { data } = await api.post(`/families/${slug}/transfer-member/`, { member_id });
+  async updateWithFile(slug: string, payload: FormData) {
+    const { data } = await api.patch(`/families/${slug}/`, payload);
+    return data;
+  },
+  async transferMember(slug: string, member_id: number, reason?: string) {
+    const { data } = await api.post(`/families/${slug}/transfer-member/`, { member_id, reason });
     return data;
   },
 };

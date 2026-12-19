@@ -42,9 +42,9 @@ IMAGE_SLOTS = [
     },
     {
         "key": "family_gods_favor",
-        "label": "God's Favor Family card image",
+        "label": "Lord's Favour Family card image",
         "group": "Family cards",
-        "description": "Photo for the God's Favor family card when the family has no banner.",
+        "description": "Photo for the Lord's Favour family card when the family has no banner.",
         "default_url": "/images/family_worship_gathering_1796881311607.jpg",
     },
     {
@@ -56,9 +56,9 @@ IMAGE_SLOTS = [
     },
     {
         "key": "family_jesus",
-        "label": "Jesus Family card image",
+        "label": "Triumphant Family card image",
         "group": "Family cards",
-        "description": "Photo for the Jesus family card when the family has no banner.",
+        "description": "Photo for the Triumphant family card when the family has no banner.",
         "default_url": "/images/hero_cyf_fellowship_1796881309648.jpg",
     },
 ]

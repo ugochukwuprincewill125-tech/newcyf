@@ -16,7 +16,7 @@ export function LeadershipArchivePage() {
     setLoading(true);
     setError(null);
     try {
-      setRecords(await contentService.listLeadershipArchive(role === 'all' ? undefined : role));
+      setRecords(await contentService.listLeadershipArchive(role === 'all' ? undefined : role, false));
     } catch {
       setError('Unable to load leadership archive.');
     } finally {

@@ -87,6 +87,11 @@ export function EventDetailPage() {
                   </div>
                   <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#17243A]">{event.title}</h1>
                   <p className="text-base text-[#526075] leading-relaxed whitespace-pre-line">{event.description}</p>
+                  {event.flyer_url && (
+                    <a href={event.flyer_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F3] px-4 py-2 text-sm font-semibold text-[#123B78] hover:bg-[#F5F8FC]">
+                      View event flyer
+                    </a>
+                  )}
                 </div>
 
                 <div className="lg:col-span-5">

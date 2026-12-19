@@ -58,14 +58,10 @@ def validate_strong_password(password: str, user=None) -> None:
 
 
 def build_frontend_url(request, path: str) -> str:
-    """Build a frontend link using the request Origin, then FRONTEND_URL."""
+    """Build a frontend link using FRONTEND_URL (trusted)."""
     from django.conf import settings
 
-    origin = ""
-    if request is not None:
-        origin = str(request.headers.get("Origin") or "").strip()
-    if not origin:
-        origin = str(getattr(settings, "FRONTEND_URL", "") or "").strip()
+    origin = str(getattr(settings, "FRONTEND_URL", "") or "").strip()
     if not origin:
         origin = "http://localhost:3000"
     return f"{origin.rstrip('/')}{path}"

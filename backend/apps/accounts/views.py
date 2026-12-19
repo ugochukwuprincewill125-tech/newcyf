@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.members.models import MemberProfile
+from apps.notifications.services import notify_users
 from .models import AuditLog, User
 from .permissions import IsAdminRole
 from .serializers import AuditLogSerializer, RegisterSerializer, UserSerializer
@@ -71,11 +72,13 @@ class BootstrapStatusView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        has_admin = User.objects.filter(role__in=[User.Role.ADMIN, User.Role.SUPER_ADMIN]).exists()
-        configured = bool(getattr(settings, 'ADMIN_PASSCODE', '').strip()) if hasattr(settings, 'ADMIN_PASSCODE') else False
-        # fallback to env
+        has_admin = (
+            User.objects.filter(role__in=[User.Role.ADMIN, User.Role.SUPER_ADMIN]).exists()
+            or User.objects.filter(is_superuser=True).exists()
+            or User.objects.filter(is_staff=True).exists()
+        )
         import os
-        configured = configured or bool(os.environ.get('ADMIN_PASSCODE', '').strip())
+        configured = bool(getattr(settings, 'ADMIN_PASSCODE', '').strip() or os.environ.get('ADMIN_PASSCODE', '').strip())
         return Response({'has_admin': has_admin, 'passcode_configured': configured})
 
 
@@ -85,12 +88,27 @@ class BootstrapAdminView(APIView):
 
     def post(self, request):
         import os
-        has_admin = User.objects.filter(role__in=[User.Role.ADMIN, User.Role.SUPER_ADMIN]).exists()
-        configured_passcode = os.environ.get('ADMIN_PASSCODE', '').strip()
-        if has_admin and not configured_passcode:
-            return Response({'detail': 'Administrator already exists.'}, status=status.HTTP_403_FORBIDDEN)
-        if configured_passcode and request.data.get('passcode', '') != configured_passcode:
-            return Response({'detail': 'Invalid setup passcode.'}, status=status.HTTP_403_FORBIDDEN)
+        has_admin = (
+            User.objects.filter(role__in=[User.Role.ADMIN, User.Role.SUPER_ADMIN]).exists()
+            or User.objects.filter(is_superuser=True).exists()
+            or User.objects.filter(is_staff=True).exists()
+        )
+        configured_passcode = (getattr(settings, 'ADMIN_PASSCODE', '') or os.environ.get('ADMIN_PASSCODE', '')).strip()
+        if not settings.DEBUG:
+            # Production: always require a configured passcode for bootstrap safety.
+            if not configured_passcode:
+                return Response({'detail': 'Bootstrap is disabled in production without ADMIN_PASSCODE.'}, status=status.HTTP_403_FORBIDDEN)
+        if has_admin:
+            if not configured_passcode:
+                return Response({'detail': 'Administrator already exists.'}, status=status.HTTP_403_FORBIDDEN)
+            if request.data.get('passcode', '') != configured_passcode:
+                return Response({'detail': 'Invalid setup passcode.'}, status=status.HTTP_403_FORBIDDEN)
+        else:
+            # No admin yet: in production passcode is required; in dev optional but recommended.
+            if not settings.DEBUG and not configured_passcode:
+                return Response({'detail': 'ADMIN_PASSCODE is required in production.'}, status=status.HTTP_403_FORBIDDEN)
+            if configured_passcode and request.data.get('passcode', '') != configured_passcode:
+                return Response({'detail': 'Invalid setup passcode.'}, status=status.HTTP_403_FORBIDDEN)
         email = (request.data.get('email') or '').strip().lower()
         password = request.data.get('password') or ''
         if not email or len(password) < 8:
@@ -146,6 +164,13 @@ class RegisterView(APIView):
             )
         issue_email_verification_token(user)
         log_audit_event(user, 'user.registered', 'User', user.id)
+        notify_users(
+            [user],
+            'announcement',
+            'Welcome to CYF AVMCC',
+            'Your fellowship account is active. Explore your family space, Daily Manna, and upcoming services.',
+            '/dashboard',
+        )
         return Response(issue_tokens_for_user(user), status=status.HTTP_201_CREATED)
 
 
@@ -267,6 +292,20 @@ class UserManagementViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
     permission_classes = [IsAdminRole]
     pagination_class = None
+    # Accounts are created through registration and changed only through the
+    # explicit actions below; generic create/update is not exposed.
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
+
+    @staticmethod
+    def _is_privileged(user) -> bool:
+        return bool(user.is_staff or user.is_superuser or effective_role(user) in (User.Role.ADMIN, User.Role.SUPER_ADMIN))
+
+    @staticmethod
+    def _actor_is_super(actor) -> bool:
+        return bool(actor.is_superuser or effective_role(actor) == User.Role.SUPER_ADMIN)
+
+    def create(self, request, *args, **kwargs):
+        return Response({'detail': 'Method not allowed.'}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
     def list(self, request, *args, **kwargs):
         users = []
@@ -293,20 +332,47 @@ class UserManagementViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='assign-role')
     def assign_role(self, request, pk=None):
-        user = self.get_object()
+        target = self.get_object()
+        actor = request.user
+        # Only super admins can assign admin/super_admin roles
+        if not (actor.is_superuser or effective_role(actor) == User.Role.SUPER_ADMIN):
+            return Response({'detail': 'Only super administrators can change roles.'}, status=status.HTTP_403_FORBIDDEN)
+        if target.id == actor.id:
+            return Response({'detail': 'You cannot change your own role.'}, status=status.HTTP_403_FORBIDDEN)
         role = request.data.get('role')
         if role not in User.Role.values:
             return Response({'detail': 'Invalid role.'}, status=status.HTTP_400_BAD_REQUEST)
-        user.role = role
-        user.is_staff = role in [User.Role.ADMIN, User.Role.SUPER_ADMIN]
-        user.is_superuser = role == User.Role.SUPER_ADMIN
-        user.save(update_fields=['role', 'is_staff', 'is_superuser'])
-        log_audit_event(request.user, 'user.role_updated', 'User', user.id, {'role': role})
-        return Response(build_auth_user(user))
+        # Protect last super admin: cannot demote/remove super admin if this is the last one
+        if target.is_superuser and role != User.Role.SUPER_ADMIN:
+            super_count = User.objects.filter(is_superuser=True).count()
+            if super_count <= 1:
+                return Response({'detail': 'Cannot demote the last super administrator.'}, status=status.HTTP_400_BAD_REQUEST)
+        target.role = role
+        target.is_staff = role in [User.Role.ADMIN, User.Role.SUPER_ADMIN]
+        target.is_superuser = role == User.Role.SUPER_ADMIN
+        target.save(update_fields=['role', 'is_staff', 'is_superuser'])
+        log_audit_event(request.user, 'user.role_updated', 'User', target.id, {'role': role})
+        return Response(build_auth_user(target))
+
+    def destroy(self, request, *args, **kwargs):
+        target = self.get_object()
+        if target.id == request.user.id:
+            return Response({'detail': 'You cannot delete your own account.'}, status=status.HTTP_400_BAD_REQUEST)
+        if self._is_privileged(target) and not self._actor_is_super(request.user):
+            return Response({'detail': 'Only super administrators can delete administrator accounts.'}, status=status.HTTP_403_FORBIDDEN)
+        if target.is_superuser:
+            super_count = User.objects.filter(is_superuser=True).count()
+            if super_count <= 1:
+                return Response({'detail': 'Cannot delete the last super administrator.'}, status=status.HTTP_400_BAD_REQUEST)
+        return super().destroy(request, *args, **kwargs)
 
     @action(detail=True, methods=['post'], url_path='set-approval')
     def set_approval(self, request, pk=None):
         user = self.get_object()
+        if self._is_privileged(user) and not self._actor_is_super(request.user):
+            return Response({'detail': 'Only super administrators can change approval for administrator accounts.'}, status=status.HTTP_403_FORBIDDEN)
+        if user.id == request.user.id and not bool(request.data.get('is_approved', True)):
+            return Response({'detail': 'You cannot unapprove your own account.'}, status=status.HTTP_400_BAD_REQUEST)
         user.is_approved = bool(request.data.get('is_approved', True))
         user.save(update_fields=['is_approved'])
         log_audit_event(request.user, 'user.approval_updated', 'User', user.id, {'is_approved': user.is_approved})

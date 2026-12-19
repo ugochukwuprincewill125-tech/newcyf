@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { HelpCircle, RotateCcw, Trophy } from 'lucide-react';
 import { gameService } from '../../services/game.service';
+import type { GameAttemptResult } from '../../services/game.service';
 import { useToast } from '../../context/ToastContext';
 import { extractApiError } from '../../services/api';
 import type { WordSearchGame } from '../../types';
@@ -112,15 +113,23 @@ export function WordSearchBoard({
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [foundCellKeys, setFoundCellKeys] = useState<Set<string>>(new Set());
   const [hintCellKey, setHintCellKey] = useState<string | null>(null);
-  const [hintsUsed, setHintsUsed] = useState(0);
+  const [sessionKey, setSessionKey] = useState('');
   const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState<{ score: number; correct: number; total: number } | null>(null);
+  const [result, setResult] = useState<GameAttemptResult | null>(null);
 
   useEffect(() => {
     if (result) return;
     const id = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, [result]);
+
+  useEffect(() => {
+    let active = true;
+    gameService.startWordSearch(game.id)
+      .then((session) => { if (active) setSessionKey(session.session_key); })
+      .catch((err) => showToast(extractApiError(err), 'error'));
+    return () => { active = false; };
+  }, [game.id, showToast]);
 
   const activeLine = useMemo(() => {
     if (!dragStart || !hoverCell) return [];
@@ -159,11 +168,14 @@ export function WordSearchBoard({
   };
 
   const submitScore = async (wordsToSubmit = foundWords) => {
+    if (!sessionKey) {
+      showToast('Starting your game session. Try again in a moment.', 'error');
+      return;
+    }
     try {
       const res = await gameService.submitWordSearch(game.id, {
+        session_key: sessionKey,
         found_words: wordsToSubmit,
-        elapsed_seconds: elapsed,
-        hints_used: hintsUsed,
       });
       setResult(res);
       onCompleted();
@@ -172,12 +184,20 @@ export function WordSearchBoard({
     }
   };
 
-  const triggerHint = () => {
+  const triggerHint = async () => {
     const remaining = placed.find((p) => !foundWords.includes(p.word));
     if (!remaining) return;
-    const first = remaining.cells[0];
-    setHintCellKey(`${first.r}-${first.c}`);
-    setHintsUsed((h) => h + 1);
+    if (!sessionKey) {
+      showToast('Starting your game session. Try the hint again in a moment.', 'error');
+      return;
+    }
+    try {
+      await gameService.useWordSearchHint(game.id, sessionKey);
+      const first = remaining.cells[0];
+      setHintCellKey(`${first.r}-${first.c}`);
+    } catch (err) {
+      showToast(extractApiError(err), 'error');
+    }
   };
 
   const handleRestart = () => {
@@ -185,11 +205,14 @@ export function WordSearchBoard({
     setFoundWords([]);
     setFoundCellKeys(new Set());
     setHintCellKey(null);
-    setHintsUsed(0);
     setElapsed(0);
     setResult(null);
     setDragStart(null);
     setHoverCell(null);
+    setSessionKey('');
+    gameService.startWordSearch(game.id)
+      .then((session) => setSessionKey(session.session_key))
+      .catch((err) => showToast(extractApiError(err), 'error'));
   };
 
   return (
@@ -200,6 +223,7 @@ export function WordSearchBoard({
             {game.category_name} · {game.difficulty}
           </p>
           <h2 className="font-display text-xl font-bold text-[#17243A]">{game.title}</h2>
+          {game.instructions && <p className="text-xs text-[#526075] mt-1 max-w-xl">{game.instructions}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums">
@@ -212,7 +236,7 @@ export function WordSearchBoard({
           {!result && (
             <button
               type="button"
-              onClick={triggerHint}
+              onClick={() => void triggerHint()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3EAF3] font-sans font-semibold text-[#123B78]"
             >
               <HelpCircle className="h-3.5 w-3.5" />
@@ -240,6 +264,7 @@ export function WordSearchBoard({
           <p className="text-sm text-[#526075]">
             Verified Score: <span className="font-mono font-bold text-[#123B78]">{result.score} pts</span> ·{' '}
             <span className="tabular-nums">{result.correct}/{result.total}</span> words found
+            {result.is_personal_best && <span className="block mt-1 font-semibold text-emerald-700">New personal best · +{result.points_awarded} pts</span>}
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <button type="button" onClick={handleRestart} className="px-5 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold">
@@ -263,6 +288,34 @@ export function WordSearchBoard({
               onMouseLeave={() => {
                 if (dragStart && hoverCell) finishSelection(hoverCell);
               }}
+              onTouchStart={(e) => {
+                const touch = e.touches[0];
+                if (!touch) return;
+                const el = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null;
+                const cell = el?.closest<HTMLElement>('[data-cell]')?.dataset.cell;
+                if (!cell) return;
+                const [r, c] = cell.split('-').map(Number);
+                setDragStart({ r, c });
+                setHoverCell({ r, c });
+              }}
+              onTouchMove={(e) => {
+                const touch = e.touches[0];
+                if (!touch) return;
+                const el = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null;
+                const cell = el?.closest<HTMLElement>('[data-cell]')?.dataset.cell;
+                if (!cell || !dragStart) return;
+                const [r, c] = cell.split('-').map(Number);
+                setHoverCell({ r, c });
+              }}
+              onTouchEnd={(e) => {
+                const touch = e.changedTouches[0];
+                if (!touch) return;
+                const el = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement | null;
+                const cell = el?.closest<HTMLElement>('[data-cell]')?.dataset.cell;
+                if (!cell) return;
+                const [r, c] = cell.split('-').map(Number);
+                finishSelection({ r, c });
+              }}
             >
               {grid.map((row, r) =>
                 row.map((letter, c) => {
@@ -274,6 +327,7 @@ export function WordSearchBoard({
                     <button
                       key={key}
                       type="button"
+                      data-cell={key}
                       onMouseDown={() => {
                         setDragStart({ r, c });
                         setHoverCell({ r, c });

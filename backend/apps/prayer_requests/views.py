@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
-from apps.accounts.member_meta import MEMBER_META_FIELDS, MemberMetaSerializerMixin
+from apps.accounts.member_meta import MEMBER_META_FIELDS, SafeMemberMetaSerializerMixin
 from apps.accounts.permissions import PASTORAL_ROLES, IsApprovedMember, IsPastoralAuthorized
 from apps.common.pdf import build_report_pdf
 
@@ -17,7 +17,7 @@ from .models import PrayerRequest
 MEMBER_EDITABLE_FIELDS = {"category", "title", "request_text", "is_private"}
 
 
-class PrayerRequestSerializer(MemberMetaSerializerMixin, serializers.ModelSerializer):
+class PrayerRequestSerializer(SafeMemberMetaSerializerMixin, serializers.ModelSerializer):
     class Meta:
         model = PrayerRequest
         fields = [
@@ -35,6 +35,24 @@ class PrayerRequestSerializer(MemberMetaSerializerMixin, serializers.ModelSerial
             *MEMBER_META_FIELDS,
         ]
         read_only_fields = ["id", "member", "created_at", "edited_at", "has_updates"]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # The pastoral follow-up note is only for the leadership team and the author.
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        allowed = bool(
+            user
+            and (
+                getattr(user, "is_superuser", False)
+                or getattr(user, "is_staff", False)
+                or getattr(user, "role", None) in PASTORAL_ROLES
+                or instance.member_id == getattr(user, "id", None)
+            )
+        )
+        if not allowed:
+            data.pop("admin_followup_note", None)
+        return data
 
 
 class PrayerRequestViewSet(viewsets.ModelViewSet):

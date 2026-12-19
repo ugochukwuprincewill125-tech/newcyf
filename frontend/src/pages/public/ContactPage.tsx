@@ -1,15 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Mail, MapPin, Clock } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { useToast } from '../../context/ToastContext';
 import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
+import type { SiteSettings } from '../../types';
+
+const DEFAULTS: SiteSettings = {
+  church_name: 'CYF AVMCC',
+  fellowship_name: 'Christian Youth Fellowship',
+  tagline: '',
+  service_times: 'Sundays · 4:00 PM · Midweek Bible Study · Wednesdays 5:30 PM',
+  venue: 'AVMCC Youth Chapel & Main Sanctuary',
+  contact_email: 'fellowship@cyfavmcc.org',
+  contact_phone: '',
+  address: '',
+  facebook_url: '',
+  instagram_url: '',
+  youtube_url: '',
+};
 
 export function ContactPage() {
   const { showToast } = useToast();
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULTS);
+
+  useEffect(() => {
+    contentService.getSiteSettings().then(setSettings).catch(() => undefined);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,7 +38,7 @@ export function ContactPage() {
       const res = await contentService.submitContact(form);
       showToast(res.detail, 'success');
       setSubmitted(true);
-      setForm({ name: '', email: '', subject: '', message: '' });
+      setForm({ name: '', email: '', subject: '', message: '', website: '' });
     } catch (err) {
       showToast(extractApiError(err), 'error');
     } finally {
@@ -49,21 +69,21 @@ export function ContactPage() {
                 <MapPin className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-[#17243A]">Sanctuary Location</p>
-                  <p>AVMCC Youth Chapel & Main Sanctuary</p>
+                  <p>{settings.address || settings.venue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Clock className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-[#17243A]">Service Schedule</p>
-                  <p>Sundays · 4:00 PM · Midweek Bible Study · Wednesdays 5:30 PM</p>
+                  <p>{settings.service_times}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-[#17243A]">Fellowship Desk</p>
-                  <p>fellowship@cyfavmcc.org</p>
+                  <p>{settings.contact_email}{settings.contact_phone ? ` · ${settings.contact_phone}` : ''}</p>
                 </div>
               </div>
             </div>
@@ -71,6 +91,17 @@ export function ContactPage() {
 
           <div className="lg:col-span-7">
             <form onSubmit={handleSubmit} className="rounded-xl border border-[#E3EAF3] bg-[#F5F8FC] p-6 sm:p-8 space-y-5">
+              <div className="absolute left-[-9999px]" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                />
+              </div>
               {submitted && (
                 <div className="rounded-lg border border-[#123B78]/25 bg-white px-4 py-3 text-sm text-[#123B78] font-medium">
                   Message received. Thank you for reaching out to CYF AVMCC.

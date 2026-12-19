@@ -1,0 +1,3 @@
+- 2026-12-18 Step 1 Games: seeded 2 Easy + 2 Medium playable games, moved scoring/time/hints/personal-best points to server sessions, added game instructions/difficulty/publish admin page and word-search touch support; tests and build pass.
+- 2026-12-18 Step 2 Contact: added validated, rate-limited public contact endpoint with honeypot and admin inbox with read/archive/soft-delete; tests and build pass.
+- 2026-12-18 Step 3 Notifications: added admin sends to all/family/role, publish notifications across publishable content, and a `mark_read` alias; tests and build pass.

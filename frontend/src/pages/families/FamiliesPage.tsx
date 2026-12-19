@@ -71,7 +71,7 @@ export function FamiliesPage() {
                       <div className="absolute inset-0 bg-gradient-to-t from-[#081D3A]/55 via-transparent to-transparent" />
                       <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold bg-white/95 text-[#17243A] shadow-sm">
                         <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: fam.color_hex }} aria-hidden="true" />
-                        <span>{fam.color_name} Family</span>
+                        <span>{fam.color_name}</span>
                       </div>
                     </div>
                     <div className="p-7 flex-1 flex flex-col justify-between space-y-5">

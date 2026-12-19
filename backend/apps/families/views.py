@@ -22,6 +22,10 @@ class FamilyViewSet(viewsets.ModelViewSet):
             return [permissions.AllowAny()]
         return [IsAdminRole()]
 
+    def perform_update(self, serializer):
+        family = serializer.save()
+        log_audit_event(self.request.user, 'family.updated', 'Family', family.id, {'slug': family.slug})
+
     @action(detail=False, methods=['get'])
     def leaderboard(self, request):
         families = self.get_queryset().order_by('-total_points', '-member_count')
@@ -31,6 +35,8 @@ class FamilyViewSet(viewsets.ModelViewSet):
     def transfer_member(self, request, slug=None):
         family = self.get_object()
         member_id = request.data.get('member_id')
+        if not member_id:
+            return Response({'detail': 'member_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
         from apps.members.models import MemberProfile
 
         profile = MemberProfile.objects.filter(user_id=member_id).select_related('family').first()

@@ -19,11 +19,11 @@ class CurrentChaplain(models.Model):
 
 class HistoricalLeadershipRecord(models.Model):
     class OfficeRole(models.TextChoices):
-        CHAPLAIN = "chaplain", "Past Chaplain"
-        PRESIDENT = "president", "Past President"
-        VICE_PRESIDENT = "vice_president", "Past Vice President"
-        SECRETARY = "secretary", "Past Secretary"
-        EXECUTIVE = "executive", "Past Executive"
+        CHAPLAIN = "chaplain", "Chaplain"
+        PRESIDENT = "president", "President"
+        VICE_PRESIDENT = "vice_president", "Vice President"
+        SECRETARY = "secretary", "Secretary"
+        EXECUTIVE = "executive", "Executive"
 
     full_name = models.CharField(max_length=160)
     office_role = models.CharField(max_length=32, choices=OfficeRole.choices, db_index=True)
@@ -34,7 +34,9 @@ class HistoricalLeadershipRecord(models.Model):
     description = models.TextField(blank=True)
     portrait = models.ImageField(upload_to="leadership/archive/", null=True, blank=True)
     is_archived = models.BooleanField(default=True)
+    is_current = models.BooleanField(default=False, db_index=True)
+    display_order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-tenure_start_year", "full_name"]
+        ordering = ["display_order", "-tenure_start_year", "full_name"]

@@ -10,7 +10,8 @@ import { LoadingSkeleton, ErrorState } from '../../components/ui/StateViews';
 import { familyService } from '../../services/family.service';
 import { eventService } from '../../services/event.service';
 import { contentService } from '../../services/content.service';
-import type { AnnouncementItem, CurrentChaplain, EventItem, Family, MediaAlbum } from '../../types';
+import type { AnnouncementItem, CurrentChaplain, EventItem, Family, HistoricalLeader, MediaAlbum } from '../../types';
+import { resolveImageUrl } from '../../utils/media';
 
 export function HomePage() {
   const { imageFor } = useSiteImages();
@@ -19,6 +20,7 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [families, setFamilies] = useState<Family[]>([]);
   const [chaplain, setChaplain] = useState<CurrentChaplain | null>(null);
+  const [leaders, setLeaders] = useState<HistoricalLeader[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [albums, setAlbums] = useState<MediaAlbum[]>([]);
@@ -27,20 +29,23 @@ export function HomePage() {
     setLoading(true);
     setError(null);
     try {
-      const [famData, chapData, evData, annData, galData] = await Promise.all([
+      // Each section loads independently, so one failing request never blanks the others.
+      const [famRes, chapRes, evRes, annRes, galRes, leadRes] = await Promise.allSettled([
         familyService.list(),
         contentService.getCurrentChaplain(),
-        eventService.list(),
+        eventService.list('upcoming'),
         eventService.listAnnouncements(),
         contentService.listGalleryAlbums(),
+        contentService.listLeadershipArchive(undefined, true),
       ]);
-      setFamilies(famData);
-      setChaplain(chapData);
-      setEvents(evData);
-      setAnnouncements(annData);
-      setAlbums(galData);
-    } catch {
-      setError('Unable to load fellowship highlights right now.');
+      const failed: string[] = [];
+      if (famRes.status === 'fulfilled') setFamilies(famRes.value); else failed.push('families');
+      if (chapRes.status === 'fulfilled') setChaplain(chapRes.value); else failed.push('the Chaplain');
+      if (evRes.status === 'fulfilled') setEvents(evRes.value); else failed.push('events');
+      if (annRes.status === 'fulfilled') setAnnouncements(annRes.value); else failed.push('announcements');
+      if (galRes.status === 'fulfilled') setAlbums(galRes.value); else failed.push('the gallery');
+      if (leadRes.status === 'fulfilled') setLeaders(leadRes.value); else failed.push('leaders');
+      if (failed.length) setError(`Some sections could not load (${failed.join(', ')}). The rest of the page is shown.`);
     } finally {
       setLoading(false);
     }
@@ -208,6 +213,34 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* CURRENT LEADERS (managed in Admin > Leadership) */}
+      {leaders.length > 0 && (
+        <section className="py-16 sm:py-20 bg-white">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <EditorialReveal>
+              <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#2456A4]">Our leadership</p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#17243A]">Current leaders</h2>
+            </EditorialReveal>
+            <ul className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+              {leaders.map((leader) => (
+                <li key={leader.id} className="text-center">
+                  <div className="mx-auto h-28 w-28 overflow-hidden rounded-full border border-[#E3EAF3] bg-[#F5F8FC]">
+                    {leader.portrait_url ? (
+                      <img src={resolveImageUrl(leader.portrait_url)} alt={leader.full_name} className="h-full w-full object-cover" loading="lazy" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-[#526075]">{leader.full_name.charAt(0)}</div>
+                    )}
+                  </div>
+                  <p className="mt-3 font-semibold text-[#17243A]">{leader.full_name}</p>
+                  <p className="text-xs text-[#526075]">{leader.office_title}</p>
+                  {leader.description && <p className="mt-1 text-xs text-[#526075] line-clamp-3">{leader.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {/* SECTION 5: OUR FAMILIES */}
       <section className="py-20 sm:py-28 bg-[#F5F8FC]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -253,7 +286,7 @@ export function HomePage() {
                           style={{ backgroundColor: fam.color_hex }}
                           aria-hidden="true"
                         />
-                        <span>{fam.color_name} Family</span>
+                        <span>{fam.color_name}</span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">{fam.member_count} members</span>
                       </div>

@@ -7,6 +7,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   isAdmin: boolean;
+  isContentEditor: boolean;
   isLeader: boolean;
   isPastoral: boolean;
   refreshUser: () => Promise<void>;
@@ -76,6 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const role = user?.role || 'visitor';
   const isAdmin = role === 'admin' || role === 'super_admin';
+  const isContentEditor = isAdmin || role === 'content_manager';
   const isPastoral = isAdmin || role === 'pastoral_leader';
   const isLeader = isPastoral || role === 'family_leader';
 
@@ -85,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         loading,
         isAdmin,
+        isContentEditor,
         isLeader,
         isPastoral,
         refreshUser,

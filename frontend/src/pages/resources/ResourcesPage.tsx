@@ -32,17 +32,35 @@ export function ResourcesPage() {
   }, []);
 
   const handleDownload = async (item: ResourceItem) => {
-    await contentService.recordResourceDownload(item.id);
-    setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, download_count: x.download_count + 1 } : x)));
-    const blob = new Blob([`${item.title}\n\n${item.description}\n\n${item.preview_text}`], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    try {
+      await contentService.recordResourceDownload(item.id);
+      setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, download_count: (x.download_count || 0) + 1 } : x)));
+    } catch {
+      // ignore count failure
+    }
+    const fileUrl = (item as any).file_url || item.file;
+    const extLink = (item as any).external_link;
+    if (fileUrl) {
+      window.open(String(fileUrl), '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (extLink) {
+      window.open(String(extLink), '_blank', 'noopener,noreferrer');
+      return;
+    }
+    try {
+      const { blob, filename } = await contentService.downloadResourceText(item.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert('No downloadable copy is available for this resource.');
+    }
   };
 
   const filtered = items.filter((item) => {

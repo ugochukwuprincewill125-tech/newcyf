@@ -10,10 +10,10 @@ import { normalizePhone, validateEmail, validatePassword, validatePhone } from '
 import type { Family } from '../../types';
 
 const FALLBACK_FAMILIES: Array<Pick<Family, 'name' | 'slug' | 'color_name' | 'color_hex' | 'motto'>> = [
-  { name: 'Agape Family', slug: 'agape', color_name: 'Yellow', color_hex: '#D4A017', motto: 'Love in action.' },
-  { name: "God's Favor Family", slug: 'gods-favor', color_name: 'Red', color_hex: '#C43A31', motto: 'Grace upon grace.' },
-  { name: 'Faith Family', slug: 'faith', color_name: 'Green', color_hex: '#2E8B57', motto: 'Walking by faith.' },
-  { name: 'Jesus Family', slug: 'jesus', color_name: 'Blue', color_hex: '#2456A4', motto: 'Christ at the center.' },
+  { name: 'Agape Family', slug: 'agape', color_name: 'Dark Green', color_hex: '#166534', motto: 'Love in action' },
+  { name: "Lord's Favour Family", slug: 'lords-favour', color_name: 'Yellow', color_hex: '#EAB308', motto: 'Favored to flourish' },
+  { name: 'Faith Family', slug: 'faith', color_name: 'Red', color_hex: '#DC2626', motto: 'Rooted and built up in Him' },
+  { name: 'Triumphant Family', slug: 'triumphant', color_name: 'Blue', color_hex: '#1D4ED8', motto: 'Christ at the centre' },
 ];
 
 export function RegisterPage() {

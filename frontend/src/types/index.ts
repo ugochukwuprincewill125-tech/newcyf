@@ -3,6 +3,7 @@ export type UserRole =
   | 'member'
   | 'family_leader'
   | 'pastoral_leader'
+  | 'content_manager'
   | 'admin'
   | 'super_admin';
 
@@ -31,6 +32,7 @@ export interface Family {
   color_hex: string;
   description: string;
   motto: string;
+  months?: string;
   banner_image: string;
   leader_id: number | null;
   leader_name: string | null;
@@ -59,6 +61,9 @@ export interface HistoricalLeader {
   tenure_end_year: number | null;
   description: string;
   portrait_url: string;
+  is_archived?: boolean;
+  is_current?: boolean;
+  display_order?: number;
 }
 
 export interface EventItem {
@@ -68,12 +73,14 @@ export interface EventItem {
   category: string;
   description: string;
   banner_url: string;
+  flyer_url?: string;
   venue: string;
   start_at: string;
   end_at: string;
   family_id: number | null;
   family_name: string | null;
   is_featured: number | boolean;
+  is_published?: number | boolean;
   registration_required: number | boolean;
   registration_count: number;
 }
@@ -89,6 +96,7 @@ export interface AnnouncementItem {
   target_family_slug: string | null;
   publish_at: string;
   is_published: number | boolean;
+  image_url?: string;
 }
 
 export interface SiteImageSlot {
@@ -108,12 +116,18 @@ export interface MediaAlbum {
   slug: string;
   category: string;
   description: string;
-  cover_image: string;
+  event?: number | null;
+  cover_image?: string;
+  cover_image_url?: string;
+  is_published?: number | boolean;
   items: Array<{
     id: number;
-    album_id: number;
+    album_id?: number;
+    album?: number;
     media_type: 'image' | 'video';
-    url: string;
+    url?: string;
+    video_url?: string;
+    file?: string;
     caption: string;
     created_at: string;
   }>;
@@ -124,9 +138,12 @@ export interface ResourceItem {
   title: string;
   category: 'bulletin' | 'study' | 'document' | 'fellowship';
   description: string;
+  file?: string | null;
   file_url: string;
+  external_link?: string;
   preview_text: string;
   download_count: number;
+  is_published?: number | boolean;
   created_at: string;
 }
 
@@ -138,9 +155,12 @@ export interface SermonItem {
   scripture_references: string;
   series: string;
   description: string;
-  audio_url: string;
+  audio_url?: string;
+  audio_file?: string | null;
   video_url: string;
+  image_url?: string;
   duration_minutes: number;
+  is_published?: number | boolean;
 }
 
 export interface DailyMannaItem {
@@ -152,6 +172,37 @@ export interface DailyMannaItem {
   reflection: string;
   prayer_points: string;
   author: string;
+  image_url?: string;
+  is_published?: number | boolean;
+}
+
+export interface PrayerPointItem {
+  id: number;
+  title: string;
+  description: string;
+  bible_reference: string;
+  prayer_date: string;
+  is_published: boolean;
+  created_at?: string;
+}
+
+export interface AchievementItem {
+  id: number;
+  name: string;
+  description: string;
+  points_threshold: number;
+  earned: boolean;
+  earned_at: string | null;
+  earned_count: number | null;
+}
+
+export interface BibleReadingDayItem {
+  id: number;
+  plan: number;
+  day_number: number;
+  passage: string;
+  focus_note: string;
+  is_completed?: boolean;
 }
 
 export interface BibleReadingPlan {
@@ -159,6 +210,7 @@ export interface BibleReadingPlan {
   title: string;
   description: string;
   total_days: number;
+  is_active: boolean;
   days: Array<{
     id: number;
     day_number: number;
@@ -253,6 +305,19 @@ export interface TestimonyItem extends MemberMeta {
   story_diff: DiffLine[];
 }
 
+export interface ContactMessageItem {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  is_read: number | boolean;
+  is_archived: number | boolean;
+  is_deleted?: number | boolean;
+  created_at: string;
+  read_at?: string | null;
+}
+
 export interface NotificationItem {
   id: number;
   category: string;
@@ -268,6 +333,8 @@ export interface PuzzleGame {
   title: string;
   category_name: string;
   difficulty: 'easy' | 'medium' | 'hard';
+  instructions: string;
+  is_published: number | boolean;
   time_limit_seconds: number;
   points_per_question: number;
   questions: Array<{
@@ -284,11 +351,29 @@ export interface WordSearchGame {
   title: string;
   category_name: string;
   difficulty: 'easy' | 'medium' | 'hard';
+  instructions: string;
+  is_published: number | boolean;
   grid_size: number;
   allow_backward: number | boolean;
   time_limit_seconds: number;
   points_per_word: number;
   words: Array<{ id: number; word: string; clue: string }>;
+}
+
+export interface SiteSettings {
+  id?: number;
+  church_name: string;
+  fellowship_name: string;
+  tagline: string;
+  service_times: string;
+  venue: string;
+  contact_email: string;
+  contact_phone: string;
+  address: string;
+  facebook_url: string;
+  instagram_url: string;
+  youtube_url: string;
+  updated_at?: string;
 }
 
 export interface PastoralRecord {

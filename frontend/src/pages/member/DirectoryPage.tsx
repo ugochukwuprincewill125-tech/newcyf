@@ -3,8 +3,9 @@ import { Search, Shield } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { memberService } from '../../services/member.service';
+import { familyService } from '../../services/family.service';
 import { extractApiError } from '../../services/api';
-import type { MemberDirectoryEntry } from '../../types';
+import type { Family, MemberDirectoryEntry } from '../../types';
 
 export function DirectoryPage() {
   const [members, setMembers] = useState<MemberDirectoryEntry[]>([]);
@@ -14,8 +15,13 @@ export function DirectoryPage() {
   const [search, setSearch] = useState('');
   const [family, setFamily] = useState('');
   const [status, setStatus] = useState('');
+  const [families, setFamilies] = useState<Family[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    familyService.list().then(setFamilies).catch(() => setFamilies([]));
+  }, []);
 
   const load = async () => {
     setLoading(true);
@@ -26,6 +32,7 @@ export function DirectoryPage() {
         family: family || undefined,
         status: status || undefined,
         page,
+        page_size: 20,
       });
       setMembers(res.results);
       setCount(res.count);
@@ -85,10 +92,9 @@ export function DirectoryPage() {
             className="rounded-lg border border-[#E3EAF3] bg-white px-3 py-2 text-sm"
           >
             <option value="">All Families</option>
-            <option value="agape">Agape Family</option>
-            <option value="gods-favor">God's Favor Family</option>
-            <option value="faith">Faith Family</option>
-            <option value="jesus">Jesus Family</option>
+            {families.map((f) => (
+              <option key={f.slug} value={f.slug}>{f.name}</option>
+            ))}
           </select>
           <select
             value={status}

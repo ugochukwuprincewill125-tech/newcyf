@@ -88,6 +88,9 @@ export function AnnouncementsPage() {
               <span aria-hidden="true">·</span>
               <span>{new Date(selected.publish_at).toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
             </div>
+            {selected.image_url && (
+              <img src={selected.image_url} alt="" className="w-full max-h-64 rounded-lg object-cover" />
+            )}
             <p className="text-sm text-[#17243A] leading-relaxed whitespace-pre-line">{selected.body}</p>
           </div>
         )}

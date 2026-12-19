@@ -36,23 +36,30 @@ export function MemberDashboardPage() {
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [partialError, setPartialError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
     setError(null);
+    setPartialError(null);
     try {
-      const [dash, mannaList, evList, annList] = await Promise.all([
+      // The core dashboard is required; the other sections load on their own and fail softly.
+      const [dashRes, mannaRes, evRes, annRes] = await Promise.allSettled([
         contentService.getMemberDashboard(),
         contentService.listDailyManna(),
         eventService.list('upcoming'),
         eventService.listAnnouncements(),
       ]);
-      setData(dash);
-      setManna(mannaList[0] || null);
-      setEvents(evList.slice(0, 3));
-      setAnnouncements(annList.slice(0, 3));
-    } catch (err) {
-      setError(extractApiError(err, 'Unable to load your dashboard right now.'));
+      if (dashRes.status === 'rejected') {
+        setError(extractApiError(dashRes.reason, 'Unable to load your dashboard right now.'));
+        return;
+      }
+      setData(dashRes.value);
+      const failed: string[] = [];
+      if (mannaRes.status === 'fulfilled') setManna(mannaRes.value[0] || null); else failed.push('Daily Manna');
+      if (evRes.status === 'fulfilled') setEvents(evRes.value.slice(0, 3)); else failed.push('events');
+      if (annRes.status === 'fulfilled') setAnnouncements(annRes.value.slice(0, 3)); else failed.push('announcements');
+      if (failed.length) setPartialError(`Could not load ${failed.join(', ')}. Everything else is up to date.`);
     } finally {
       setLoading(false);
     }
@@ -71,6 +78,12 @@ export function MemberDashboardPage() {
   return (
     <PageTransition>
       <div className="space-y-8">
+        {partialError && (
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span>{partialError}</span>
+            <button type="button" onClick={load} className="shrink-0 font-semibold underline">Retry</button>
+          </div>
+        )}
         {/* Welcome Header */}
         <div className="family-hero relative overflow-hidden rounded-3xl p-6 sm:p-8 shadow-[0_30px_70px_-40px_var(--family-glow)]">
           <div

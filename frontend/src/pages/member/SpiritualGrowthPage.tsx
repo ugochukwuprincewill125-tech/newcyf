@@ -5,12 +5,14 @@ import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useToast } from '../../context/ToastContext';
 import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
-import type { BibleReadingPlan, DailyMannaItem } from '../../types';
+import type { BibleReadingPlan, DailyMannaItem, PrayerPointItem } from '../../types';
+import { resolveImageUrl } from '../../utils/media';
 
 export function SpiritualGrowthPage() {
   const { showToast } = useToast();
   const [manna, setManna] = useState<DailyMannaItem[]>([]);
   const [plans, setPlans] = useState<BibleReadingPlan[]>([]);
+  const [prayerPoints, setPrayerPoints] = useState<PrayerPointItem[]>([]);
   const [selectedManna, setSelectedManna] = useState<DailyMannaItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,13 +21,15 @@ export function SpiritualGrowthPage() {
     setLoading(true);
     setError(null);
     try {
-      const [mList, pList] = await Promise.all([
+      const [mList, pList, ppRes] = await Promise.all([
         contentService.listDailyManna(),
         contentService.listReadingPlans(),
+        contentService.listPrayerPoints().catch(() => [] as PrayerPointItem[]),
       ]);
       setManna(mList);
       setSelectedManna(mList[0] || null);
       setPlans(pList);
+      setPrayerPoints(ppRes);
     } catch (err) {
       setError(extractApiError(err, 'Unable to load Daily Manna and reading plans.'));
     } finally {
@@ -77,9 +81,12 @@ export function SpiritualGrowthPage() {
                   </span>
                   <span className="font-mono tabular-nums">{selectedManna.devotional_date}</span>
                 </div>
+                {selectedManna.image_url && (
+                  <img src={resolveImageUrl(selectedManna.image_url)} alt="" className="w-full max-h-64 rounded-lg object-cover" />
+                )}
                 <h2 className="font-display text-2xl font-bold text-[#17243A]">{selectedManna.title}</h2>
                 <blockquote className="rounded-lg border border-[#E3EAF3] bg-[var(--family-soft,#F5F8FC)] p-4 text-sm italic text-[var(--family-muted,#123B78)]">
-                  â€œ{selectedManna.scripture_text}â€
+                  “{selectedManna.scripture_text}”
                 </blockquote>
                 <div className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#526075]">Reflection</h3>
@@ -90,6 +97,21 @@ export function SpiritualGrowthPage() {
                   <p className="text-sm text-[#526075] leading-relaxed whitespace-pre-line">{selectedManna.prayer_points}</p>
                 </div>
               </article>
+            )}
+
+            {prayerPoints.length > 0 && (
+              <section className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
+                <h2 className="font-display text-xl font-bold text-[#17243A]">Prayer focus</h2>
+                <ul className="space-y-4">
+                  {prayerPoints.slice(0, 5).map((point) => (
+                    <li key={point.id} className="border-l-4 border-[var(--family-primary,#123B78)] pl-4">
+                      <p className="font-semibold text-[#17243A]">{point.title}</p>
+                      {point.bible_reference && <p className="text-xs font-semibold text-[#2456A4]">{point.bible_reference}</p>}
+                      <p className="mt-1 text-sm text-[#526075] whitespace-pre-line">{point.description}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
 
             {manna.length > 1 && (

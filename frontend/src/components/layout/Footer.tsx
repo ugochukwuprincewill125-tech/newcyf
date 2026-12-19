@@ -1,22 +1,40 @@
-﻿import React from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { contentService } from '../../services/content.service';
+import type { SiteSettings } from '../../types';
+
+const DEFAULTS: SiteSettings = {
+  church_name: 'CYF AVMCC',
+  fellowship_name: 'Christian Youth Fellowship',
+  tagline: 'God is working. In us, with us and through us. A home for young believers to grow in Scripture, worship, and fellowship.',
+  service_times: 'Weekly Youth Fellowship · Sundays 4:00 PM · AVMCC Sanctuary',
+  venue: 'AVMCC Youth Chapel & Main Sanctuary',
+  contact_email: 'fellowship@cyfavmcc.org',
+  contact_phone: '',
+  address: '',
+  facebook_url: '',
+  instagram_url: '',
+  youtube_url: '',
+};
 
 export function Footer() {
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULTS);
+
+  useEffect(() => {
+    contentService.getSiteSettings().then(setSettings).catch(() => undefined);
+  }, []);
+
   return (
     <footer className="bg-[#081D3A] text-white border-t border-white/10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-4 space-y-4">
             <div>
-              <span className="font-display text-3xl font-normal tracking-tight text-white">CYF AVMCC</span>
-              <p className="text-[10px] font-semibold tracking-[0.22em] uppercase text-white/55 mt-2">Christian Youth Fellowship</p>
+              <span className="font-display text-3xl font-normal tracking-tight text-white">{settings.church_name}</span>
+              <p className="text-[10px] font-semibold tracking-[0.22em] uppercase text-white/55 mt-2">{settings.fellowship_name}</p>
             </div>
-            <p className="text-sm text-white/75 leading-relaxed max-w-sm">
-              God is working. In us, with us and through us. A home for young believers to grow in Scripture, worship, and fellowship.
-            </p>
-            <p className="text-xs text-white/60 leading-relaxed">
-              Weekly Youth Fellowship · Sundays 4:00 PM · AVMCC Sanctuary
-            </p>
+            <p className="text-sm text-white/75 leading-relaxed max-w-sm">{settings.tagline}</p>
+            <p className="text-xs text-white/60 leading-relaxed">{settings.service_times}</p>
           </div>
 
           <div className="md:col-span-2 space-y-3">
@@ -46,7 +64,7 @@ export function Footer() {
               <li><Link to="/contact" className="hover:text-white transition-colors">Contact Fellowship</Link></li>
               <li><Link to="/login" className="hover:text-white transition-colors">Member Sign In</Link></li>
               <li><Link to="/register" className="hover:text-white transition-colors">Join CYF AVMCC</Link></li>
-              <li className="text-xs text-white/55 pt-2">fellowship@cyfavmcc.org</li>
+              <li className="text-xs text-white/55 pt-2">{settings.contact_email}</li>
             </ul>
           </div>
         </div>

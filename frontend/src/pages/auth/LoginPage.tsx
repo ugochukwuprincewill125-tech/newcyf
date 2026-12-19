@@ -66,7 +66,7 @@ export function LoginPage() {
         localStorage.removeItem(REMEMBERED_EMAIL_KEY);
       }
       showToast(`Welcome back, ${user.first_name || user.username}.`, 'success');
-      navigate(user.role === 'admin' || user.role === 'super_admin' ? '/admin' : '/dashboard');
+      navigate(user.role === 'admin' || user.role === 'super_admin' || user.role === 'content_manager' ? '/admin' : '/dashboard');
     } catch (err) {
       setError(extractApiError(err, 'Invalid email or password.'));
     } finally {

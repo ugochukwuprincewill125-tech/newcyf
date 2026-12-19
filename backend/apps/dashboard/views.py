@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.accounts.permissions import IsAdminRole, IsApprovedMember
 from apps.announcements.models import Announcement
+from apps.contact_messages.models import ContactMessage
 from apps.attendance.models import AttendanceRecord, AttendanceSession
 from apps.events.models import Event
 from apps.families.models import Family
@@ -58,6 +59,7 @@ class AdminAttentionView(APIView):
                 moderation_status='pending', admin_seen=False
             ).count(),
             'pending_prayers': PrayerRequest.objects.filter(has_updates=True).count(),
+            'unread_contact_messages': ContactMessage.objects.filter(is_read=False, is_archived=False, is_deleted=False).count(),
         })
 
 

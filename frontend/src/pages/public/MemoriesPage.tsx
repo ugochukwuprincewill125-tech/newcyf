@@ -6,6 +6,7 @@ import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
 import type { MediaAlbum } from '../../types';
+import { getVideoPlayback } from '../../utils/media';
 
 export function MemoriesPage() {
   const [albums, setAlbums] = useState<MediaAlbum[]>([]);
@@ -13,7 +14,7 @@ export function MemoriesPage() {
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
-  const [lightbox, setLightbox] = useState<{ url: string; caption: string; album: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ url: string; caption: string; album: string; video?: boolean } | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -104,25 +105,36 @@ export function MemoriesPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
-                  {album.items.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setLightbox({ url: item.url, caption: item.caption, album: album.title })}
-                      className={`text-left group relative rounded-xl overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC] ${
-                        idx === 0 ? 'lg:col-span-7 aspect-[16/10]' : 'lg:col-span-5 aspect-[4/3]'
-                      }`}
-                    >
-                      <ImageWithFallback
-                        src={item.url}
-                        alt={item.caption || album.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#081D3A]/85 to-transparent p-4">
-                        <p className="text-xs font-medium text-white">{item.caption}</p>
-                      </div>
-                    </button>
-                  ))}
+                  {album.items.map((item, idx) => {
+                    const isVideo = item.media_type === 'video';
+                    const imgUrl = item.url || (item as any).file || '';
+                    if (!imgUrl) return null;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setLightbox({ url: imgUrl, caption: item.caption, album: album.title, video: isVideo })}
+                        className={`text-left group relative rounded-xl overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC] ${
+                          idx === 0 ? 'lg:col-span-7 aspect-[16/10]' : 'lg:col-span-5 aspect-[4/3]'
+                        }`}
+                      >
+                        {isVideo ? (
+                          <div className="flex h-full w-full items-center justify-center bg-[#0B1E3F] text-white">
+                            <span className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold">▶ Play video</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={imgUrl}
+                            alt={item.caption || `${album.title} image`}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
+                          <p className="text-xs text-white truncate">{item.caption || album.title}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ))
@@ -134,7 +146,20 @@ export function MemoriesPage() {
         {lightbox && (
           <div className="space-y-3">
             <div className="rounded-lg overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC]">
-              <ImageWithFallback src={lightbox.url} alt={lightbox.caption} className="w-full max-h-[65vh] object-contain" />
+              {lightbox.video ? (
+                (() => {
+                  const playback = getVideoPlayback(lightbox.url);
+                  if (playback?.kind === 'embed') {
+                    return <div className="aspect-video bg-black"><iframe src={playback.src} title={lightbox.caption || lightbox.album} className="h-full w-full" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" /></div>;
+                  }
+                  if (playback?.kind === 'file' || (playback && lightbox.url.includes('/media/'))) {
+                    return <video controls className="w-full max-h-[65vh]" src={lightbox.url} />;
+                  }
+                  return <a href={lightbox.url} target="_blank" rel="noopener noreferrer" className="block p-6 text-center text-sm font-semibold text-[#123B78] underline">Open video</a>;
+                })()
+              ) : (
+                <ImageWithFallback src={lightbox.url} alt={lightbox.caption} className="w-full max-h-[65vh] object-contain" />
+              )}
             </div>
             <p className="text-sm text-[#526075]">{lightbox.caption}</p>
           </div>

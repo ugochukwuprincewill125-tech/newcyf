@@ -9,6 +9,7 @@ class Family(models.Model):
     color_hex = models.CharField(max_length=12)
     description = models.TextField()
     motto = models.CharField(max_length=255, blank=True)
+    months = models.CharField(max_length=60, blank=True)
     banner_image = models.ImageField(upload_to="families/", null=True, blank=True)
     leader = models.ForeignKey(
         settings.AUTH_USER_MODEL,

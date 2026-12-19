@@ -23,9 +23,10 @@ from apps.leadership.models import CurrentChaplain
 FAMILIES = [
     {
         'name': 'Agape Family',
-        'slug': 'agape-family',
-        'color_name': 'Amber',
-        'color_hex': '#D97706',
+        'slug': 'agape',
+        'color_name': 'Dark Green',
+        'color_hex': '#166534',
+        'months': 'January – March',
         'motto': 'Love in action',
         'description': (
             'Agape Family reflects the unconditional love of Christ, building a '
@@ -33,21 +34,23 @@ FAMILIES = [
         ),
     },
     {
-        'name': "God's Favor Family",
-        'slug': 'gods-favor-family',
-        'color_name': 'Crimson',
-        'color_hex': '#DC2626',
+        'name': "Lord's Favour Family",
+        'slug': 'lords-favour',
+        'color_name': 'Yellow',
+        'color_hex': '#EAB308',
+        'months': 'April – June',
         'motto': 'Favored to flourish',
         'description': (
-            "God's Favor Family celebrates the grace of God at work in everyday "
+            "Lord's Favour Family celebrates the grace of God at work in everyday "
             'life and encourages members to walk in His favour and purpose.'
         ),
     },
     {
         'name': 'Faith Family',
-        'slug': 'faith-family',
-        'color_name': 'Green',
-        'color_hex': '#15803D',
+        'slug': 'faith',
+        'color_name': 'Red',
+        'color_hex': '#DC2626',
+        'months': 'October – December',
         'motto': 'Rooted and built up in Him',
         'description': (
             'Faith Family nurtures a Christ-centred faith through prayer, the Word, '
@@ -55,13 +58,14 @@ FAMILIES = [
         ),
     },
     {
-        'name': 'Jesus Family',
-        'slug': 'jesus-family',
+        'name': 'Triumphant Family',
+        'slug': 'triumphant',
         'color_name': 'Blue',
         'color_hex': '#1D4ED8',
+        'months': 'July – September',
         'motto': 'Christ at the centre',
         'description': (
-            'Jesus Family keeps Christ at the centre of everything, gathering to '
+            'Triumphant Family keeps Christ at the centre of everything, gathering to '
             'worship, serve, and reach others with the gospel.'
         ),
     },
@@ -114,14 +118,27 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         created_families = 0
+        # migrate old slugs if present
+        old_to_new = {
+            'gods-favor-family': 'lords-favour',
+            'gods-favor': 'lords-favour',
+            'jesus-family': 'triumphant',
+            'jesus': 'triumphant',
+            'agape-family': 'agape',
+            'faith-family': 'faith',
+        }
+        for old_slug, new_slug in old_to_new.items():
+            if old_slug != new_slug:
+                Family.objects.filter(slug=old_slug).exclude(slug=new_slug).update(slug=new_slug)
         for data in FAMILIES:
-            _, created = Family.objects.get_or_create(
+            fam, created = Family.objects.update_or_create(
                 slug=data['slug'],
                 defaults={
                     'name': data['name'],
                     'color_name': data['color_name'],
                     'color_hex': data['color_hex'],
                     'motto': data['motto'],
+                    'months': data['months'],
                     'description': data['description'],
                 },
             )
@@ -141,15 +158,17 @@ class Command(BaseCommand):
 
         created_chaplain = 0
         if not CurrentChaplain.objects.exists():
-            _, created = CurrentChaplain.objects.get_or_create(
-                full_name=CHAIRMAN_PLACEHOLDER['full_name'],
-                defaults={
-                    'official_title': CHAIRMAN_PLACEHOLDER['official_title'],
-                    'introduction': CHAIRMAN_PLACEHOLDER['introduction'],
-                    'biography': CHAIRMAN_PLACEHOLDER['biography'],
-                },
-            )
-            created_chaplain = int(created)
+            obj = CurrentChaplain.objects.first()
+            if obj is None:
+                CurrentChaplain.objects.create(
+                    full_name=CHAIRMAN_PLACEHOLDER['full_name'],
+                    official_title=CHAIRMAN_PLACEHOLDER['official_title'],
+                    introduction=CHAIRMAN_PLACEHOLDER['introduction'],
+                    biography=CHAIRMAN_PLACEHOLDER['biography'],
+                )
+                created_chaplain = 1
+            else:
+                created_chaplain = 0
 
         self.stdout.write(
             self.style.SUCCESS(

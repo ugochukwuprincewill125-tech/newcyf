@@ -8,6 +8,7 @@ class User(AbstractUser):
         MEMBER = "member", "Member"
         FAMILY_LEADER = "family_leader", "Family Leader"
         PASTORAL_LEADER = "pastoral_leader", "Pastoral Leader"
+        CONTENT_MANAGER = "content_manager", "Content Manager"
         ADMIN = "admin", "Administrator"
         SUPER_ADMIN = "super_admin", "Super Administrator"
 

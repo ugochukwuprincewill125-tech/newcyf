@@ -5,7 +5,7 @@ import { MotionConfig } from 'motion/react';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { AdminLayout } from './layouts/AdminLayout';
-import { ProtectedRoute, AdminRoute } from './routes/ProtectedRoute';
+import { ProtectedRoute, AdminRoute, AdminOnlyRoute } from './routes/ProtectedRoute';
 
 // Public Pages
 import { HomePage } from './pages/public/HomePage';
@@ -48,6 +48,20 @@ import { AdminPrayersPage } from './pages/admin/AdminPrayersPage';
 import { AdminTestimoniesPage } from './pages/admin/AdminTestimoniesPage';
 import { AdminPastoralFollowUpPage } from './pages/admin/AdminPastoralFollowUpPage';
 import { AdminImagesPage } from './pages/admin/AdminImagesPage';
+import { AdminEventsPage } from './pages/admin/AdminEventsPage';
+import { AdminAnnouncementsPage } from './pages/admin/AdminAnnouncementsPage';
+import { AdminSermonsPage } from './pages/admin/AdminSermonsPage';
+import { AdminResourcesPage } from './pages/admin/AdminResourcesPage';
+import { AdminDailyMannaPage } from './pages/admin/AdminDailyMannaPage';
+import { AdminBiblePlansPage } from './pages/admin/AdminBiblePlansPage';
+import { AdminLeadershipPage } from './pages/admin/AdminLeadershipPage';
+import { AdminGalleryPage } from './pages/admin/AdminGalleryPage';
+import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
+import { AdminContactMessagesPage } from './pages/admin/AdminContactMessagesPage';
+import { AdminGamesPage } from './pages/admin/AdminGamesPage';
+import { AdminSiteSettingsPage } from './pages/admin/AdminSiteSettingsPage';
+import { AdminPrayerPointsPage } from './pages/admin/AdminPrayerPointsPage';
+import { AdminAchievementsPage } from './pages/admin/AdminAchievementsPage';
 
 export default function App() {
   return (
@@ -94,16 +108,32 @@ export default function App() {
         {/* Admin Console */}
         <Route element={<AdminRoute />}>
           <Route element={<AdminLayout />}>
-            <Route path="/admin" element={<Navigate to="/dashboard/admin" replace />} />
-            <Route path="/dashboard/admin" element={<AdminDashboardPage />} />
-            <Route path="/dashboard/admin/members" element={<AdminMembersPage />} />
-            <Route path="/dashboard/admin/families" element={<AdminFamiliesPage />} />
-            <Route path="/dashboard/admin/audit-logs" element={<AdminAuditLogsPage />} />
-            <Route path="/dashboard/admin/attendance" element={<AdminAttendancePage />} />
-            <Route path="/dashboard/admin/prayers" element={<AdminPrayersPage />} />
-            <Route path="/dashboard/admin/testimonies" element={<AdminTestimoniesPage />} />
-            <Route path="/dashboard/admin/pastoral-follow-up" element={<AdminPastoralFollowUpPage />} />
-            <Route path="/dashboard/admin/images" element={<AdminImagesPage />} />
+            <Route path="/dashboard/admin/events" element={<AdminEventsPage />} />
+            <Route path="/dashboard/admin/announcements" element={<AdminAnnouncementsPage />} />
+            <Route path="/dashboard/admin/sermons" element={<AdminSermonsPage />} />
+            <Route path="/dashboard/admin/resources" element={<AdminResourcesPage />} />
+            <Route path="/dashboard/admin/daily-manna" element={<AdminDailyMannaPage />} />
+            <Route path="/dashboard/admin/bible-plans" element={<AdminBiblePlansPage />} />
+            <Route path="/dashboard/admin/leadership" element={<AdminLeadershipPage />} />
+            <Route path="/dashboard/admin/gallery" element={<AdminGalleryPage />} />
+            <Route path="/dashboard/admin/games" element={<AdminGamesPage />} />
+            <Route path="/dashboard/admin/prayer-points" element={<AdminPrayerPointsPage />} />
+            <Route path="/dashboard/admin/achievements" element={<AdminAchievementsPage />} />
+            <Route element={<AdminOnlyRoute />}>
+              <Route path="/admin" element={<Navigate to="/dashboard/admin" replace />} />
+              <Route path="/dashboard/admin" element={<AdminDashboardPage />} />
+              <Route path="/dashboard/admin/members" element={<AdminMembersPage />} />
+              <Route path="/dashboard/admin/families" element={<AdminFamiliesPage />} />
+              <Route path="/dashboard/admin/audit-logs" element={<AdminAuditLogsPage />} />
+              <Route path="/dashboard/admin/notifications" element={<AdminNotificationsPage />} />
+              <Route path="/dashboard/admin/contact-messages" element={<AdminContactMessagesPage />} />
+              <Route path="/dashboard/admin/site-settings" element={<AdminSiteSettingsPage />} />
+              <Route path="/dashboard/admin/attendance" element={<AdminAttendancePage />} />
+              <Route path="/dashboard/admin/prayers" element={<AdminPrayersPage />} />
+              <Route path="/dashboard/admin/testimonies" element={<AdminTestimoniesPage />} />
+              <Route path="/dashboard/admin/pastoral-follow-up" element={<AdminPastoralFollowUpPage />} />
+              <Route path="/dashboard/admin/images" element={<AdminImagesPage />} />
+            </Route>
           </Route>
         </Route>
 

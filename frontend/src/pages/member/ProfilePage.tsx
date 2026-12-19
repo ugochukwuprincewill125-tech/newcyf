@@ -6,6 +6,7 @@ import { useFamilyTheme } from '../../context/FamilyThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { memberService } from '../../services/member.service';
 import { extractApiError } from '../../services/api';
+import { resolveImageUrl } from '../../utils/media';
 
 export function ProfilePage() {
   const { refreshUser } = useAuth();
@@ -14,6 +15,9 @@ export function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState('');
 
   const [form, setForm] = useState({
     first_name: '',
@@ -34,6 +38,7 @@ export function ProfilePage() {
     setError(null);
     try {
       const p = await memberService.getMyProfile();
+      setAvatarUrl(p.avatar_url || '');
       setForm({
         first_name: p.first_name || '',
         last_name: p.last_name || '',
@@ -66,7 +71,7 @@ export function ProfilePage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const updated = await memberService.updateMyProfile({
+      const values = {
         first_name: form.first_name,
         last_name: form.last_name,
         phone: form.phone,
@@ -76,7 +81,18 @@ export function ProfilePage() {
         show_birthday_publicly: form.show_birthday_publicly,
         wedding_anniversary: form.wedding_anniversary || null,
         show_anniversary_publicly: form.show_anniversary_publicly,
-      });
+      };
+      let body: Record<string, unknown> | FormData = values;
+      if (avatarFile) {
+        const fd = new FormData();
+        Object.entries(values).forEach(([key, value]) => fd.append(key, value === null ? '' : String(value)));
+        fd.append('avatar', avatarFile);
+        body = fd;
+      }
+      const updated = await memberService.updateMyProfile(body as Record<string, unknown>);
+      if (updated?.avatar_url) setAvatarUrl(updated.avatar_url);
+      setAvatarFile(null);
+      setAvatarPreview('');
       setForm((prev) => ({
         ...prev,
         phone: updated?.phone || '',
@@ -129,6 +145,36 @@ export function ProfilePage() {
         </div>
 
         <form onSubmit={handleSubmit} className="family-panel rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="flex items-center gap-4">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-[#D7E3F3] bg-[#F5F8FC]">
+              {avatarPreview || avatarUrl ? (
+                <img src={avatarPreview || resolveImageUrl(avatarUrl)} alt="Your profile" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xl font-bold text-[#526075]">
+                  {(form.first_name || '?').charAt(0).toUpperCase()}
+                </div>
+              )}
+            </div>
+            <div className="min-w-0">
+              <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Profile photo</label>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                className="block w-full text-sm"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null;
+                  if (file && file.size > 10 * 1024 * 1024) {
+                    showToast('Photo must be 10 MB or smaller.', 'error');
+                    e.target.value = '';
+                    return;
+                  }
+                  setAvatarFile(file);
+                  setAvatarPreview(file ? URL.createObjectURL(file) : '');
+                }}
+              />
+              <p className="mt-1 text-xs text-[#526075]">JPEG, PNG, WebP or GIF, up to 10 MB. Saved with your profile.</p>
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#17243A] mb-1.5">First Name</label>

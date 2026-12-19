@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.common.validators import validate_image_upload
 from .models import CurrentChaplain, HistoricalLeadershipRecord
 
 
@@ -19,6 +20,11 @@ class PortraitUrlMixin:
 class CurrentChaplainSerializer(PortraitUrlMixin, serializers.ModelSerializer):
     portrait_url = serializers.SerializerMethodField()
 
+    def validate_portrait(self, value):
+        if value:
+            validate_image_upload(value)
+        return value
+
     class Meta:
         model = CurrentChaplain
         fields = ["id", "full_name", "official_title", "introduction", "biography", "portrait", "portrait_url", "tenure_start", "updated_at"]
@@ -26,6 +32,18 @@ class CurrentChaplainSerializer(PortraitUrlMixin, serializers.ModelSerializer):
 
 class HistoricalLeadershipSerializer(PortraitUrlMixin, serializers.ModelSerializer):
     portrait_url = serializers.SerializerMethodField()
+
+    def validate_portrait(self, value):
+        if value:
+            validate_image_upload(value)
+        return value
+
+    def validate(self, attrs):
+        start = attrs.get('tenure_start_year', getattr(self.instance, 'tenure_start_year', None))
+        end = attrs.get('tenure_end_year', getattr(self.instance, 'tenure_end_year', None))
+        if start and end and end < start:
+            raise serializers.ValidationError({'tenure_end_year': 'End year cannot be before the start year.'})
+        return attrs
 
     class Meta:
         model = HistoricalLeadershipRecord
@@ -41,4 +59,6 @@ class HistoricalLeadershipSerializer(PortraitUrlMixin, serializers.ModelSerializ
             "portrait",
             "portrait_url",
             "is_archived",
+            "is_current",
+            "display_order",
         ]

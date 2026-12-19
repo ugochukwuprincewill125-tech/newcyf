@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -16,6 +18,7 @@ class PuzzleGame(models.Model):
     title = models.CharField(max_length=180)
     category = models.ForeignKey(GameCategory, on_delete=models.SET_NULL, null=True, related_name="puzzles")
     difficulty = models.CharField(max_length=16, choices=Difficulty.choices, default=Difficulty.EASY)
+    instructions = models.TextField(blank=True, default="")
     time_limit_seconds = models.PositiveIntegerField(default=180)
     points_per_question = models.PositiveIntegerField(default=25)
     is_published = models.BooleanField(default=True)
@@ -36,6 +39,7 @@ class WordSearchGame(models.Model):
     difficulty = models.CharField(max_length=16, choices=PuzzleGame.Difficulty.choices, default=PuzzleGame.Difficulty.EASY)
     grid_size = models.PositiveIntegerField(default=12)
     allow_backward = models.BooleanField(default=True)
+    instructions = models.TextField(blank=True, default="")
     time_limit_seconds = models.PositiveIntegerField(default=240)
     points_per_word = models.PositiveIntegerField(default=20)
     is_published = models.BooleanField(default=True)
@@ -52,6 +56,8 @@ class GameSession(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="game_sessions")
     game_type = models.CharField(max_length=24)  # puzzle | word_search
     game_id = models.PositiveIntegerField()
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    hints_used = models.PositiveIntegerField(default=0)
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
@@ -67,6 +73,9 @@ class GameResult(models.Model):
     elapsed_seconds = models.PositiveIntegerField(default=0)
     hints_used = models.PositiveIntegerField(default=0)
     calculated_score = models.PositiveIntegerField(default=0)
+    points_awarded = models.PositiveIntegerField(default=0)
+    previous_best_score = models.PositiveIntegerField(default=0)
+    is_personal_best = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
 

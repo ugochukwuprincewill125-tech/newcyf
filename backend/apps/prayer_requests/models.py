@@ -25,3 +25,18 @@ class PrayerRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class PrayerPoint(models.Model):
+    """Prayer topics posted by administrators. Separate from members' personal PrayerRequest rows."""
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    bible_reference = models.CharField(max_length=160, blank=True)
+    prayer_date = models.DateField(db_index=True)
+    is_published = models.BooleanField(default=True, db_index=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-prayer_date", "-id"]

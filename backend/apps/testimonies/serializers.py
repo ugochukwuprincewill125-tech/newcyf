@@ -1,12 +1,12 @@
 from rest_framework import serializers
 
-from apps.accounts.member_meta import MEMBER_META_FIELDS, MemberMetaSerializerMixin
+from apps.accounts.member_meta import MEMBER_META_FIELDS, SafeMemberMetaSerializerMixin
 
 from .diffing import line_diff
 from .models import Testimony
 
 
-class TestimonySerializer(MemberMetaSerializerMixin, serializers.ModelSerializer):
+class TestimonySerializer(SafeMemberMetaSerializerMixin, serializers.ModelSerializer):
     reviewed_by_name = serializers.SerializerMethodField()
     previous_title = serializers.CharField(read_only=True)
     previous_story = serializers.CharField(read_only=True)

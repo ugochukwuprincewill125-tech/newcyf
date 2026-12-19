@@ -1,18 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
   FileText,
+  Gamepad2,
   HandHeart,
   HeartHandshake,
   HeartPulse,
   Home,
   Image as ImageIcon,
   LayoutDashboard,
+  Bell,
   LogOut,
+  Mail,
+  Megaphone,
   Menu,
+  Mic,
   QrCode,
-  ShieldCheck,
+  Settings,
   Sparkles,
+  Sunrise,
   Users,
   X,
 } from 'lucide-react';
@@ -23,6 +32,20 @@ const ADMIN_LINKS = [
   { to: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/dashboard/admin/members', label: 'Members', icon: Users, end: false },
   { to: '/dashboard/admin/families', label: 'Families', icon: HeartHandshake, end: false },
+  { to: '/dashboard/admin/events', label: 'Events', icon: CalendarDays, end: false },
+  { to: '/dashboard/admin/announcements', label: 'Announcements', icon: Megaphone, end: false },
+  { to: '/dashboard/admin/notifications', label: 'Notifications', icon: Bell, end: false },
+  { to: '/dashboard/admin/sermons', label: 'Sermons', icon: Mic, end: false },
+  { to: '/dashboard/admin/resources', label: 'Resources', icon: BookOpen, end: false },
+  { to: '/dashboard/admin/daily-manna', label: 'Daily Manna', icon: Sunrise, end: false },
+  { to: '/dashboard/admin/bible-plans', label: 'Bible Plans', icon: ClipboardList, end: false },
+  { to: '/dashboard/admin/leadership', label: 'Leadership', icon: Users, end: false },
+  { to: '/dashboard/admin/gallery', label: 'Gallery', icon: ImageIcon, end: false },
+  { to: '/dashboard/admin/contact-messages', label: 'Contact Inbox', icon: Mail, end: false },
+  { to: '/dashboard/admin/games', label: 'Games', icon: Gamepad2, end: false },
+  { to: '/dashboard/admin/achievements', label: 'Achievements', icon: Sparkles, end: false },
+  { to: '/dashboard/admin/prayer-points', label: 'Prayer Points', icon: HandHeart, end: false },
+  { to: '/dashboard/admin/site-settings', label: 'Site Settings', icon: Settings, end: false },
   { to: '/dashboard/admin/audit-logs', label: 'Audit Log', icon: FileText, end: false },
   { to: '/dashboard/admin/attendance', label: 'Attendance & QR', icon: QrCode, end: false },
   { to: '/dashboard/admin/prayers', label: 'Prayers', icon: HandHeart, end: false },
@@ -31,43 +54,60 @@ const ADMIN_LINKS = [
   { to: '/dashboard/admin/images', label: 'Images', icon: ImageIcon, end: false },
 ];
 
+// Pages a content manager may open; everything else needs a full administrator.
+const CONTENT_EDITOR_PATHS = new Set([
+  '/dashboard/admin/events',
+  '/dashboard/admin/announcements',
+  '/dashboard/admin/sermons',
+  '/dashboard/admin/resources',
+  '/dashboard/admin/daily-manna',
+  '/dashboard/admin/bible-plans',
+  '/dashboard/admin/leadership',
+  '/dashboard/admin/gallery',
+  '/dashboard/admin/games',
+  '/dashboard/admin/achievements',
+  '/dashboard/admin/prayer-points',
+]);
+
 export function AdminLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
+  const visibleLinks = ADMIN_LINKS.filter((item) => isAdmin || CONTENT_EDITOR_PATHS.has(item.to));
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [attention, setAttention] = useState({ pending_prayers: 0, pending_testimonies: 0 });
+  const [attention, setAttention] = useState({ pending_prayers: 0, pending_testimonies: 0, unread_contact_messages: 0 });
 
   useEffect(() => {
     let active = true;
-    const loadAttention = async () => {
+    const load = async () => {
+      if (!isAdmin) return;
       try {
         const counts = await contentService.getAdminAttention();
-        if (active) setAttention(counts);
+        if (active) setAttention({ pending_prayers: counts.pending_prayers, pending_testimonies: counts.pending_testimonies, unread_contact_messages: counts.unread_contact_messages ?? 0 });
       } catch {
-        // A badge is not worth an error message.
+        setAttention({ pending_prayers: 0, pending_testimonies: 0, unread_contact_messages: 0 });
       }
     };
-    void loadAttention();
-    const timer = window.setInterval(() => void loadAttention(), 15000);
+    void load();
+    const timer = window.setInterval(() => void load(), 15000);
     return () => {
       active = false;
       window.clearInterval(timer);
     };
   }, []);
 
-  // Tapping a tab marks its items as read. Refresh the badge soon after the
-  // page sends its own request.
   useEffect(() => {
+    if (!isAdmin) return undefined;
     const timer = window.setTimeout(() => {
-      contentService.getAdminAttention().then(setAttention).catch(() => undefined);
+      contentService.getAdminAttention().then((counts) => setAttention({ pending_prayers: counts.pending_prayers, pending_testimonies: counts.pending_testimonies, unread_contact_messages: counts.unread_contact_messages ?? 0 })).catch(() => undefined);
     }, 1200);
     return () => window.clearTimeout(timer);
-  }, [location.pathname]);
+  }, [location.pathname, isAdmin]);
 
   const badgeFor = (to: string) => {
     if (to === '/dashboard/admin/prayers') return attention.pending_prayers;
     if (to === '/dashboard/admin/testimonies') return attention.pending_testimonies;
+    if (to === '/dashboard/admin/contact-messages') return attention.unread_contact_messages || 0;
     return 0;
   };
 
@@ -76,24 +116,25 @@ export function AdminLayout() {
     navigate('/');
   };
 
+  const navLinkClass = (isActive: boolean) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+      isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
+    }`;
+
   const navContent = (
-    <div className="flex flex-col h-full bg-[#0B1F3A] text-white">
-      <div className="px-5 py-5 border-b border-white/10">
-        <Link to="/dashboard/admin" className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-[#8FB7EA]" />
-          <span className="font-display text-lg font-extrabold tracking-tight">CYF Admin</span>
+    <div className="flex h-full flex-col bg-[#081D3A] text-white">
+      <div className="border-b border-white/10 px-5 py-5">
+        <Link to="/" className="block font-display text-xl font-extrabold tracking-tight text-white">
+          CYF AVMCC
         </Link>
-        <p className="text-xs mt-2 text-white/60 truncate">
+        <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Admin Console</p>
+        <p className="mt-2 truncate text-xs text-white/70">
           {user?.first_name} {user?.last_name}
         </p>
-        <p className="text-[11px] text-white/40 truncate">{user?.email}</p>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Admin navigation">
-        <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
-          Manage
-        </p>
-        {ADMIN_LINKS.map((item) => {
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
+        {visibleLinks.map((item) => {
           const Icon = item.icon;
           const badge = badgeFor(item.to);
           return (
@@ -102,64 +143,54 @@ export function AdminLayout() {
               to={item.to}
               end={item.end}
               onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-white/15 text-white border-l-2 border-[#8FB7EA]'
-                    : 'text-white/70 hover:bg-white/10 hover:text-white border-l-2 border-transparent'
-                }`
-              }
+              className={({ isActive }) => navLinkClass(isActive)}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
-              {badge > 0 && (
-                <span
-                  className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-[#E4572E] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
-                  aria-label={`${badge} new`}
-                >
-                  {badge > 99 ? '99+' : badge}
-                </span>
+              {({ isActive }) => (
+                <>
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#8FC3FF]' : ''}`} />
+                  <span className="flex-1 truncate">{item.label}</span>
+                  {badge > 0 && (
+                    <span className="rounded-full bg-[#FFB84D] px-2 py-0.5 text-[10px] font-bold text-[#081D3A]">
+                      {badge}
+                    </span>
+                  )}
+                </>
               )}
             </NavLink>
           );
         })}
       </nav>
 
-      <div className="p-3 border-t border-white/10 space-y-1">
-        <Link
-          to="/dashboard"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white"
-        >
+      <div className="space-y-1 border-t border-white/10 p-3">
+        <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
           <Home className="h-4 w-4 shrink-0" />
-          <span>Member portal</span>
+          <span>Public Website</span>
         </Link>
         <button
           type="button"
-          onClick={handleLogout}
-          className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white"
+          onClick={() => void handleLogout()}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          <span>Sign out</span>
+          <span>Sign Out</span>
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] text-[#17243A] flex">
-      <aside className="hidden lg:block shrink-0 sticky top-0 h-screen" style={{ width: '15.5rem' }}>
-        {navContent}
-      </aside>
+    <div className="flex min-h-screen bg-[#F5F8FC] text-[#17243A]">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">{navContent}</aside>
 
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-[#081D3A]/60" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-72 h-full">
+          <aside className="relative z-10 h-full w-72">
             <button
               type="button"
               aria-label="Close sidebar"
               onClick={() => setSidebarOpen(false)}
-              className="absolute top-4 right-4 p-2 rounded-lg text-white hover:bg-white/15 z-10"
+              className="absolute right-4 top-4 z-10 rounded-lg p-2 text-white hover:bg-white/10"
             >
               <X className="h-5 w-5" />
             </button>
@@ -168,23 +199,16 @@ export function AdminLayout() {
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="lg:hidden bg-[#0B1F3A] px-4 h-14 flex items-center gap-3 sticky top-0 z-30 shadow-sm">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-            className="p-2 -ml-2 rounded-lg text-white hover:bg-white/15"
-          >
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-[#123B78] px-4 text-white lg:hidden">
+          <button type="button" aria-label="Open menu" onClick={() => setSidebarOpen(true)} className="-ml-2 rounded-lg p-2 hover:bg-white/10">
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-display font-bold text-white truncate">CYF Admin</span>
+          <span className="font-display text-sm font-bold">CYF Admin</span>
+          <span className="text-xs text-white/70">{user?.role || 'admin'}</span>
         </header>
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto">
-            <Outlet />
-          </div>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
+          <Outlet />
         </main>
       </div>
     </div>

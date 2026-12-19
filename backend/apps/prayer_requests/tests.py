@@ -55,3 +55,24 @@ class PrayerSubmissionVisibilityTests(TestCase):
         self.assertEqual(response.status_code, 200)
         titles = [item["title"] for item in response.data]
         self.assertNotIn("Private request", titles)
+
+
+from .models import PrayerRequest
+
+
+class FollowupNoteVisibilityTests(TestCase):
+    def test_other_members_do_not_see_followup_note(self):
+        from rest_framework.test import APIClient
+        owner = User.objects.create_user(username='own', email='own@example.com', password='Pass12345!', role='member', is_approved=True)
+        other = User.objects.create_user(username='oth', email='oth@example.com', password='Pass12345!', role='member', is_approved=True)
+        pastor = User.objects.create_user(username='pas', email='pas@example.com', password='Pass12345!', role='pastoral_leader', is_approved=True)
+        PrayerRequest.objects.create(member=owner, title='t', request_text='r', is_private=False, admin_followup_note='PRIVATE NOTE')
+        api = APIClient()
+        def note_for(user):
+            api.force_authenticate(user)
+            rows = api.get('/api/v1/prayers/').data
+            rows = rows['results'] if isinstance(rows, dict) else rows
+            return rows[0].get('admin_followup_note')
+        self.assertIsNone(note_for(other))
+        self.assertEqual(note_for(owner), 'PRIVATE NOTE')
+        self.assertEqual(note_for(pastor), 'PRIVATE NOTE')

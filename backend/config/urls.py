@@ -20,13 +20,16 @@ urlpatterns = [
     path("api/v1/resources/", include("apps.resources.urls")),
     path("api/v1/sermons/", include("apps.sermons.urls")),
     path("api/v1/spiritual/", include("apps.daily_manna.urls")),
+    path("api/v1/prayer-points/", include("apps.prayer_requests.point_urls")),
     path("api/v1/prayers/", include("apps.prayer_requests.urls")),
     path("api/v1/testimonies/", include("apps.testimonies.urls")),
     path("api/v1/notifications/", include("apps.notifications.urls")),
     path("api/v1/games/", include("apps.games.urls")),
+    path("api/v1/contact-messages/", include("apps.contact_messages.urls")),
     path("api/v1/pastoral/", include("apps.pastoral_followup.urls")),
     path("api/v1/dashboard/", include("apps.dashboard.urls")),
     path("api/v1/site-images/", include("apps.site_images.urls")),
+    path("api/v1/site-settings/", include("apps.site_settings.urls")),
 ]
 
 if settings.DEBUG:

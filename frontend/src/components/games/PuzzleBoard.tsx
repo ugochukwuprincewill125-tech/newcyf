@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { HelpCircle, Pause, Play, RotateCcw, Trophy } from 'lucide-react';
 import { gameService } from '../../services/game.service';
+import type { GameAttemptResult } from '../../services/game.service';
 import { useToast } from '../../context/ToastContext';
 import { extractApiError } from '../../services/api';
 import type { PuzzleGame } from '../../types';
@@ -37,10 +38,10 @@ export function PuzzleBoard({
   const [phase, setPhase] = useState<'PLAYING' | 'PAUSED' | 'COMPLETED'>('PLAYING');
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>({});
-  const [hintsUsed, setHintsUsed] = useState(0);
+  const [sessionKey, setSessionKey] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ score: number; correct: number; total: number; evaluation: Array<{ question_id: number; correct: boolean }> } | null>(null);
+  const [result, setResult] = useState<GameAttemptResult | null>(null);
 
   useEffect(() => {
     if (phase !== 'PLAYING') return;
@@ -48,31 +49,52 @@ export function PuzzleBoard({
     return () => clearInterval(id);
   }, [phase]);
 
+  useEffect(() => {
+    let active = true;
+    gameService.startPuzzle(puzzle.id)
+      .then((session) => { if (active) setSessionKey(session.session_key); })
+      .catch((err) => showToast(extractApiError(err), 'error'));
+    return () => { active = false; };
+  }, [puzzle.id, showToast]);
+
   const handleRestart = () => {
     setAnswers({});
     setRevealedHints({});
-    setHintsUsed(0);
     setElapsed(0);
     setResult(null);
     setPhase('PLAYING');
+    setSessionKey('');
+    gameService.startPuzzle(puzzle.id)
+      .then((session) => setSessionKey(session.session_key))
+      .catch((err) => showToast(extractApiError(err), 'error'));
   };
 
-  const revealHint = (qid: number) => {
+  const revealHint = async (qid: number) => {
     if (revealedHints[qid]) return;
-    setRevealedHints((prev) => ({ ...prev, [qid]: true }));
-    setHintsUsed((h) => h + 1);
-    playTone(520, 0.06);
+    if (!sessionKey) {
+      showToast('Starting your game session. Try the hint again in a moment.', 'error');
+      return;
+    }
+    try {
+      await gameService.usePuzzleHint(puzzle.id, sessionKey);
+      setRevealedHints((prev) => ({ ...prev, [qid]: true }));
+      playTone(520, 0.06);
+    } catch (err) {
+      showToast(extractApiError(err), 'error');
+    }
   };
 
   const handleSubmit = async () => {
+    if (!sessionKey) {
+      showToast('Starting your game session. Try again in a moment.', 'error');
+      return;
+    }
     setSubmitting(true);
     try {
-      const payload = {
+      const res = await gameService.submitPuzzle(puzzle.id, {
+        session_key: sessionKey,
         answers: puzzle.questions.map((q) => ({ question_id: q.id, answer: (answers[q.id] || '').trim() })),
-        elapsed_seconds: elapsed,
-        hints_used: hintsUsed,
-      };
-      const res = await gameService.submitPuzzle(puzzle.id, payload);
+      });
       setResult(res);
       setPhase('COMPLETED');
       playTone(660, 0.14);
@@ -95,6 +117,7 @@ export function PuzzleBoard({
             {puzzle.category_name} · {puzzle.difficulty}
           </p>
           <h2 className="font-display text-xl font-bold text-[#17243A]">{puzzle.title}</h2>
+          {puzzle.instructions && <p className="text-xs text-[#526075] mt-1 max-w-xl">{puzzle.instructions}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums">
@@ -155,11 +178,12 @@ export function PuzzleBoard({
             <p className="text-sm text-[#526075] mt-1">
               Verified Score: <span className="font-mono font-bold text-[#123B78]">{result.score} pts</span> ·{' '}
               <span className="tabular-nums">{result.correct}/{result.total}</span> correct
+              {result.is_personal_best && <span className="ml-2 font-semibold text-emerald-700">New personal best · +{result.points_awarded} pts</span>}
             </p>
           </div>
           <div className="max-w-md mx-auto text-left space-y-2">
             {puzzle.questions.map((q, idx) => {
-              const ok = result.evaluation.find((e) => e.question_id === q.id)?.correct;
+              const ok = (result.evaluation || []).find((e) => e.question_id === q.id)?.correct;
               return (
                 <div
                   key={q.id}
@@ -198,7 +222,7 @@ export function PuzzleBoard({
                   {q.hint && (
                     <button
                       type="button"
-                      onClick={() => revealHint(q.id)}
+                      onClick={() => void revealHint(q.id)}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[#123B78] shrink-0"
                     >
                       <HelpCircle className="h-3.5 w-3.5" />

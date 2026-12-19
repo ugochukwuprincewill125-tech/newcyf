@@ -71,7 +71,7 @@ export function FamilyDetailPage() {
                     style={{ backgroundColor: data.color_hex }}
                     aria-hidden="true"
                   />
-                  <span>{data.color_name} Family</span>
+                  <span>{data.color_name}</span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">{data.member_count} members</span>
                   <span aria-hidden="true">·</span>

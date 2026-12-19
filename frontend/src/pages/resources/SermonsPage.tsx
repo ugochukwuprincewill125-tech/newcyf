@@ -5,6 +5,7 @@ import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
 import type { SermonItem } from '../../types';
+import { getVideoPlayback, resolveImageUrl } from '../../utils/media';
 
 export function SermonsPage() {
   const [sermons, setSermons] = useState<SermonItem[]>([]);
@@ -141,19 +142,47 @@ export function SermonsPage() {
               <span>{active.duration_minutes} mins</span>
             </div>
             <p className="text-sm text-[#17243A] leading-relaxed">{active.description}</p>
+            {active.audio_file || (active as any).audio_url ? (
+              <div>
+                <p className="text-xs font-semibold text-[#526075] mb-1">Audio</p>
+                <audio controls className="w-full" src={String((active as any).audio_file || (active as any).audio_url)} />
+              </div>
+            ) : null}
+            {active.image_url && (
+              <img src={resolveImageUrl(active.image_url)} alt="" className="w-full max-h-56 rounded-lg object-cover" />
+            )}
             {active.video_url ? (
-              <a
-                href={active.video_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#123B78] text-white text-xs font-semibold"
-              >
-                Open Sermon Video
-              </a>
+              <div className="space-y-2">
+                {getVideoPlayback(active.video_url)?.kind === 'embed' && (
+                  <div className="aspect-video overflow-hidden rounded-lg bg-black">
+                    <iframe
+                      src={getVideoPlayback(active.video_url)!.src}
+                      title={active.title}
+                      className="h-full w-full"
+                      allow="accelerometer; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                {getVideoPlayback(active.video_url)?.kind === 'file' && (
+                  <video controls className="w-full rounded-lg" src={active.video_url} />
+                )}
+                <a
+                  href={active.video_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#123B78] text-white text-xs font-semibold"
+                >
+                  Open Sermon Video
+                </a>
+              </div>
             ) : (
-              <p className="text-xs text-[#526075] bg-[#F5F8FC] border border-[#E3EAF3] rounded-lg p-3">
-                Audio/video recording link can be attached by an administrator in the Admin Console.
-              </p>
+              !active.audio_file && !(active as any).audio_url && (
+                <p className="text-xs text-[#526075] bg-[#F5F8FC] border border-[#E3EAF3] rounded-lg p-3">
+                  Audio/video recording link can be attached by an administrator in the Admin Console.
+                </p>
+              )
             )}
           </div>
         )}

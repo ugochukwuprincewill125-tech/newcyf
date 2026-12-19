@@ -17,10 +17,23 @@ MEMBER_META_FIELDS = [
     "member_last_login",
 ]
 
+SAFE_MEMBER_META_FIELDS = [
+    "member_id",
+    "member_name",
+    "member_role",
+    "member_family_name",
+    "member_family_color",
+    "member_membership_status",
+    "member_department",
+    "member_avatar_url",
+    "member_joined_at",
+    "member_last_login",
+]
+
 
 def member_meta(user, request=None):
     if user is None:
-        return {field: "" for field in MEMBER_META_FIELDS}
+        return {field: "" if field not in ("member_id",) else "" for field in MEMBER_META_FIELDS}
     profile = getattr(user, "profile", None)
     family = getattr(profile, "family", None)
 
@@ -109,3 +122,24 @@ class MemberMetaSerializerMixin(serializers.Serializer):
 
     def get_member_last_login(self, obj):
         return self._member_meta(obj)["member_last_login"]
+
+
+class SafeMemberMetaSerializerMixin(MemberMetaSerializerMixin):
+    def _show_sensitive(self, obj) -> bool:
+        request = self.context.get('request')
+        if not request or not request.user or not request.user.is_authenticated:
+            return False
+        user = request.user
+        if obj.member_id and obj.member_id == user.id:
+            return True
+        if getattr(user, 'is_superuser', False) or getattr(user, 'is_staff', False):
+            return True
+        if getattr(user, 'role', None) in ('admin', 'super_admin', 'pastoral_leader'):
+            return True
+        return False
+
+    def get_member_email(self, obj):
+        return self._member_meta(obj)["member_email"] if self._show_sensitive(obj) else ""
+
+    def get_member_phone(self, obj):
+        return self._member_meta(obj)["member_phone"] if self._show_sensitive(obj) else ""

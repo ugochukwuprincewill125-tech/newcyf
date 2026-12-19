@@ -30,7 +30,7 @@ export function ProtectedRoute({ allowedRoles }: { allowedRoles?: UserRole[] }) 
 }
 
 export function AdminRoute() {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isContentEditor } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -48,9 +48,18 @@ export function AdminRoute() {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
-  if (!isAdmin) {
+  if (!isContentEditor) {
     return <Navigate to="/dashboard" replace />;
   }
 
+  return <Outlet />;
+}
+
+/** Pages that only full administrators may open (members, roles, messages, attendance...). */
+export function AdminOnlyRoute() {
+  const { isAdmin } = useAuth();
+  if (!isAdmin) {
+    return <Navigate to="/dashboard/admin/events" replace />;
+  }
   return <Outlet />;
 }

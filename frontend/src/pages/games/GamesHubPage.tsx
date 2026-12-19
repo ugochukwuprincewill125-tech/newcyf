@@ -5,9 +5,10 @@ import { PuzzleBoard } from '../../components/games/PuzzleBoard';
 import { WordSearchBoard } from '../../components/games/WordSearchBoard';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { gameService } from '../../services/game.service';
+import { contentService } from '../../services/content.service';
 import { familyService } from '../../services/family.service';
 import { extractApiError } from '../../services/api';
-import type { Family, PuzzleGame, WordSearchGame } from '../../types';
+import type { AchievementItem, Family, PuzzleGame, WordSearchGame } from '../../types';
 
 export function GamesHubPage() {
   const [puzzles, setPuzzles] = useState<PuzzleGame[]>([]);
@@ -17,6 +18,7 @@ export function GamesHubPage() {
     history: Array<{ id: number; member_name: string; game_title: string; calculated_score: number; created_at: string }>;
   }>({ individuals: [], history: [] });
   const [familyStandings, setFamilyStandings] = useState<Family[]>([]);
+  const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [difficulty, setDifficulty] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
   const [activePuzzle, setActivePuzzle] = useState<PuzzleGame | null>(null);
   const [activeWordSearch, setActiveWordSearch] = useState<WordSearchGame | null>(null);
@@ -27,16 +29,18 @@ export function GamesHubPage() {
     setLoading(true);
     setError(null);
     try {
-      const [p, ws, lb, fams] = await Promise.all([
+      const [p, ws, lb, fams, ach] = await Promise.all([
         gameService.listPuzzles(),
         gameService.listWordSearches(),
         gameService.leaderboard(),
         familyService.leaderboard(),
+        contentService.listAchievements().catch(() => [] as AchievementItem[]),
       ]);
       setPuzzles(p);
       setWordSearches(ws);
       setLeaderboard(lb);
       setFamilyStandings(fams);
+      setAchievements(ach);
     } catch (err) {
       setError(extractApiError(err, 'Unable to load Bible games and leaderboards.'));
     } finally {
@@ -118,6 +122,7 @@ export function GamesHubPage() {
                             {p.category_name} · {p.difficulty} · {p.questions.length} clues
                           </p>
                           <h3 className="font-display text-base font-bold text-[#17243A] mt-0.5">{p.title}</h3>
+                          {p.instructions && <p className="text-xs text-[#526075] mt-1 line-clamp-2">{p.instructions}</p>}
                         </div>
                         <button
                           type="button"
@@ -149,6 +154,7 @@ export function GamesHubPage() {
                             {w.category_name} · {w.difficulty} · {w.words.length} words
                           </p>
                           <h3 className="font-display text-base font-bold text-[#17243A] mt-0.5">{w.title}</h3>
+                          {w.instructions && <p className="text-xs text-[#526075] mt-1 line-clamp-2">{w.instructions}</p>}
                         </div>
                         <button
                           type="button"
@@ -214,6 +220,24 @@ export function GamesHubPage() {
                 </div>
               </div>
             </div>
+
+            {achievements.length > 0 && (
+              <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-[var(--family-muted,#123B78)]" />
+                  <h2 className="font-display text-lg font-bold text-[#17243A]">Achievements</h2>
+                </div>
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {achievements.map((item) => (
+                    <li key={item.id} className={`rounded-lg border p-4 ${item.earned ? 'border-[#9CC7A3] bg-[#F1FAF3]' : 'border-[#E3EAF3] bg-[#F9FBFD] opacity-80'}`}>
+                      <p className="font-semibold text-[#17243A]">{item.earned ? '🏆 ' : ''}{item.name}</p>
+                      <p className="mt-1 text-xs text-[#526075]">{item.description}</p>
+                      <p className="mt-2 text-xs font-semibold text-[#2456A4]">{item.earned ? 'Earned' : `${item.points_threshold} points to unlock`}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </>
         )}
       </div>

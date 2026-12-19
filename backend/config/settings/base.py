@@ -42,9 +42,11 @@ INSTALLED_APPS = [
     'apps.testimonies',
     'apps.notifications',
     'apps.games',
+    'apps.contact_messages',
     'apps.pastoral_followup',
     'apps.dashboard',
     'apps.site_images',
+    'apps.site_settings',
 ]
 
 MIDDLEWARE = [
@@ -176,11 +178,13 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_CLASSES': (
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
     ),
     'DEFAULT_THROTTLE_RATES': {
         'anon': '60/minute',
         'user': '240/minute',
         'auth': '10/minute',
+        'contact': '5/minute',
     },
     # Render forwards every request through one proxy, so the client IP is in
     # X-Forwarded-For. Without this, all visitors share one throttle counter.
