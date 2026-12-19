@@ -243,7 +243,16 @@ CLOUDINARY_API_SECRET = os.environ.get('CLOUDINARY_API_SECRET', '').strip()
 SUPABASE_S3_ENDPOINT_URL = os.environ.get('SUPABASE_S3_ENDPOINT_URL', '').strip()
 SUPABASE_STORAGE_BUCKET = os.environ.get('SUPABASE_STORAGE_BUCKET', '').strip()
 
-if SUPABASE_S3_ENDPOINT_URL and SUPABASE_STORAGE_BUCKET:
+CLOUDINARY_CONFIGURED = bool(CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET)
+
+if CLOUDINARY_CONFIGURED:
+    # Keep every admin upload on Cloudinary. Render's local disk is temporary
+    # and loses files after a restart or spin-down.
+    STORAGES = {
+        'default': {'BACKEND': 'apps.common.cloudinary_storage.CloudinaryMediaStorage'},
+        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    }
+elif SUPABASE_S3_ENDPOINT_URL and SUPABASE_STORAGE_BUCKET:
     AWS_S3_ENDPOINT_URL = SUPABASE_S3_ENDPOINT_URL
     AWS_STORAGE_BUCKET_NAME = SUPABASE_STORAGE_BUCKET
     AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID', '')
