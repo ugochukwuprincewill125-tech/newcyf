@@ -6,7 +6,7 @@ import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
 import type { MediaAlbum } from '../../types';
-import { getVideoPlayback } from '../../utils/media';
+import { getVideoPlayback, resolveImageUrl } from '../../utils/media';
 
 export function MemoriesPage() {
   const [albums, setAlbums] = useState<MediaAlbum[]>([]);
@@ -107,7 +107,9 @@ export function MemoriesPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
                   {album.items.map((item, idx) => {
                     const isVideo = item.media_type === 'video';
-                    const imgUrl = item.url || (item as any).file || '';
+                    const imgUrl = isVideo
+                      ? (item.url || (item as any).file || '')
+                      : resolveImageUrl(item.url || (item as any).file || '');
                     if (!imgUrl) return null;
                     return (
                       <button
@@ -126,6 +128,8 @@ export function MemoriesPage() {
                           <img
                             src={imgUrl}
                             alt={item.caption || `${album.title} image`}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         )}

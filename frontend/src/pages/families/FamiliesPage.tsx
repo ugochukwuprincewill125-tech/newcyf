@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Trophy, Users } from 'lucide-react';
 import { InteractiveCard, PageTransition } from '../../components/common/MotionPrimitives';
@@ -64,7 +64,7 @@ export function FamiliesPage() {
                   >
                     <div className="aspect-[16/9] overflow-hidden bg-[#EAF1FB] relative">
                       <ImageWithFallback
-                        src={resolveFamilyImage(fam.banner_image) || imageFor(familySlotKey(fam.slug))}
+                        src={imageFor(familySlotKey(fam.slug)) || resolveFamilyImage(fam.banner_image)}
                         alt={fam.name}
                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                       />

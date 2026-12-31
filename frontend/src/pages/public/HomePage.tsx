@@ -78,9 +78,12 @@ export function HomePage() {
       <section className="relative min-h-[88vh] flex items-end bg-[#081D3A] text-white overflow-hidden">
         <div ref={heroImgRef} className="absolute inset-0 will-change-transform">
           <ImageWithFallback
-            src={imageFor('landing_hero', '/images/hero_cyf_fellowship_1796881309648.jpg')}
+            src={imageFor('landing_hero')}
             alt="Christian Youth Fellowship AVMCC sanctuary worship gathering"
             className="w-full h-full object-cover"
+            loading="eager"
+            fetchPriority="high"
+            emptyVariant="blank"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#081D3A]/95 via-[#081D3A]/65 to-[#123B78]/45" />
         </div>
@@ -143,7 +146,7 @@ export function HomePage() {
             <div className="lg:col-span-7">
               <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
                 <ImageWithFallback
-                  src={imageFor('landing_about', '/images/about_cyf_community_1796881313058.jpg')}
+                  src={imageFor('landing_about')}
                   alt="CYF AVMCC youth studying Scripture together in small groups"
                   className="w-full h-full object-cover"
                 />
@@ -172,7 +175,7 @@ export function HomePage() {
               <div className="lg:col-span-5">
                 <div className="aspect-[3/4] max-w-md mx-auto lg:mx-0 rounded-xl overflow-hidden border border-white/15">
                   <ImageWithFallback
-                    src={chaplain.portrait_url || imageFor('chaplain_portrait', '/images/chaplain_portrait_1796881309696.jpg')}
+                    src={imageFor('chaplain_portrait') || chaplain.portrait_url}
                     alt={chaplain.full_name}
                     className="w-full h-full object-cover"
                   />
@@ -273,7 +276,7 @@ export function HomePage() {
                 >
                   <div className="sm:w-44 h-48 sm:h-auto shrink-0 overflow-hidden bg-[#EAF1FB]">
                     <ImageWithFallback
-                      src={resolveFamilyImage(fam.banner_image) || imageFor(familySlotKey(fam.slug))}
+                      src={imageFor(familySlotKey(fam.slug)) || resolveFamilyImage(fam.banner_image)}
                       alt={fam.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

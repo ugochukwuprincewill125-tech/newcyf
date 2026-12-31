@@ -9,21 +9,21 @@ function apiOrigin(): string {
   }
 }
 
+const LEGACY_GENERATED_PATTERN = /(?:^\/src\/assets\/images\/|17968813\d{5}\.jpg)/i;
+
 /**
- * Resolve image URLs coming from the API or hardcoded components.
+ * Resolve image URLs coming from the API.
  *
- * - `/src/assets/images/...` came from the local preview database. Vite does
- *   not ship that folder in a production build, so point it at `public/images`.
- * - Relative `/media/...` or `/static/...` URLs must hit the Django backend,
- *   not the frontend host.
- * - Absolute URLs (Cloudinary, S3) are already correct.
+ * - Legacy generated placeholder paths are intentionally stripped so they never render.
+ * - Relative `/media/...`, `/static/...`, or `/uploads/...` URLs are resolved cleanly.
+ * - Cloudinary URLs receive automatic format/quality optimization (`f_auto,q_auto`).
  */
 export function resolveImageUrl(src?: string | null): string {
   const value = (src || '').trim();
   if (!value) return '';
 
-  if (value.startsWith('/src/assets/images/')) {
-    return `/images/${value.slice('/src/assets/images/'.length)}`;
+  if (LEGACY_GENERATED_PATTERN.test(value)) {
+    return '';
   }
 
   if (/^\/(media|static)\//.test(value) || /^(media|static)\//.test(value)) {
@@ -31,6 +31,10 @@ export function resolveImageUrl(src?: string | null): string {
     if (origin) {
       return `${origin}${value.startsWith('/') ? value : `/${value}`}`;
     }
+  }
+
+  if (/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(value) && !/\/upload\/[^/]*(?:f_auto|q_auto)/.test(value)) {
+    return value.replace('/image/upload/', '/image/upload/f_auto,q_auto/');
   }
 
   return value;

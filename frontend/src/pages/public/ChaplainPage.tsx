@@ -9,7 +9,7 @@ import { contentService } from '../../services/content.service';
 import type { CurrentChaplain } from '../../types';
 
 export function ChaplainPage() {
-  const chaplainPortrait = useSiteImage('chaplain_portrait', '/images/chaplain_portrait_1796881309696.jpg');
+  const chaplainPortrait = useSiteImage('chaplain_portrait');
   const [chaplain, setChaplain] = useState<CurrentChaplain | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +62,7 @@ export function ChaplainPage() {
               <div className="lg:col-span-5">
                 <div className="aspect-[3/4] rounded-xl overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC]">
                   <ImageWithFallback
-                    src={chaplain.portrait_url || chaplainPortrait}
+                    src={chaplainPortrait || chaplain.portrait_url}
                     alt={chaplain.full_name}
                     className="w-full h-full object-cover"
                   />

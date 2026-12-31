@@ -52,9 +52,9 @@ export function AdminImagesPage() {
     setBusyKey(slot.key);
     try {
       await reset(slot.key);
-      showToast(`${slot.label} is back to the default image.`, 'success');
+      showToast(`${slot.label} removed.`, 'success');
     } catch (err) {
-      showToast(extractApiError(err, 'Could not restore the default image.'), 'error');
+      showToast(extractApiError(err, 'Could not remove that image.'), 'error');
     } finally {
       setBusyKey(null);
     }
@@ -94,7 +94,7 @@ export function AdminImagesPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {groupSlots.map((slot) => {
-              const preview = resolveImageUrl(slot.image_url || slot.default_url);
+              const preview = resolveImageUrl(slot.image_url);
               const busy = busyKey === slot.key;
               return (
                 <article key={slot.key} className="rounded-xl border border-[#E3EAF3] bg-white overflow-hidden flex flex-col">
@@ -104,6 +104,7 @@ export function AdminImagesPage() {
                         src={preview}
                         alt={slot.label}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                         onError={(event) => {
                           (event.currentTarget as HTMLImageElement).style.display = 'none';
@@ -111,8 +112,8 @@ export function AdminImagesPage() {
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center text-[#526075]">
-                        <ImageIcon className="h-6 w-6 opacity-60" />
-                        <span className="text-xs mt-1">No image</span>
+                        <ImageIcon className="h-6 w-6 opacity-50" />
+                        <span className="text-xs mt-1">No image uploaded</span>
                       </div>
                     )}
                     <span
@@ -120,7 +121,7 @@ export function AdminImagesPage() {
                         slot.image_url ? 'bg-[#123B78] text-white' : 'bg-white/95 text-[#526075]'
                       }`}
                     >
-                      {slot.image_url ? 'Custom' : 'Default'}
+                      {slot.image_url ? 'Uploaded' : 'Empty'}
                     </span>
                   </div>
 
@@ -160,7 +161,7 @@ export function AdminImagesPage() {
                           onClick={() => void handleReset(slot)}
                           className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC] disabled:opacity-60"
                         >
-                          <RotateCcw className="h-3.5 w-3.5" /> Use default
+                          <RotateCcw className="h-3.5 w-3.5" /> Remove image
                         </button>
                       )}
                     </div>

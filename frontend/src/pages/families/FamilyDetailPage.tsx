@@ -89,7 +89,7 @@ export function FamilyDetailPage() {
               <div className="lg:col-span-5">
                 <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
                   <ImageWithFallback
-                    src={resolveFamilyImage(data.banner_image) || imageFor(familySlotKey(data.slug))}
+                    src={imageFor(familySlotKey(data.slug)) || resolveFamilyImage(data.banner_image)}
                     alt={data.name}
                     className="w-full h-full object-cover"
                   />

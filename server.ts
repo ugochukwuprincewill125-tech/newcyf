@@ -367,8 +367,96 @@ function initSchema() {
       email TEXT NOT NULL,
       subject TEXT NOT NULL,
       message TEXT NOT NULL,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      is_deleted INTEGER NOT NULL DEFAULT 0,
+      read_at TEXT DEFAULT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS site_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      church_name TEXT NOT NULL DEFAULT 'AVMCC',
+      fellowship_name TEXT NOT NULL DEFAULT 'CYF AVMCC',
+      tagline TEXT NOT NULL DEFAULT 'God is working. In us, with us and through us.',
+      service_times TEXT NOT NULL DEFAULT 'Sundays 4:00 PM · Wednesdays 5:30 PM',
+      venue TEXT NOT NULL DEFAULT 'AVMCC Main Sanctuary',
+      contact_email TEXT NOT NULL DEFAULT 'info@cyfavmcc.org',
+      contact_phone TEXT NOT NULL DEFAULT '',
+      address TEXT NOT NULL DEFAULT '',
+      facebook_url TEXT NOT NULL DEFAULT '',
+      instagram_url TEXT NOT NULL DEFAULT '',
+      youtube_url TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS site_images (
+      key TEXT PRIMARY KEY,
+      image_url TEXT NOT NULL DEFAULT '',
+      updated_at TEXT DEFAULT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS prayer_points (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      bible_reference TEXT NOT NULL DEFAULT '',
+      prayer_date TEXT NOT NULL DEFAULT (date('now')),
+      is_published INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS achievements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      points_threshold INTEGER NOT NULL DEFAULT 50,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS game_sessions (
+      session_key TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_type TEXT NOT NULL,
+      game_id INTEGER NOT NULL,
+      started_at TEXT NOT NULL DEFAULT (datetime('now')),
+      hints_used INTEGER NOT NULL DEFAULT 0,
+      completed INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+
+  // Ensure newer columns exist on pre-existing preview SQLite files
+  const safeAlter = (sql: string) => {
+    try { db.exec(sql); } catch { /* column already exists */ }
+  };
+  safeAlter("ALTER TABLE contact_messages ADD COLUMN is_read INTEGER NOT NULL DEFAULT 0");
+  safeAlter("ALTER TABLE contact_messages ADD COLUMN is_archived INTEGER NOT NULL DEFAULT 0");
+  safeAlter("ALTER TABLE contact_messages ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0");
+  safeAlter("ALTER TABLE contact_messages ADD COLUMN read_at TEXT DEFAULT NULL");
+  safeAlter("ALTER TABLE attendance_sessions ADD COLUMN check_in_code TEXT DEFAULT NULL");
+  safeAlter("ALTER TABLE events ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
+  safeAlter("ALTER TABLE sermons ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
+  safeAlter("ALTER TABLE resources ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
+  safeAlter("ALTER TABLE daily_manna ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
+  safeAlter("ALTER TABLE media_albums ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
+  safeAlter("INSERT OR IGNORE INTO site_settings (id) VALUES (1)");
+  const achCount = (db.prepare('SELECT COUNT(*) as c FROM achievements').get() as { c: number }).c;
+  if (achCount === 0) {
+    const insAch = db.prepare('INSERT INTO achievements (name, description, points_threshold) VALUES (?, ?, ?)');
+    insAch.run('First Steps', 'Earned your first 25 fellowship game points.', 25);
+    insAch.run('Scripture Seeker', 'Reached 100 points across Bible puzzles and word searches.', 100);
+    insAch.run('Faithful Scholar', 'Accumulated 250 points in fellowship games.', 250);
+  }
+
+  // Remove only legacy generated placeholder paths; preserve all admin-uploaded images.
+  db.exec(`
+    UPDATE families SET banner_image = '' WHERE banner_image LIKE '%17968813%' OR banner_image LIKE '/src/assets/images/%';
+    UPDATE current_chaplain SET portrait_url = '' WHERE portrait_url LIKE '%17968813%' OR portrait_url LIKE '/src/assets/images/%';
+    UPDATE historical_leadership SET portrait_url = '' WHERE portrait_url LIKE '%17968813%' OR portrait_url LIKE '/src/assets/images/%';
+    UPDATE events SET banner_url = '' WHERE banner_url LIKE '%17968813%' OR banner_url LIKE '/src/assets/images/%';
+    UPDATE media_albums SET cover_image = '' WHERE cover_image LIKE '%17968813%' OR cover_image LIKE '/src/assets/images/%';
+    UPDATE media_items SET url = '' WHERE url LIKE '%17968813%' OR url LIKE '/src/assets/images/%';
+    DELETE FROM site_images WHERE image_url LIKE '%17968813%' OR image_url LIKE '/src/assets/images/%';
   `);
 }
 
@@ -386,7 +474,7 @@ function seedInitialData() {
       '#D97706',
       'Rooted in selfless love, hospitality, and care across every member of Christian Youth Fellowship.',
       'Love one another earnestly from a pure heart.',
-      '/src/assets/images/about_cyf_community_1796881313058.jpg'
+      ''
     );
     insertFamily.run(
       "God's Favor Family",
@@ -395,7 +483,7 @@ function seedInitialData() {
       '#DC2626',
       'Passionate in prayer, evangelism, and joyful outreach within AVMCC and the wider community.',
       'Surrounded by favor as with a shield.',
-      '/src/assets/images/family_worship_gathering_1796881311607.jpg'
+      ''
     );
     insertFamily.run(
       'Faith Family',
@@ -404,7 +492,7 @@ function seedInitialData() {
       '#15803D',
       'Growing deeply through disciplined Scripture study, mentorship, and steadfast spiritual growth.',
       'Walking by faith, rooted and built up in Christ.',
-      '/src/assets/images/memories_retreat_fellowship_1796881310986.jpg'
+      ''
     );
     insertFamily.run(
       'Jesus Family',
@@ -413,7 +501,7 @@ function seedInitialData() {
       '#1D4ED8',
       'Centered on Christlike service, worship excellence, and united discipleship across generations.',
       'Looking unto Jesus, the author and finisher of our faith.',
-      '/src/assets/images/hero_cyf_fellowship_1796881309648.jpg'
+      ''
     );
   }
 
@@ -427,7 +515,7 @@ function seedInitialData() {
       'Youth Chaplain, Christian Youth Fellowship AVMCC',
       'Guiding young believers into mature discipleship, authentic fellowship, and purposeful service.',
       'This profile holds the current active Chaplaincy office for CYF AVMCC. Administrators can update the current Chaplain name, title, portrait, and biography at any time from the Admin Dashboard without altering or overwriting past Chaplain records in the Leadership Archive.',
-      '/src/assets/images/chaplain_portrait_1796881309696.jpg',
+      '',
       '2025-01-01'
     );
   }
@@ -446,7 +534,7 @@ function seedInitialData() {
       2021,
       2024,
       'Historical chaplaincy stewardship record preserved separately from the current Chaplain table. Replace with verified historical records via Admin Dashboard.',
-      '/src/assets/images/chaplain_portrait_1796881309696.jpg'
+      ''
     );
     ins.run(
       'Past President Record (Archive Slot)',
@@ -491,7 +579,7 @@ function seedInitialData() {
       'annual-youth-summit',
       'Conference',
       'A three-day gathering of worship, scriptural teaching, family workshops, and intercession centered on God working in us, with us, and through us.',
-      '/src/assets/images/event_youth_conference_1796881310544.jpg',
+      '',
       'AVMCC Main Sanctuary',
       '2027-02-14T09:00:00Z',
       '2027-02-16T18:00:00Z',
@@ -502,7 +590,7 @@ function seedInitialData() {
       'united-families-worship',
       'Worship',
       'All four CYF families—Agape, God’s Favor, Faith, and Jesus—come together for an acoustic evening of praise, testimony, and prayer.',
-      '/src/assets/images/family_worship_gathering_1796881311607.jpg',
+      '',
       'AVMCC Youth Chapel',
       '2027-01-18T17:00:00Z',
       '2027-01-18T20:00:00Z',
@@ -513,7 +601,7 @@ function seedInitialData() {
       'discipleship-retreat',
       'Retreat',
       'Focused weekend retreat equipping family leaders and members in spiritual disciplines, Bible study methods, and pastoral care.',
-      '/src/assets/images/memories_retreat_fellowship_1796881310986.jpg',
+      '',
       'AVMCC Retreat Grounds',
       '2026-09-10T08:00:00Z',
       '2026-09-12T16:00:00Z',
@@ -579,17 +667,10 @@ function seedInitialData() {
   const albumCount = (db.prepare('SELECT COUNT(*) as c FROM media_albums').get() as { c: number }).c;
   if (albumCount === 0) {
     const insAlb = db.prepare('INSERT INTO media_albums (title, slug, category, description, cover_image) VALUES (?, ?, ?, ?, ?)');
-    const r1 = insAlb.run('Sanctuary Worship Nights', 'sanctuary-worship', 'Worship', 'Evening praise and sanctuary worship moments.', '/src/assets/images/hero_cyf_fellowship_1796881309648.jpg');
-    const r2 = insAlb.run('Bible Study & Small Groups', 'bible-study-groups', 'Fellowship', 'Interactive Scripture reflections in small circles.', '/src/assets/images/about_cyf_community_1796881313058.jpg');
-    const r3 = insAlb.run('Annual Youth Retreat', 'annual-retreat', 'Retreats', 'Outdoor fellowship, workshops, and shared meals.', '/src/assets/images/memories_retreat_fellowship_1796881310986.jpg');
-    const r4 = insAlb.run('Youth Empowerment Conference', 'youth-conference', 'Conferences', 'Sanctuary keynote sessions and united choir ministry.', '/src/assets/images/event_youth_conference_1796881310544.jpg');
-
-    const insItem = db.prepare('INSERT INTO media_items (album_id, media_type, url, caption) VALUES (?, ?, ?, ?)');
-    insItem.run(r1.lastInsertRowid, 'image', '/src/assets/images/hero_cyf_fellowship_1796881309648.jpg', 'Sanctuary worship lifting voices in unity');
-    insItem.run(r1.lastInsertRowid, 'image', '/src/assets/images/family_worship_gathering_1796881311607.jpg', 'Choir and acoustic worship team leading praise');
-    insItem.run(r2.lastInsertRowid, 'image', '/src/assets/images/about_cyf_community_1796881313058.jpg', 'Small group Bible study dialogue');
-    insItem.run(r3.lastInsertRowid, 'image', '/src/assets/images/memories_retreat_fellowship_1796881310986.jpg', 'Afternoon fellowship on the retreat lawn');
-    insItem.run(r4.lastInsertRowid, 'image', '/src/assets/images/event_youth_conference_1796881310544.jpg', 'Youth conference plenary session');
+    insAlb.run('Sanctuary Worship Nights', 'sanctuary-worship', 'Worship', 'Evening praise and sanctuary worship moments.', '');
+    insAlb.run('Bible Study & Small Groups', 'bible-study-groups', 'Fellowship', 'Interactive Scripture reflections in small circles.', '');
+    insAlb.run('Annual Youth Retreat', 'annual-retreat', 'Retreats', 'Outdoor fellowship, workshops, and shared meals.', '');
+    insAlb.run('Youth Empowerment Conference', 'youth-conference', 'Conferences', 'Sanctuary keynote sessions and united choir ministry.', '');
   }
 
   const resCount = (db.prepare('SELECT COUNT(*) as c FROM resources').get() as { c: number }).c;
@@ -1569,7 +1650,7 @@ async function startServer() {
       .prepare(
         'INSERT INTO events (title, slug, category, description, banner_url, venue, start_at, end_at, family_id, is_featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
       )
-      .run(title, slug, category || 'Fellowship', description || '', banner_url || '/src/assets/images/event_youth_conference_1796881310544.jpg', venue, start_at, end_at, family_id || null, is_featured ? 1 : 0);
+      .run(title, slug, category || 'Fellowship', description || '', banner_url || '', venue, start_at, end_at, family_id || null, is_featured ? 1 : 0);
     logAudit(req.authUser!.id, 'event.created', 'Event', Number(r.lastInsertRowid));
     res.status(201).json(db.prepare('SELECT * FROM events WHERE id = ?').get(r.lastInsertRowid));
   });
@@ -2268,20 +2349,520 @@ async function startServer() {
     res.status(201).json({ detail: 'Thank you for reaching out to CYF AVMCC. Our team will respond shortly.' });
   });
 
+  // --- Site Settings, Site Images, Prayer Points, Achievements, Contact Messages ---
+  const UPLOADS_DIR = path.join(DB_DIR, 'uploads');
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
+
+  const SITE_IMAGE_SLOTS = [
+    { key: 'landing_hero', label: 'Landing page hero image', group: 'Landing page', description: 'The big background photo at the top of the home page.', default_url: '' },
+    { key: 'landing_about', label: 'Landing page about section image', group: 'Landing page', description: "The photo beside 'A generation anchored in faith, fellowship, and excellence.'", default_url: '' },
+    { key: 'about_page', label: 'About page image', group: 'About page', description: 'The main photo on the About CYF AVMCC page.', default_url: '' },
+    { key: 'chaplain_portrait', label: 'Chaplain portrait fallback', group: 'Chaplaincy', description: 'Shown on the home page and the chaplain page when no chaplain photo is set.', default_url: '' },
+    { key: 'family_agape', label: 'Agape Family card image', group: 'Family cards', description: 'Photo for the Agape family card when the family has no banner.', default_url: '' },
+    { key: 'family_gods_favor', label: "God's Favor Family card image", group: 'Family cards', description: "Photo for the God's Favor family card when the family has no banner.", default_url: '' },
+    { key: 'family_faith', label: 'Faith Family card image', group: 'Family cards', description: 'Photo for the Faith family card when the family has no banner.', default_url: '' },
+    { key: 'family_jesus', label: 'Jesus Family card image', group: 'Family cards', description: 'Photo for the Jesus family card when the family has no banner.', default_url: '' },
+  ];
+
+  const MAX_SITE_IMAGE_BYTES = 10 * 1024 * 1024;
+  const MIME_TO_EXT: Record<string, string> = {
+    'image/jpeg': '.jpg',
+    'image/jpg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif',
+    'image/avif': '.avif',
+  };
+
+  function removeUploadedFile(imageUrl?: string | null) {
+    if (!imageUrl || !imageUrl.startsWith('/uploads/')) return;
+    const filename = path.basename(imageUrl);
+    const target = path.join(UPLOADS_DIR, filename);
+    if (fs.existsSync(target)) {
+      try { fs.unlinkSync(target); } catch { /* ignore */ }
+    }
+  }
+
+  function parseMultipartImage(req: Request): Promise<{ buffer: Buffer; mime: string } | null> {
+    return new Promise((resolve, reject) => {
+      const contentType = String(req.headers['content-type'] || '');
+      const match = contentType.match(/boundary=(?:"([^"]+)"|([^;\s]+))/i);
+      if (!match) return resolve(null);
+      const boundary = `--${match[1] || match[2]}`;
+      const chunks: Buffer[] = [];
+      let total = 0;
+
+      req.on('data', (chunk: Buffer) => {
+        total += chunk.length;
+        if (total > MAX_SITE_IMAGE_BYTES + 256 * 1024) {
+          req.destroy();
+          return reject(new Error('FILE_TOO_LARGE'));
+        }
+        chunks.push(chunk);
+      });
+      req.on('error', reject);
+      req.on('end', () => {
+        const body = Buffer.concat(chunks);
+        const boundaryBuf = Buffer.from(boundary);
+        const headerSep = Buffer.from('\r\n\r\n');
+        let start = body.indexOf(boundaryBuf);
+        while (start !== -1) {
+          const partStart = start + boundaryBuf.length;
+          if (body.slice(partStart, partStart + 2).toString() === '--') break;
+          const next = body.indexOf(boundaryBuf, partStart);
+          if (next === -1) break;
+          const part = body.slice(partStart + 2, next - 2);
+          const sepIdx = part.indexOf(headerSep);
+          if (sepIdx !== -1) {
+            const headersText = part.slice(0, sepIdx).toString('utf8');
+            if (/name="image"/i.test(headersText)) {
+              const mimeMatch = headersText.match(/content-type:\s*([^\r\n;]+)/i);
+              const mime = (mimeMatch ? mimeMatch[1] : '').trim().toLowerCase();
+              const data = part.slice(sepIdx + 4);
+              return resolve({ buffer: data, mime });
+            }
+          }
+          start = next;
+        }
+        resolve(null);
+      });
+    });
+  }
+
+  function getSiteImageSlots() {
+    const saved = new Map(
+      (db.prepare('SELECT key, image_url, updated_at FROM site_images').all() as Array<{ key: string; image_url: string; updated_at: string | null }>).map((r) => [r.key, r])
+    );
+    return SITE_IMAGE_SLOTS.map((slot) => {
+      const row = saved.get(slot.key);
+      return { ...slot, image_url: row?.image_url || '', updated_at: row?.updated_at || null };
+    });
+  }
+
+  function escapeHtmlAttr(value: string): string {
+    return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function injectSiteImagesHtml(html: string): string {
+    const slots = getSiteImageSlots();
+    const heroUrl = slots.find((s) => s.key === 'landing_hero')?.image_url || '';
+    const safeJson = JSON.stringify(slots).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
+    const preloadTag =
+      heroUrl && (/^\/uploads\/[a-zA-Z0-9._-]+$/.test(heroUrl) || /^https?:\/\//i.test(heroUrl))
+        ? `<link rel="preload" as="image" href="${escapeHtmlAttr(heroUrl)}" fetchpriority="high" data-cyf-hero-preload="true" />\n`
+        : '';
+    const bootstrapScript = `<script>window.__CYF_SITE_IMAGES__=${safeJson};</script>\n`;
+    return html.replace('</head>', `${preloadTag}${bootstrapScript}</head>`);
+  }
+
+  api.get('/site-images/', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.json(getSiteImageSlots());
+  });
+
+  api.delete('/site-images/:key/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const slot = SITE_IMAGE_SLOTS.find((s) => s.key === req.params.key);
+    if (!slot) return res.status(404).json({ detail: 'Image slot not found.' });
+    const existing = db.prepare('SELECT image_url FROM site_images WHERE key = ?').get(slot.key) as { image_url: string } | undefined;
+    db.prepare('DELETE FROM site_images WHERE key = ?').run(slot.key);
+    if (existing?.image_url) removeUploadedFile(existing.image_url);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ...slot, image_url: '', updated_at: null });
+  });
+
+  api.post('/site-images/:key/', requireRoles('admin', 'super_admin') as express.RequestHandler, async (req: AuthenticatedRequest, res) => {
+    const slot = SITE_IMAGE_SLOTS.find((s) => s.key === req.params.key);
+    if (!slot) return res.status(404).json({ detail: 'Image slot not found.' });
+
+    try {
+      const parsed = await parseMultipartImage(req);
+      if (!parsed || parsed.buffer.length === 0) {
+        return res.status(400).json({ detail: 'Choose an image file to upload.' });
+      }
+      if (parsed.buffer.length > MAX_SITE_IMAGE_BYTES) {
+        return res.status(400).json({ detail: 'That image is larger than 10 MB.' });
+      }
+      const ext = MIME_TO_EXT[parsed.mime];
+      if (!ext) {
+        return res.status(400).json({ detail: 'Only JPG, PNG, WebP, GIF, or AVIF images are allowed.' });
+      }
+
+      const hash = crypto.createHash('sha256').update(parsed.buffer).digest('hex').slice(0, 12);
+      const filename = `${slot.key}-${hash}${ext}`;
+      const outPath = path.join(UPLOADS_DIR, filename);
+      fs.writeFileSync(outPath, parsed.buffer);
+
+      const imageUrl = `/uploads/${filename}`;
+      const existing = db.prepare('SELECT image_url FROM site_images WHERE key = ?').get(slot.key) as { image_url: string } | undefined;
+      if (existing?.image_url && existing.image_url !== imageUrl) {
+        removeUploadedFile(existing.image_url);
+      }
+
+      const updatedAt = new Date().toISOString();
+      db.prepare(
+        `INSERT INTO site_images (key, image_url, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET image_url = excluded.image_url, updated_at = excluded.updated_at`
+      ).run(slot.key, imageUrl, updatedAt);
+
+      logAudit(req.authUser?.id ?? null, 'site_image.updated', 'SiteImage', slot.key, { image_url: imageUrl });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ ...slot, image_url: imageUrl, updated_at: updatedAt });
+    } catch (err: any) {
+      if (err?.message === 'FILE_TOO_LARGE') {
+        return res.status(400).json({ detail: 'That image is larger than 10 MB.' });
+      }
+      res.status(500).json({ detail: 'Could not save that image. Please try again.' });
+    }
+  });
+
+  api.get('/site-settings/', (_req, res) => {
+    db.prepare('INSERT OR IGNORE INTO site_settings (id) VALUES (1)').run();
+    res.json(db.prepare('SELECT * FROM site_settings WHERE id = 1').get());
+  });
+
+  api.patch('/site-settings/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('INSERT OR IGNORE INTO site_settings (id) VALUES (1)').run();
+    const fields = ['church_name', 'fellowship_name', 'tagline', 'service_times', 'venue', 'contact_email', 'contact_phone', 'address', 'facebook_url', 'instagram_url', 'youtube_url'];
+    const body = req.body || {};
+    for (const f of fields) {
+      if (body[f] !== undefined) {
+        db.prepare(`UPDATE site_settings SET ${f} = ?, updated_at = datetime('now') WHERE id = 1`).run(String(body[f]));
+      }
+    }
+    res.json(db.prepare('SELECT * FROM site_settings WHERE id = 1').get());
+  });
+
+  api.get('/prayer-points/', (req: AuthenticatedRequest, res) => {
+    const isAdmin = req.authUser && ['content_manager', 'pastoral_leader', 'admin', 'super_admin'].includes(req.authUser.role);
+    const rows = isAdmin
+      ? db.prepare('SELECT * FROM prayer_points ORDER BY prayer_date DESC, id DESC').all()
+      : db.prepare('SELECT * FROM prayer_points WHERE is_published = 1 ORDER BY prayer_date DESC, id DESC').all();
+    res.json(rows.map((r: any) => ({ ...r, is_published: Boolean(r.is_published) })));
+  });
+
+  api.post('/prayer-points/', requireRoles('content_manager', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const { title, description, bible_reference, prayer_date, is_published } = req.body || {};
+    if (!title) return res.status(400).json({ detail: 'Title is required.' });
+    const r = db
+      .prepare('INSERT INTO prayer_points (title, description, bible_reference, prayer_date, is_published) VALUES (?, ?, ?, ?, ?)')
+      .run(String(title), String(description || ''), String(bible_reference || ''), String(prayer_date || new Date().toISOString().slice(0, 10)), is_published === false ? 0 : 1);
+    const row = db.prepare('SELECT * FROM prayer_points WHERE id = ?').get(r.lastInsertRowid) as any;
+    res.status(201).json({ ...row, is_published: Boolean(row.is_published) });
+  });
+
+  api.patch('/prayer-points/:id/', requireRoles('content_manager', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const id = Number(req.params.id);
+    const { title, description, bible_reference, prayer_date, is_published } = req.body || {};
+    db.prepare(
+      'UPDATE prayer_points SET title = COALESCE(?, title), description = COALESCE(?, description), bible_reference = COALESCE(?, bible_reference), prayer_date = COALESCE(?, prayer_date), is_published = COALESCE(?, is_published) WHERE id = ?'
+    ).run(title ?? null, description ?? null, bible_reference ?? null, prayer_date ?? null, is_published === undefined ? null : is_published ? 1 : 0, id);
+    const row = db.prepare('SELECT * FROM prayer_points WHERE id = ?').get(id) as any;
+    if (!row) return res.status(404).json({ detail: 'Prayer point not found.' });
+    res.json({ ...row, is_published: Boolean(row.is_published) });
+  });
+
+  api.delete('/prayer-points/:id/', requireRoles('content_manager', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('DELETE FROM prayer_points WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  api.get('/games/achievements/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const profile = db.prepare('SELECT points FROM member_profiles WHERE user_id = ?').get(req.authUser!.id) as { points: number } | undefined;
+    const pts = profile?.points || 0;
+    const rows = db.prepare('SELECT * FROM achievements ORDER BY points_threshold ASC').all() as Array<Record<string, unknown>>;
+    res.json(
+      rows.map((a) => ({
+        ...a,
+        earned: pts >= Number(a.points_threshold),
+        earned_at: null,
+        earned_count: (db.prepare('SELECT COUNT(*) as c FROM member_profiles WHERE points >= ?').get(Number(a.points_threshold)) as { c: number }).c,
+      }))
+    );
+  });
+
+  api.post('/games/achievements/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const { name, description, points_threshold } = req.body || {};
+    if (!name) return res.status(400).json({ detail: 'Name is required.' });
+    const r = db
+      .prepare('INSERT INTO achievements (name, description, points_threshold) VALUES (?, ?, ?)')
+      .run(String(name), String(description || ''), Number(points_threshold || 50));
+    res.status(201).json({ ...(db.prepare('SELECT * FROM achievements WHERE id = ?').get(r.lastInsertRowid) as object), earned: false, earned_at: null, earned_count: 0 });
+  });
+
+  api.patch('/games/achievements/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const id = Number(req.params.id);
+    const { name, description, points_threshold } = req.body || {};
+    db.prepare('UPDATE achievements SET name = COALESCE(?, name), description = COALESCE(?, description), points_threshold = COALESCE(?, points_threshold) WHERE id = ?').run(
+      name ?? null, description ?? null, points_threshold === undefined ? null : Number(points_threshold), id
+    );
+    const row = db.prepare('SELECT * FROM achievements WHERE id = ?').get(id);
+    if (!row) return res.status(404).json({ detail: 'Achievement not found.' });
+    res.json({ ...(row as object), earned: false, earned_at: null, earned_count: 0 });
+  });
+
+  api.delete('/games/achievements/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('DELETE FROM achievements WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  // Contact messages (full CRUD + legacy /contact/)
+  api.get('/contact-messages/', requireRoles('admin', 'super_admin') as express.RequestHandler, (_req, res) => {
+    res.json(db.prepare('SELECT * FROM contact_messages WHERE is_deleted = 0 ORDER BY created_at DESC').all());
+  });
+  api.post('/contact-messages/', (req, res) => {
+    const { name, email, subject, message, website } = req.body || {};
+    if (website) return res.status(201).json({ detail: 'Thank you for reaching out.' });
+    if (!name || !email || !subject || !message) return res.status(400).json({ detail: 'All contact fields are required.' });
+    const r = db
+      .prepare('INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)')
+      .run(String(name), String(email), String(subject), String(message));
+    res.status(201).json({ id: Number(r.lastInsertRowid), detail: 'Thank you for reaching out to CYF AVMCC. Our team will respond shortly.' });
+  });
+  api.post('/contact-messages/:id/mark-read/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare("UPDATE contact_messages SET is_read = 1, read_at = datetime('now') WHERE id = ?").run(Number(req.params.id));
+    res.json(db.prepare('SELECT * FROM contact_messages WHERE id = ?').get(Number(req.params.id)));
+  });
+  api.post('/contact-messages/:id/archive/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('UPDATE contact_messages SET is_archived = 1 WHERE id = ?').run(Number(req.params.id));
+    res.json(db.prepare('SELECT * FROM contact_messages WHERE id = ?').get(Number(req.params.id)));
+  });
+  api.post('/contact-messages/:id/unarchive/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('UPDATE contact_messages SET is_archived = 0 WHERE id = ?').run(Number(req.params.id));
+    res.json(db.prepare('SELECT * FROM contact_messages WHERE id = ?').get(Number(req.params.id)));
+  });
+  api.delete('/contact-messages/:id/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('UPDATE contact_messages SET is_deleted = 1 WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  // Compatibility aliases matching updated frontend services
+  api.get('/dashboard/admin-attention/', requireRoles('admin', 'super_admin') as express.RequestHandler, (_req, res) => {
+    const pending_testimonies = (db.prepare("SELECT COUNT(*) as c FROM testimonies WHERE moderation_status = 'pending'").get() as { c: number }).c;
+    const pending_prayers = (db.prepare("SELECT COUNT(*) as c FROM prayer_requests WHERE status = 'submitted'").get() as { c: number }).c;
+    const unread_contact_messages = (db.prepare('SELECT COUNT(*) as c FROM contact_messages WHERE is_read = 0 AND is_archived = 0 AND is_deleted = 0').get() as { c: number }).c;
+    res.json({ pending_testimonies, pending_prayers, unread_contact_messages });
+  });
+
+  api.post('/attendance/sessions/:id/close/', requireRoles('family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('UPDATE attendance_sessions SET is_active = 0 WHERE id = ?').run(Number(req.params.id));
+    res.json(db.prepare('SELECT * FROM attendance_sessions WHERE id = ?').get(Number(req.params.id)));
+  });
+  api.delete('/attendance/sessions/:id/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('DELETE FROM attendance_sessions WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+  api.post('/attendance/sessions/check-in/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const code = String(req.body?.code || req.body?.qr_token || '').trim();
+    if (!code) return res.status(400).json({ detail: 'Check-in code is required.' });
+    const session = db.prepare('SELECT * FROM attendance_sessions WHERE (qr_token = ? OR check_in_code = ?) AND is_active = 1').get(code, code) as
+      | { id: number; title: string; qr_expires_at: string }
+      | undefined;
+    if (!session) return res.status(400).json({ detail: 'Invalid or inactive attendance code.' });
+    if (new Date(session.qr_expires_at).getTime() <= Date.now()) {
+      return res.status(400).json({ detail: 'This attendance code has expired.' });
+    }
+    const dup = db.prepare('SELECT id FROM attendance_records WHERE session_id = ? AND member_id = ?').get(session.id, req.authUser!.id);
+    if (dup) return res.status(409).json({ detail: 'Attendance already recorded for this service.' });
+    db.prepare('INSERT INTO attendance_records (session_id, member_id, family_id, method) VALUES (?, ?, ?, ?)').run(
+      session.id, req.authUser!.id, req.authUser!.family_id, 'qr_scan'
+    );
+    res.status(201).json({ detail: `Attendance confirmed for ${session.title}.`, session_title: session.title });
+  });
+  api.get('/attendance/sessions/my-history/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const rows = db
+      .prepare(
+        `SELECT ar.*, ar.session_id as session, s.title as session_title, s.session_date, f.name as family_name
+         FROM attendance_records ar
+         JOIN attendance_sessions s ON s.id = ar.session_id
+         LEFT JOIN families f ON f.id = ar.family_id
+         WHERE ar.member_id = ?
+         ORDER BY ar.checked_in_at DESC`
+      )
+      .all(req.authUser!.id);
+    res.json(rows);
+  });
+
+  api.post('/resources/:id/record_download/', (req, res) => {
+    const id = Number(req.params.id);
+    db.prepare('UPDATE resources SET download_count = download_count + 1 WHERE id = ?').run(id);
+    res.json(db.prepare('SELECT * FROM resources WHERE id = ?').get(id));
+  });
+  api.get('/resources/:id/download-text/', (req, res) => {
+    const row = db.prepare('SELECT title, preview_text, description FROM resources WHERE id = ?').get(Number(req.params.id)) as
+      | { title: string; preview_text: string; description: string }
+      | undefined;
+    if (!row) return res.status(404).send('Not found');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="cyf-resource-${req.params.id}.txt"`);
+    res.send(`${row.title}\n${'='.repeat(row.title.length)}\n\n${row.description}\n\n${row.preview_text}`);
+  });
+  api.patch('/resources/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const id = Number(req.params.id);
+    const { title, category, description, preview_text, file_url, is_published } = req.body || {};
+    db.prepare('UPDATE resources SET title = COALESCE(?, title), category = COALESCE(?, category), description = COALESCE(?, description), preview_text = COALESCE(?, preview_text), file_url = COALESCE(?, file_url), is_published = COALESCE(?, is_published) WHERE id = ?').run(
+      title ?? null, category ?? null, description ?? null, preview_text ?? null, file_url ?? null, is_published === undefined ? null : is_published ? 1 : 0, id
+    );
+    res.json(db.prepare('SELECT * FROM resources WHERE id = ?').get(id));
+  });
+  api.delete('/resources/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('DELETE FROM resources WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  api.patch('/events/:slug/', requireRoles('content_manager', 'family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const { title, category, description, venue, start_at, end_at, family_id, is_featured, banner_url, is_published } = req.body || {};
+    db.prepare(
+      'UPDATE events SET title = COALESCE(?, title), category = COALESCE(?, category), description = COALESCE(?, description), venue = COALESCE(?, venue), start_at = COALESCE(?, start_at), end_at = COALESCE(?, end_at), family_id = COALESCE(?, family_id), is_featured = COALESCE(?, is_featured), banner_url = COALESCE(?, banner_url), is_published = COALESCE(?, is_published) WHERE slug = ?'
+    ).run(
+      title ?? null, category ?? null, description ?? null, venue ?? null, start_at ?? null, end_at ?? null,
+      family_id ?? null, is_featured === undefined ? null : is_featured ? 1 : 0, banner_url ?? null,
+      is_published === undefined ? null : is_published ? 1 : 0, req.params.slug
+    );
+    res.json(db.prepare('SELECT * FROM events WHERE slug = ?').get(req.params.slug));
+  });
+
+  api.patch('/announcements/:id/', requireRoles('content_manager', 'family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const id = Number(req.params.id);
+    const { title, category, summary, body, target_family_id, publish_at, is_published } = req.body || {};
+    db.prepare(
+      'UPDATE announcements SET title = COALESCE(?, title), category = COALESCE(?, category), summary = COALESCE(?, summary), body = COALESCE(?, body), target_family_id = COALESCE(?, target_family_id), publish_at = COALESCE(?, publish_at), is_published = COALESCE(?, is_published) WHERE id = ?'
+    ).run(title ?? null, category ?? null, summary ?? null, body ?? null, target_family_id ?? null, publish_at ?? null, is_published === undefined ? null : is_published ? 1 : 0, id);
+    res.json(db.prepare('SELECT * FROM announcements WHERE id = ?').get(id));
+  });
+
+  api.patch('/sermons/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const id = Number(req.params.id);
+    const { title, speaker, sermon_date, scripture_references, series, description, video_url, audio_url, duration_minutes, is_published } = req.body || {};
+    db.prepare(
+      'UPDATE sermons SET title = COALESCE(?, title), speaker = COALESCE(?, speaker), sermon_date = COALESCE(?, sermon_date), scripture_references = COALESCE(?, scripture_references), series = COALESCE(?, series), description = COALESCE(?, description), video_url = COALESCE(?, video_url), audio_url = COALESCE(?, audio_url), duration_minutes = COALESCE(?, duration_minutes), is_published = COALESCE(?, is_published) WHERE id = ?'
+    ).run(title ?? null, speaker ?? null, sermon_date ?? null, scripture_references ?? null, series ?? null, description ?? null, video_url ?? null, audio_url ?? null, duration_minutes === undefined ? null : Number(duration_minutes), is_published === undefined ? null : is_published ? 1 : 0, id);
+    res.json(db.prepare('SELECT * FROM sermons WHERE id = ?').get(id));
+  });
+  api.delete('/sermons/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('DELETE FROM sermons WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  api.patch('/spiritual/daily-manna/:id/', requireRoles('content_manager', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const id = Number(req.params.id);
+    const { devotional_date, title, scripture_reference, scripture_text, reflection, prayer_points, author, is_published } = req.body || {};
+    db.prepare(
+      'UPDATE daily_manna SET devotional_date = COALESCE(?, devotional_date), title = COALESCE(?, title), scripture_reference = COALESCE(?, scripture_reference), scripture_text = COALESCE(?, scripture_text), reflection = COALESCE(?, reflection), prayer_points = COALESCE(?, prayer_points), author = COALESCE(?, author), is_published = COALESCE(?, is_published) WHERE id = ?'
+    ).run(devotional_date ?? null, title ?? null, scripture_reference ?? null, scripture_text ?? null, reflection ?? null, prayer_points ?? null, author ?? null, is_published === undefined ? null : is_published ? 1 : 0, id);
+    res.json(db.prepare('SELECT * FROM daily_manna WHERE id = ?').get(id));
+  });
+  api.delete('/spiritual/daily-manna/:id/', requireRoles('content_manager', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    db.prepare('DELETE FROM daily_manna WHERE id = ?').run(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  api.post('/spiritual/reading-plans/toggle_day/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const dayId = Number(req.body?.reading_day_id);
+    if (!dayId) return res.status(400).json({ detail: 'reading_day_id is required.' });
+    const existing = db.prepare('SELECT id FROM member_reading_progress WHERE user_id = ? AND reading_day_id = ?').get(req.authUser!.id, dayId) as { id: number } | undefined;
+    if (existing) {
+      db.prepare('DELETE FROM member_reading_progress WHERE id = ?').run(existing.id);
+      return res.json({ completed: false });
+    }
+    db.prepare('INSERT INTO member_reading_progress (user_id, reading_day_id) VALUES (?, ?)').run(req.authUser!.id, dayId);
+    res.json({ completed: true });
+  });
+  api.get('/spiritual/reading-days/', requireAuth as express.RequestHandler, (_req, res) => {
+    res.json(db.prepare('SELECT *, plan_id as plan FROM bible_reading_days ORDER BY plan_id ASC, day_number ASC').all());
+  });
+
+  api.post('/testimonies/:id/approve/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    db.prepare("UPDATE testimonies SET moderation_status = 'approved', reviewed_by = ? WHERE id = ?").run(req.authUser!.id, Number(req.params.id));
+    logAudit(req.authUser!.id, 'testimony.approved', 'Testimony', req.params.id);
+    res.json(db.prepare('SELECT * FROM testimonies WHERE id = ?').get(Number(req.params.id)));
+  });
+  api.post('/testimonies/:id/reject/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    db.prepare("UPDATE testimonies SET moderation_status = 'rejected', reviewed_by = ? WHERE id = ?").run(req.authUser!.id, Number(req.params.id));
+    logAudit(req.authUser!.id, 'testimony.rejected', 'Testimony', req.params.id);
+    res.json(db.prepare('SELECT * FROM testimonies WHERE id = ?').get(Number(req.params.id)));
+  });
+
+  api.post('/notifications/:id/mark_read/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    db.prepare('UPDATE notifications SET is_read = 1 WHERE id = ? AND recipient_id = ?').run(Number(req.params.id), req.authUser!.id);
+    res.json({ is_read: true });
+  });
+  api.post('/notifications/admin-send/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
+    const { title, message, category, action_url } = req.body || {};
+    if (!title || !message) return res.status(400).json({ detail: 'Title and message are required.' });
+    const users = db.prepare('SELECT id FROM users').all() as Array<{ id: number }>;
+    const ins = db.prepare('INSERT INTO notifications (recipient_id, category, title, message, action_url) VALUES (?, ?, ?, ?, ?)');
+    for (const u of users) ins.run(u.id, category || 'announcement', String(title), String(message), String(action_url || ''));
+    res.status(201).json({ sent: users.length });
+  });
+
+  api.post('/games/puzzles/:id/start/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const puzzle = db.prepare('SELECT * FROM puzzle_games WHERE id = ?').get(Number(req.params.id)) as { id: number; time_limit_seconds: number } | undefined;
+    if (!puzzle) return res.status(404).json({ detail: 'Puzzle not found.' });
+    const sessionKey = crypto.randomBytes(16).toString('hex');
+    const startedAt = new Date().toISOString();
+    db.prepare('INSERT INTO game_sessions (session_key, user_id, game_type, game_id, started_at) VALUES (?, ?, ?, ?, ?)').run(
+      sessionKey, req.authUser!.id, 'puzzle', puzzle.id, startedAt
+    );
+    res.status(201).json({ session_key: sessionKey, started_at: startedAt, time_limit_seconds: puzzle.time_limit_seconds });
+  });
+  api.post('/games/puzzles/:id/use-hint/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const sessionKey = String(req.body?.session_key || '');
+    db.prepare('UPDATE game_sessions SET hints_used = hints_used + 1 WHERE session_key = ? AND user_id = ?').run(sessionKey, req.authUser!.id);
+    const s = db.prepare('SELECT hints_used FROM game_sessions WHERE session_key = ?').get(sessionKey) as { hints_used: number } | undefined;
+    res.json({ hints_used: s?.hints_used || 0 });
+  });
+  api.post('/games/word-searches/:id/start/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const game = db.prepare('SELECT * FROM word_search_games WHERE id = ?').get(Number(req.params.id)) as { id: number; time_limit_seconds: number } | undefined;
+    if (!game) return res.status(404).json({ detail: 'Word search game not found.' });
+    const sessionKey = crypto.randomBytes(16).toString('hex');
+    const startedAt = new Date().toISOString();
+    db.prepare('INSERT INTO game_sessions (session_key, user_id, game_type, game_id, started_at) VALUES (?, ?, ?, ?, ?)').run(
+      sessionKey, req.authUser!.id, 'word_search', game.id, startedAt
+    );
+    res.status(201).json({ session_key: sessionKey, started_at: startedAt, time_limit_seconds: game.time_limit_seconds });
+  });
+  api.post('/games/word-searches/:id/use-hint/', requireAuth as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const sessionKey = String(req.body?.session_key || '');
+    db.prepare('UPDATE game_sessions SET hints_used = hints_used + 1 WHERE session_key = ? AND user_id = ?').run(sessionKey, req.authUser!.id);
+    const s = db.prepare('SELECT hints_used FROM game_sessions WHERE session_key = ?').get(sessionKey) as { hints_used: number } | undefined;
+    res.json({ hints_used: s?.hints_used || 0 });
+  });
+
   app.use('/api/v1', api);
+
+  // Serve admin-uploaded images with immutable caching (filenames are content-hashed)
+  app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '365d', immutable: true }));
 
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.use('*', async (req, res, next) => {
+      if (req.method !== 'GET' || req.originalUrl.startsWith('/api/') || req.originalUrl.startsWith('/uploads/')) {
+        return next();
+      }
+      try {
+        const indexPath = path.resolve(process.cwd(), 'index.html');
+        const template = fs.readFileSync(indexPath, 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const html = injectSiteImagesHtml(transformed);
+        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }).end(html);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    const distIndexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    app.use(express.static(distDir, { index: false }));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }).send(injectSiteImagesHtml(distIndexHtml));
     });
   }
 

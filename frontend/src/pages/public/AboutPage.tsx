@@ -6,7 +6,7 @@ import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { useSiteImage } from '../../context/SiteImagesContext';
 
 export function AboutPage() {
-  const aboutImage = useSiteImage('about_page', '/images/about_cyf_community_1796881313058.jpg');
+  const aboutImage = useSiteImage('about_page');
   return (
     <PageTransition>
       <section className="pt-28 pb-16 bg-[#F5F8FC] border-b border-[#E3EAF3]">
