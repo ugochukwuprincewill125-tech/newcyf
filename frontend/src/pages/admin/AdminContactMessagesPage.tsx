@@ -63,14 +63,14 @@ export function AdminContactMessagesPage() {
           description="Read, archive, and remove messages sent through the public contact form. Removed messages stay in the audit trail."
         />
 
-        <div className="inline-flex rounded-lg border border-[#E3EAF3] bg-white p-1">
+        <div className="inline-flex rounded-lg border border-[#E2E5F2] bg-white p-1">
           {(['all', 'unread', 'archived'] as const).map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => setFilter(value)}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize ${
-                filter === value ? 'bg-[#123B78] text-white' : 'text-[#526075]'
+                filter === value ? 'bg-[#0012D8] text-white' : 'text-[#475569]'
               }`}
             >
               {value}
@@ -88,21 +88,21 @@ export function AdminContactMessagesPage() {
           <AdminTable columns={['Received', 'From', 'Subject', 'Status', 'Actions']} minWidth="760px">
             {visible.map((message) => (
               <tr key={message.id}>
-                <td className="px-4 py-3 text-xs text-[#526075]">
+                <td className="px-4 py-3 text-xs text-[#475569]">
                   {new Date(message.created_at).toLocaleString()}
                 </td>
                 <td className="px-4 py-3">
-                  <p className="font-semibold text-[#17243A]">{message.name}</p>
-                  <p className="text-xs text-[#526075]">{message.email}</p>
+                  <p className="font-semibold text-[#0B102E]">{message.name}</p>
+                  <p className="text-xs text-[#475569]">{message.email}</p>
                 </td>
-                <td className="px-4 py-3 text-sm text-[#17243A]">{message.subject}</td>
+                <td className="px-4 py-3 text-sm text-[#0B102E]">{message.subject}</td>
                 <td className="px-4 py-3 text-xs">
                   <span className={`rounded-full px-2 py-1 font-semibold ${
                     message.is_read ? 'bg-slate-100 text-slate-700' : 'bg-blue-50 text-blue-800'
                   }`}>
                     {message.is_read ? 'Read' : 'Unread'}
                   </span>
-                  {Boolean(message.is_archived) && <span className="ml-2 text-[#526075]">Archived</span>}
+                  {Boolean(message.is_archived) && <span className="ml-2 text-[#475569]">Archived</span>}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-2">
@@ -112,7 +112,7 @@ export function AdminContactMessagesPage() {
                         setSelected(message);
                         if (!message.is_read) void runAction(message.id, () => contentService.markContactMessageRead(message.id), 'Marked as read');
                       }}
-                      className="rounded-lg border border-[#D7E3F3] p-2 text-[#123B78]"
+                      className="rounded-lg border border-[#CBD5E1] p-2 text-[#0012D8]"
                       aria-label="Read message"
                     >
                       <Eye className="h-4 w-4" />
@@ -127,7 +127,7 @@ export function AdminContactMessagesPage() {
                           : contentService.archiveContactMessage(message.id),
                         message.is_archived ? 'Message restored' : 'Message archived',
                       )}
-                      className="rounded-lg border border-[#D7E3F3] p-2 text-[#123B78] disabled:opacity-50"
+                      className="rounded-lg border border-[#CBD5E1] p-2 text-[#0012D8] disabled:opacity-50"
                       aria-label={message.is_archived ? 'Restore message' : 'Archive message'}
                     >
                       {message.is_archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
@@ -156,11 +156,11 @@ export function AdminContactMessagesPage() {
       <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.subject || 'Message'} maxWidth="max-w-2xl">
         {selected && (
           <div className="space-y-4">
-            <p className="text-xs text-[#526075]">
+            <p className="text-xs text-[#475569]">
               <Mail className="mr-1 inline h-3.5 w-3.5" />
               {selected.name} · {selected.email} · {new Date(selected.created_at).toLocaleString()}
             </p>
-            <p className="whitespace-pre-wrap text-sm text-[#17243A]">{selected.message}</p>
+            <p className="whitespace-pre-wrap text-sm text-[#0B102E]">{selected.message}</p>
           </div>
         )}
       </Modal>

@@ -93,17 +93,17 @@ export function AdminResourcesPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#2456A4]">Admin</p>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Resources / Bulletins</h1>
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#0012D8]">Admin</p>
+          <h1 className="font-display text-2xl font-extrabold text-[#0B102E]">Resources / Bulletins</h1>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2f5f]">
+        <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
           <Plus className="h-4 w-4" /> New resource
         </button>
       </div>
-      <div className="rounded-xl border border-[#E3EAF3] bg-white overflow-hidden">
+      <div className="rounded-2xl border border-[#E2E5F2] bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm min-w-[900px]">
-            <thead className="bg-[#F5F8FC] text-[11px] uppercase text-[#526075] border-b border-[#E3EAF3]">
+            <thead className="bg-[#F6F7FF] text-[11px] uppercase text-[#475569] border-b border-[#E2E5F2]">
               <tr>
                 <th className="py-3 px-4">Title</th>
                 <th className="py-3 px-4">Category</th>
@@ -111,13 +111,13 @@ export function AdminResourcesPage() {
                 <th className="py-3 px-4">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF3F8]">
+            <tbody className="divide-y divide-[#ECEEF8]">
               {items.map((r) => (
                 <tr key={r.id}>
-                  <td className="py-3 px-4 font-medium text-[#17243A]">{r.title}</td>
-                  <td className="py-3 px-4 text-[#526075] capitalize">{r.category}</td>
+                  <td className="py-3 px-4 font-medium text-[#0B102E]">{r.title}</td>
+                  <td className="py-3 px-4 text-[#475569] capitalize">{r.category}</td>
                   <td className="py-3 px-4">
-                    <button type="button" onClick={() => togglePublish(r)} className="rounded-md border border-[#D7E3F3] px-2 py-1 text-xs">
+                    <button type="button" onClick={() => togglePublish(r)} className="rounded-md border border-[#CBD5E1] px-2 py-1 text-xs">
                       {r.is_published ? 'Yes' : 'No'}
                     </button>
                   </td>
@@ -127,7 +127,7 @@ export function AdminResourcesPage() {
                 </tr>
               ))}
               {items.length === 0 && (
-                <tr><td colSpan={4} className="py-8 px-4 text-center text-sm text-[#526075]">No resources yet.</td></tr>
+                <tr><td colSpan={4} className="py-8 px-4 text-center text-sm text-[#475569]">No resources yet.</td></tr>
               )}
             </tbody>
           </table>
@@ -136,7 +136,7 @@ export function AdminResourcesPage() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New resource">
         <form onSubmit={submit} className="space-y-3">
           <input className="w-full rounded border px-3 py-2 text-sm" placeholder="Title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} required />
-          <label className="block text-xs text-[#526075]">Category</label>
+          <label className="block text-xs text-[#475569]">Category</label>
           <select className="w-full rounded border px-3 py-2 text-sm" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as ResourceItem['category'] }))}>
             <option value="bulletin">Bulletin</option>
             <option value="study">Study</option>
@@ -146,12 +146,12 @@ export function AdminResourcesPage() {
           <textarea className="w-full rounded border px-3 py-2 text-sm" placeholder="Description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={2} />
           <input className="w-full rounded border px-3 py-2 text-sm" placeholder="External link (optional)" value={form.external_link} onChange={(e) => setForm((f) => ({ ...f, external_link: e.target.value }))} />
           <textarea className="w-full rounded border px-3 py-2 text-sm" placeholder="Preview text (optional)" value={form.preview_text} onChange={(e) => setForm((f) => ({ ...f, preview_text: e.target.value }))} rows={2} />
-          <label className="block text-xs text-[#526075]">File (optional if external link)</label>
+          <label className="block text-xs text-[#475569]">File (optional if external link)</label>
           <input className="w-full text-sm" type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_published} onChange={(e) => setForm((f) => ({ ...f, is_published: e.target.checked }))} /> Published</label>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="rounded border px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" disabled={busy} className="rounded bg-[#123B78] px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
+            <button type="submit" disabled={busy} className="rounded bg-[#0012D8] px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
           </div>
         </form>
       </Modal>

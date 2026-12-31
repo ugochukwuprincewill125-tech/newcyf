@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookOpen, CheckCircle2, Circle } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -63,8 +63,8 @@ export function SpiritualGrowthPage() {
     <PageTransition>
       <div className="space-y-8">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Daily Manna & Bible Reading</h1>
-          <p className="text-sm text-[#526075] mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B102E] tracking-tight">Daily Manna & Bible Reading</h1>
+          <p className="text-sm text-slate-600 mt-1">
             Daily devotionals, Scripture reflection, prayer points, and your personal Bible reading progress.
           </p>
         </div>
@@ -73,28 +73,28 @@ export function SpiritualGrowthPage() {
           {/* Daily Manna */}
           <div className="lg:col-span-7 space-y-5">
             {selectedManna && (
-              <article className="rounded-xl border border-[#E3EAF3] bg-white p-6 sm:p-8 space-y-4">
-                <div className="flex items-center justify-between text-xs text-[#526075]">
-                  <span className="font-semibold text-[#2456A4] inline-flex items-center gap-1.5">
+              <article className="rounded-2xl border border-[#E2E5F2] bg-white p-6 sm:p-8 space-y-4 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span className="font-semibold text-[#0012D8] inline-flex items-center gap-1.5">
                     <BookOpen className="h-4 w-4" />
                     Daily Manna · {selectedManna.scripture_reference}
                   </span>
                   <span className="font-mono tabular-nums">{selectedManna.devotional_date}</span>
                 </div>
                 {selectedManna.image_url && (
-                  <img src={resolveImageUrl(selectedManna.image_url)} alt="" className="w-full max-h-64 rounded-lg object-cover" />
+                  <img src={resolveImageUrl(selectedManna.image_url)} alt="" className="w-full max-h-64 rounded-xl object-cover" />
                 )}
-                <h2 className="font-display text-2xl font-bold text-[#17243A]">{selectedManna.title}</h2>
-                <blockquote className="rounded-lg border border-[#E3EAF3] bg-[var(--family-soft,#F5F8FC)] p-4 text-sm italic text-[var(--family-muted,#123B78)]">
+                <h2 className="font-display text-2xl font-bold text-[#0B102E]">{selectedManna.title}</h2>
+                <blockquote className="rounded-xl border border-[#D7DCFF] bg-[var(--family-soft,#ECEEFF)] p-4 text-sm italic text-[var(--family-muted,#0012D8)]">
                   “{selectedManna.scripture_text}”
                 </blockquote>
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#526075]">Reflection</h3>
-                  <p className="text-sm text-[#17243A] leading-relaxed whitespace-pre-line">{selectedManna.reflection}</p>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Reflection</h3>
+                  <p className="text-sm text-[#0B102E] leading-relaxed whitespace-pre-line">{selectedManna.reflection}</p>
                 </div>
-                <div className="pt-3 border-t border-[#E3EAF3] space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#526075]">Prayer Points</h3>
-                  <p className="text-sm text-[#526075] leading-relaxed whitespace-pre-line">{selectedManna.prayer_points}</p>
+                <div className="pt-3 border-t border-[#E2E5F2] space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Prayer Points</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{selectedManna.prayer_points}</p>
                 </div>
               </article>
             )}
@@ -104,9 +104,9 @@ export function SpiritualGrowthPage() {
                 <h2 className="font-display text-xl font-bold text-[#17243A]">Prayer focus</h2>
                 <ul className="space-y-4">
                   {prayerPoints.slice(0, 5).map((point) => (
-                    <li key={point.id} className="border-l-4 border-[var(--family-primary,#123B78)] pl-4">
-                      <p className="font-semibold text-[#17243A]">{point.title}</p>
-                      {point.bible_reference && <p className="text-xs font-semibold text-[#2456A4]">{point.bible_reference}</p>}
+                    <li key={point.id} className="border-l-4 border-[var(--family-primary,#0012D8)] pl-4">
+                      <p className="font-semibold text-[#0B102E]">{point.title}</p>
+                      {point.bible_reference && <p className="text-xs font-semibold text-[#0012D8]">{point.bible_reference}</p>}
                       <p className="mt-1 text-sm text-[#526075] whitespace-pre-line">{point.description}</p>
                     </li>
                   ))}
@@ -123,8 +123,8 @@ export function SpiritualGrowthPage() {
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedManna(item)}
-                      className={`w-full text-left py-2.5 flex items-center justify-between text-sm hover:text-[var(--family-muted,#123B78)] ${
-                        selectedManna?.id === item.id ? 'font-bold text-[var(--family-muted,#123B78)]' : 'text-[#526075]'
+                      className={`w-full text-left py-2.5 flex items-center justify-between text-sm hover:text-[var(--family-muted,#0012D8)] ${
+                        selectedManna?.id === item.id ? 'font-bold text-[var(--family-muted,#0012D8)]' : 'text-slate-600'
                       }`}
                     >
                       <span>{item.title} · {item.scripture_reference}</span>
@@ -142,16 +142,16 @@ export function SpiritualGrowthPage() {
               const completed = plan.days.filter((d) => d.is_completed).length;
               const pct = plan.days.length ? Math.round((completed / plan.days.length) * 100) : 0;
               return (
-                <div key={plan.id} className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
+                <div key={plan.id} className="rounded-2xl border border-[#E2E5F2] bg-white p-6 space-y-4 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
                   <div>
-                    <div className="flex items-center justify-between text-xs text-[#526075]">
-                      <span className="font-semibold text-[#2456A4]">Reading Plan</span>
-                      <span className="font-mono tabular-nums font-bold text-[var(--family-muted,#123B78)]">{completed}/{plan.days.length} ({pct}%)</span>
+                    <div className="flex items-center justify-between text-xs text-slate-500">
+                      <span className="font-semibold text-[#0012D8]">Reading Plan</span>
+                      <span className="font-mono tabular-nums font-bold text-[var(--family-muted,#0012D8)]">{completed}/{plan.days.length} ({pct}%)</span>
                     </div>
-                    <h2 className="font-display text-xl font-bold text-[#17243A] mt-1">{plan.title}</h2>
-                    <p className="text-xs text-[#526075] mt-1">{plan.description}</p>
-                    <div className="w-full h-2 rounded-full bg-[var(--family-soft,#EAF1FB)] mt-3 overflow-hidden">
-                      <div className="h-full bg-[#123B78] transition-all" style={{ width: `${pct}%` }} />
+                    <h2 className="font-display text-xl font-bold text-[#0B102E] mt-1">{plan.title}</h2>
+                    <p className="text-xs text-slate-600 mt-1">{plan.description}</p>
+                    <div className="w-full h-2 rounded-full bg-[var(--family-soft,#ECEEFF)] mt-3 overflow-hidden">
+                      <div className="h-full bg-[#0012D8] rounded-full transition-all" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
 
@@ -164,7 +164,7 @@ export function SpiritualGrowthPage() {
                         className="w-full py-3 flex items-start gap-3 text-left hover:bg-[var(--family-soft,#F5F8FC)] px-2 rounded-lg transition-colors"
                       >
                         {day.is_completed ? (
-                          <CheckCircle2 className="h-5 w-5 text-[var(--family-muted,#123B78)] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-5 w-5 text-[var(--family-muted,#0012D8)] shrink-0 mt-0.5" />
                         ) : (
                           <Circle className="h-5 w-5 text-[#CBD5E1] shrink-0 mt-0.5" />
                         )}

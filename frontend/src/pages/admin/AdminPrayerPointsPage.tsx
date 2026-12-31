@@ -98,7 +98,7 @@ export function AdminPrayerPointsPage() {
         title="Prayer Points"
         description="Prayer topics posted for members. These are separate from members' private prayer requests."
         action={
-          <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2F5F]">
+          <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
             <Plus className="h-4 w-4" /> New prayer point
           </button>
         }
@@ -106,17 +106,17 @@ export function AdminPrayerPointsPage() {
       <AdminTable columns={['Date', 'Title', 'Bible reference', 'Published', 'Actions']} empty={items.length ? undefined : 'No prayer points yet.'} minWidth="760px">
         {items.map((item) => (
           <tr key={item.id}>
-            <td className="px-4 py-3 font-mono text-xs text-[#526075]">{item.prayer_date}</td>
-            <td className="px-4 py-3 font-medium text-[#17243A]">{item.title}</td>
-            <td className="px-4 py-3 text-[#526075]">{item.bible_reference || '-'}</td>
+            <td className="px-4 py-3 font-mono text-xs text-[#475569]">{item.prayer_date}</td>
+            <td className="px-4 py-3 font-medium text-[#0B102E]">{item.title}</td>
+            <td className="px-4 py-3 text-[#475569]">{item.bible_reference || '-'}</td>
             <td className="px-4 py-3">
-              <button type="button" onClick={() => void togglePublish(item)} className="rounded-md border border-[#D7E3F3] px-2 py-1 text-xs">
+              <button type="button" onClick={() => void togglePublish(item)} className="rounded-md border border-[#CBD5E1] px-2 py-1 text-xs">
                 {item.is_published ? 'Published' : 'Draft'}
               </button>
             </td>
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => openEditor(item)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                <button type="button" onClick={() => openEditor(item)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
                 <button type="button" onClick={() => void remove(item)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
               </div>
             </td>

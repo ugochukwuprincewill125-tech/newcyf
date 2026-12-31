@@ -97,8 +97,8 @@ export function AdminGamesPage() {
         />
 
         {editing && (
-          <form onSubmit={save} className="space-y-4 rounded-xl border border-[#E3EAF3] bg-white p-5">
-            <h2 className="font-display text-lg font-bold text-[#17243A]">Edit Game</h2>
+          <form onSubmit={save} className="space-y-4 rounded-2xl border border-[#E2E5F2] bg-white p-5">
+            <h2 className="font-display text-lg font-bold text-[#0B102E]">Edit Game</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <AdminField label="Title">
                 <input
@@ -128,7 +128,7 @@ export function AdminGamesPage() {
                 onChange={(e) => setEditing({ ...editing, instructions: e.target.value })}
               />
             </AdminField>
-            <label className="flex items-center gap-2 text-sm font-semibold text-[#17243A]">
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#0B102E]">
               <input
                 type="checkbox"
                 checked={editing.is_published}
@@ -154,10 +154,10 @@ export function AdminGamesPage() {
               const game = row.game;
               return (
                 <tr key={`${row.kind}-${game.id}`}>
-                  <td className="px-4 py-3 font-semibold text-[#17243A]">{game.title}</td>
-                  <td className="px-4 py-3 text-[#526075]">{row.kind === 'puzzle' ? 'Puzzle' : 'Word Search'}</td>
-                  <td className="px-4 py-3 capitalize text-[#526075]">{game.difficulty}</td>
-                  <td className="max-w-md px-4 py-3 text-xs text-[#526075]">{game.instructions || '—'}</td>
+                  <td className="px-4 py-3 font-semibold text-[#0B102E]">{game.title}</td>
+                  <td className="px-4 py-3 text-[#475569]">{row.kind === 'puzzle' ? 'Puzzle' : 'Word Search'}</td>
+                  <td className="px-4 py-3 capitalize text-[#475569]">{game.difficulty}</td>
+                  <td className="max-w-md px-4 py-3 text-xs text-[#475569]">{game.instructions || '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-1 text-xs font-semibold ${
                       game.is_published ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'
@@ -169,7 +169,7 @@ export function AdminGamesPage() {
                     <button
                       type="button"
                       onClick={() => setEditing(toFormState(row))}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D7E3F3] px-3 py-1.5 text-xs font-semibold text-[#123B78]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-xs font-semibold text-[#0012D8]"
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>
@@ -180,7 +180,7 @@ export function AdminGamesPage() {
           </AdminTable>
         )}
 
-        <p className="flex items-center gap-2 text-xs text-[#526075]">
+        <p className="flex items-center gap-2 text-xs text-[#475569]">
           <Gamepad2 className="h-4 w-4" />
           Game scores are always calculated by the server from a started game session.
         </p>

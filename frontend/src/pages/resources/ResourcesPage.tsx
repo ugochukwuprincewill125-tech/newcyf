@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Eye, FileText, Search } from 'lucide-react';
-import { PageTransition } from '../../components/common/MotionPrimitives';
+import { ArrowRight, Download, Eye, FileText, Search } from 'lucide-react';
+import { StaggerGroup, StaggerItem } from '../../components/common/MotionPrimitives';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
@@ -34,12 +34,14 @@ export function ResourcesPage() {
   const handleDownload = async (item: ResourceItem) => {
     try {
       await contentService.recordResourceDownload(item.id);
-      setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, download_count: (x.download_count || 0) + 1 } : x)));
+      setItems((prev) =>
+        prev.map((x) => (x.id === item.id ? { ...x, download_count: (x.download_count || 0) + 1 } : x))
+      );
     } catch {
       // ignore count failure
     }
-    const fileUrl = (item as any).file_url || item.file;
-    const extLink = (item as any).external_link;
+    const fileUrl = (item as { file_url?: string }).file_url || item.file;
+    const extLink = (item as { external_link?: string }).external_link;
     if (fileUrl) {
       window.open(String(fileUrl), '_blank', 'noopener,noreferrer');
       return;
@@ -66,26 +68,31 @@ export function ResourcesPage() {
   const filtered = items.filter((item) => {
     const matchCat = category === 'all' || item.category === category;
     const q = search.trim().toLowerCase();
-    const matchSearch = !q || item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);
+    const matchSearch =
+      !q || item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);
     return matchCat && matchSearch;
   });
 
   return (
-    <PageTransition>
-      <section className="pt-28 pb-12 bg-[#F5F8FC] border-b border-[#E3EAF3]">
+    <div className="bg-white text-[var(--color-ink)]">
+      <section className="py-14 sm:py-16 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#2456A4]">Study & Bulletins</p>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#17243A] mt-2">
-                Resources & Bulletins
+              <p className="section-kicker">Study &amp; Bulletins</p>
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--color-ink)] mt-2">
+                Resources &amp; Bulletins
               </h1>
-              <p className="text-base text-[#526075] mt-3 max-w-2xl">
+              <p className="text-base text-[var(--color-ink-muted)] mt-3 max-w-2xl leading-relaxed">
                 Preview and download weekly bulletins, discipleship study guides, and CYF handbooks.
               </p>
             </div>
-            <Link to="/sermons" className="text-sm font-bold text-[#123B78] hover:underline whitespace-nowrap">
+            <Link
+              to="/sermons"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] whitespace-nowrap"
+            >
               Open Sermon Library
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -102,10 +109,10 @@ export function ResourcesPage() {
                   key={c.key}
                   type="button"
                   onClick={() => setCategory(c.key)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                     category === c.key
-                      ? 'bg-[#123B78] text-white'
-                      : 'bg-white border border-[#E3EAF3] text-[#526075] hover:text-[#123B78]'
+                      ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                      : 'bg-white border border-[var(--color-line)] text-[var(--color-ink-muted)] hover:border-[var(--color-line-blue)] hover:text-[var(--color-primary)]'
                   }`}
                 >
                   {c.label}
@@ -113,21 +120,21 @@ export function ResourcesPage() {
               ))}
             </div>
             <div className="relative w-full sm:w-72">
-              <Search className="h-4 w-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[var(--color-ink-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search resources..."
                 aria-label="Search resources"
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-[#E3EAF3] bg-white text-sm"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm text-[var(--color-ink)] focus:border-[var(--color-primary)] focus:outline-none"
               />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
+      <section className="py-14 sm:py-18 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {loading ? (
             <LoadingSkeleton rows={3} />
@@ -136,57 +143,70 @@ export function ResourcesPage() {
           ) : filtered.length === 0 ? (
             <EmptyState title="No Resources Match" description="Try another category or keyword." />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filtered.map((item) => (
-                <div key={item.id} className="rounded-xl border border-[#E3EAF3] bg-white p-6 flex flex-col justify-between space-y-5">
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-[#526075]">
-                      <span className="font-semibold text-[#2456A4] capitalize">{item.category}</span>
-                      <span className="tabular-nums">{item.download_count} downloads</span>
+                <StaggerItem key={item.id}>
+                  <div className="surface-card-interactive h-full p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-[var(--color-ink-muted)]">
+                        <span className="font-bold text-[var(--color-primary)] capitalize">{item.category}</span>
+                        <span className="tabular-nums">{item.download_count} downloads</span>
+                      </div>
+                      <div className="mt-4 flex items-start gap-3">
+                        <div className="h-10 w-10 rounded-xl bg-[var(--color-primary-tint)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                          <FileText className="h-5 w-5" />
+                        </div>
+                        <h2 className="font-display text-lg font-bold text-[var(--color-ink)] pt-1">
+                          {item.title}
+                        </h2>
+                      </div>
+                      <p className="text-sm text-[var(--color-ink-muted)] mt-3 leading-relaxed">
+                        {item.description}
+                      </p>
                     </div>
-                    <div className="mt-3 flex items-start gap-3">
-                      <FileText className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
-                      <h2 className="font-display text-lg font-bold text-[#17243A]">{item.title}</h2>
+                    <div className="pt-4 border-t border-[var(--color-line)] flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewItem(item)}
+                        className="btn-outline flex-1 px-3 py-2.5 text-xs"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownload(item)}
+                        className="btn-primary flex-1 px-3 py-2.5 text-xs"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download
+                      </button>
                     </div>
-                    <p className="text-sm text-[#526075] mt-2 leading-relaxed">{item.description}</p>
                   </div>
-                  <div className="pt-4 border-t border-[#E3EAF3] flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewItem(item)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#E3EAF3] text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC] transition-colors"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      View
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDownload(item)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#123B78] text-xs font-semibold text-white hover:bg-[#081D3A] transition-colors"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Download
-                    </button>
-                  </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           )}
         </div>
       </section>
 
-      <Modal open={Boolean(previewItem)} onClose={() => setPreviewItem(null)} title={previewItem?.title || 'Document Preview'} maxWidth="max-w-2xl">
+      <Modal
+        open={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        title={previewItem?.title || 'Document Preview'}
+        maxWidth="max-w-2xl"
+      >
         {previewItem && (
           <div className="space-y-4">
-            <p className="text-sm text-[#526075]">{previewItem.description}</p>
-            <div className="rounded-lg border border-[#E3EAF3] bg-[#F5F8FC] p-5 font-mono text-xs text-[#17243A] whitespace-pre-wrap leading-relaxed">
+            <p className="text-sm text-[var(--color-ink-muted)]">{previewItem.description}</p>
+            <div className="rounded-2xl border border-[var(--color-line-blue)] bg-[var(--color-primary-tint)]/55 p-5 font-mono text-xs text-[var(--color-ink)] whitespace-pre-wrap leading-relaxed">
               {previewItem.preview_text || 'Preview text unavailable for this file.'}
             </div>
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => handleDownload(previewItem)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#123B78] text-white text-xs font-semibold hover:bg-[#081D3A]"
+                className="btn-primary px-5 py-2.5 text-xs"
               >
                 <Download className="h-4 w-4" />
                 Download Copy
@@ -195,6 +215,6 @@ export function ResourcesPage() {
           </div>
         )}
       </Modal>
-    </PageTransition>
+    </div>
   );
 }

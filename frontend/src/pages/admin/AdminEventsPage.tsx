@@ -158,7 +158,7 @@ export function AdminEventsPage() {
         title="Events"
         description="Create church events and control which ones are visible publicly."
         action={
-          <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2F5F]">
+          <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
             <Plus className="h-4 w-4" /> New event
           </button>
         }
@@ -168,19 +168,19 @@ export function AdminEventsPage() {
         {items.map((item) => (
           <tr key={item.id}>
             <td className="px-4 py-3">
-              <p className="font-medium text-[#17243A]">{item.title}</p>
-              <p className="text-xs text-[#526075]">{item.category} · {item.venue}</p>
+              <p className="font-medium text-[#0B102E]">{item.title}</p>
+              <p className="text-xs text-[#475569]">{item.category} · {item.venue}</p>
             </td>
-            <td className="px-4 py-3 text-xs text-[#526075]">{new Date(item.start_at).toLocaleString()}</td>
-            <td className="px-4 py-3 text-[#526075]">{item.family_name || 'General'}</td>
+            <td className="px-4 py-3 text-xs text-[#475569]">{new Date(item.start_at).toLocaleString()}</td>
+            <td className="px-4 py-3 text-[#475569]">{item.family_name || 'General'}</td>
             <td className="px-4 py-3">
-              <button type="button" onClick={() => void togglePublish(item)} className="rounded-md border border-[#D7E3F3] px-2 py-1 text-xs">
+              <button type="button" onClick={() => void togglePublish(item)} className="rounded-md border border-[#CBD5E1] px-2 py-1 text-xs">
                 {item.is_published === undefined ? 'Yes' : item.is_published ? 'Yes' : 'No'}
               </button>
             </td>
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => openEditor(item)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline">
+                <button type="button" onClick={() => openEditor(item)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline">
                   <Pencil className="h-3 w-3" /> Edit
                 </button>
                 <button type="button" onClick={() => void remove(item)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline">

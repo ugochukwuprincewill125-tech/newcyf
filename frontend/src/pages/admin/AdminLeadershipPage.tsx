@@ -183,11 +183,11 @@ export function AdminLeadershipPage() {
     <div className="space-y-6">
       <AdminPageHeader title="Leadership" description="Manage the current chaplain and the historical leadership archive." />
 
-      <section className="rounded-xl border border-[#E3EAF3] bg-white p-6">
+      <section className="rounded-2xl border border-[#E2E5F2] bg-white p-6">
         <div className="mb-5 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-bold text-[#17243A]">Current Chaplain</h2>
-            <p className="text-sm text-[#526075]">Shown on the public chaplain page and home page.</p>
+            <h2 className="font-display text-xl font-bold text-[#0B102E]">Current Chaplain</h2>
+            <p className="text-sm text-[#475569]">Shown on the public chaplain page and home page.</p>
           </div>
           {chaplain?.portrait_url && (
             <img src={resolveImageUrl(chaplain.portrait_url)} alt="Current chaplain" className="h-14 w-14 rounded-full object-cover" />
@@ -213,22 +213,22 @@ export function AdminLeadershipPage() {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold text-[#17243A]">Current and past leaders</h2>
-          <button type="button" onClick={() => openLeader()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2F5F]">
+          <h2 className="font-display text-xl font-bold text-[#0B102E]">Current and past leaders</h2>
+          <button type="button" onClick={() => openLeader()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
             <Plus className="h-4 w-4" /> Add record
           </button>
         </div>
         <AdminTable columns={['Name', 'Role', 'Service', 'Status', 'Order', 'Actions']} empty={archive.length ? undefined : 'No leadership records yet.'} minWidth="900px">
           {archive.map((leader) => (
             <tr key={leader.id}>
-              <td className="px-4 py-3 font-medium text-[#17243A]">{leader.full_name}</td>
-              <td className="px-4 py-3 text-[#526075]">{ROLES.find((role) => role.value === leader.office_role)?.label || leader.office_role}<span className="block text-xs">{leader.office_title}</span></td>
-              <td className="px-4 py-3 text-xs text-[#526075]">{leader.years_of_service || `${leader.tenure_start_year}–${leader.tenure_end_year || 'Present'}`}</td>
-              <td className="px-4 py-3 text-[#526075]">{leader.is_current ? 'Current' : 'Past'}</td>
-              <td className="px-4 py-3 text-[#526075]">{leader.display_order ?? 0}</td>
+              <td className="px-4 py-3 font-medium text-[#0B102E]">{leader.full_name}</td>
+              <td className="px-4 py-3 text-[#475569]">{ROLES.find((role) => role.value === leader.office_role)?.label || leader.office_role}<span className="block text-xs">{leader.office_title}</span></td>
+              <td className="px-4 py-3 text-xs text-[#475569]">{leader.years_of_service || `${leader.tenure_start_year}–${leader.tenure_end_year || 'Present'}`}</td>
+              <td className="px-4 py-3 text-[#475569]">{leader.is_current ? 'Current' : 'Past'}</td>
+              <td className="px-4 py-3 text-[#475569]">{leader.display_order ?? 0}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => openLeader(leader)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                  <button type="button" onClick={() => openLeader(leader)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
                   <button type="button" onClick={() => void removeLeader(leader)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
                 </div>
               </td>

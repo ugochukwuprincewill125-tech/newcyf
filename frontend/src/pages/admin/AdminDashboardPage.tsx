@@ -96,16 +96,19 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#2456A4]">Admin Console</p>
-        <h1 className="font-display text-3xl font-extrabold text-[#17243A]">Overview</h1>
-        <p className="text-sm text-[#526075] mt-1">A quick look at the fellowship and the tools you manage.</p>
+        <p className="section-kicker">Admin Console</p>
+        <h1 className="font-display text-3xl font-extrabold text-[#0B102E] tracking-tight mt-0.5">Overview</h1>
+        <p className="text-sm text-slate-600 mt-1">A quick look at the fellowship and the tools you manage.</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-[#E3EAF3] bg-white p-4">
-            <p className="text-xs font-semibold text-[#526075]">{label}</p>
-            <p className="font-display text-2xl font-extrabold text-[#17243A] mt-2 tabular-nums">{value}</p>
+          <div
+            key={label}
+            className="rounded-2xl border border-[#E2E5F2] bg-white p-5 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]"
+          >
+            <p className="text-xs font-semibold text-slate-500">{label}</p>
+            <p className="font-display text-3xl font-extrabold text-[#0B102E] mt-2 tabular-nums">{value}</p>
           </div>
         ))}
       </div>
@@ -117,15 +120,15 @@ export function AdminDashboardPage() {
             <Link
               key={item.to}
               to={item.to}
-              className="group rounded-xl border border-[#E3EAF3] bg-white p-5 hover:border-[#123B78] transition-colors"
+              className="group rounded-2xl border border-[#E2E5F2] bg-white p-5 hover:border-[#0012D8]/50 hover:shadow-[0_12px_28px_-16px_rgba(0,18,216,0.25)] transition-all duration-200"
             >
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF1FB] text-[#123B78]">
+              <div className="flex items-center gap-3.5">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#ECEEFF] text-[#0012D8] group-hover:bg-[#0012D8] group-hover:text-white transition-colors shrink-0">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-semibold text-[#17243A]">{item.label}</p>
-                  <p className="text-xs text-[#526075]">{item.description}</p>
+                  <p className="font-semibold text-[#0B102E]">{item.label}</p>
+                  <p className="text-xs text-slate-600 mt-0.5">{item.description}</p>
                 </div>
               </div>
             </Link>
@@ -133,27 +136,27 @@ export function AdminDashboardPage() {
         })}
       </div>
 
-      <div className="rounded-xl border border-[#E3EAF3] bg-white p-5">
+      <div className="rounded-2xl border border-[#E2E5F2] bg-white p-6 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-[#2456A4]" />
-          <h2 className="font-display text-lg font-bold text-[#17243A]">Other activity</h2>
+          <CalendarDays className="h-4 w-4 text-[#0012D8]" />
+          <h2 className="font-display text-lg font-bold text-[#0B102E]">Other activity</h2>
         </div>
-        <ul className="mt-3 space-y-2 text-sm text-[#526075]">
-          <li className="flex justify-between border-b border-[#EEF3F8] py-2">
+        <ul className="mt-3 text-sm text-slate-600">
+          <li className="flex justify-between border-b border-[#ECEEF8] py-2.5">
             <span>Announcements</span>
-            <span className="tabular-nums">{overview?.total_announcements ?? 0}</span>
+            <span className="tabular-nums font-semibold text-[#0B102E]">{overview?.total_announcements ?? 0}</span>
           </li>
-          <li className="flex justify-between border-b border-[#EEF3F8] py-2">
+          <li className="flex justify-between border-b border-[#ECEEF8] py-2.5">
             <span>Prayer requests awaiting prayer</span>
-            <span className="tabular-nums">{overview?.pending_prayers ?? 0}</span>
+            <span className="tabular-nums font-semibold text-[#0B102E]">{overview?.pending_prayers ?? 0}</span>
           </li>
-          <li className="flex justify-between border-b border-[#EEF3F8] py-2">
+          <li className="flex justify-between border-b border-[#ECEEF8] py-2.5">
             <span>Pending testimonies</span>
-            <span className="tabular-nums">{overview?.pending_testimonies ?? 0}</span>
+            <span className="tabular-nums font-semibold text-[#0B102E]">{overview?.pending_testimonies ?? 0}</span>
           </li>
-          <li className="flex justify-between py-2">
+          <li className="flex justify-between py-2.5">
             <span>Game plays</span>
-            <span className="tabular-nums">{overview?.total_game_plays ?? 0}</span>
+            <span className="tabular-nums font-semibold text-[#0B102E]">{overview?.total_game_plays ?? 0}</span>
           </li>
         </ul>
       </div>

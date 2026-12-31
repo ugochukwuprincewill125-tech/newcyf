@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, BookOpen, Calendar, Gamepad2, QrCode, Trophy, Users } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
@@ -115,7 +115,7 @@ export function MemberDashboardPage() {
                   </span>
                 )}
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl mt-1" style={{ color: theme.onHero }}>
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-1" style={{ color: theme.onHero }}>
                 Welcome, {user?.first_name || user?.username}
               </h1>
               <p className="text-sm mt-2" style={{ color: theme.onHeroMuted }}>
@@ -152,7 +152,7 @@ export function MemberDashboardPage() {
                 <QrCode className="h-4 w-4" />
               </span>
             </div>
-            <p className="font-display text-3xl mt-2 tabular-nums" style={{ color: theme.ink }}>{data.attendance_count}</p>
+            <p className="font-display text-3xl font-extrabold mt-2 tabular-nums" style={{ color: theme.ink }}>{data.attendance_count}</p>
             <Link to="/dashboard/attendance" className="family-link text-xs font-semibold mt-3 inline-block">
               View history
             </Link>
@@ -165,7 +165,7 @@ export function MemberDashboardPage() {
                 <BookOpen className="h-4 w-4" />
               </span>
             </div>
-            <p className="font-display text-3xl mt-2 tabular-nums" style={{ color: theme.ink }}>{readingPct}%</p>
+            <p className="font-display text-3xl font-extrabold mt-2 tabular-nums" style={{ color: theme.ink }}>{readingPct}%</p>
             <div className="family-progress w-full h-2 rounded-full mt-3 overflow-hidden">
               <div className="family-progress-bar h-full rounded-full transition-all" style={{ width: `${readingPct}%` }} />
             </div>
@@ -178,7 +178,7 @@ export function MemberDashboardPage() {
                 <Trophy className="h-4 w-4" />
               </span>
             </div>
-            <p className="font-display text-3xl mt-2 tabular-nums" style={{ color: theme.ink }}>{data.profile?.points || 0}</p>
+            <p className="font-display text-3xl font-extrabold mt-2 tabular-nums" style={{ color: theme.ink }}>{data.profile?.points || 0}</p>
             <Link to="/dashboard/games" className="family-link text-xs font-semibold mt-3 inline-block">
               Play Bible games
             </Link>
@@ -235,20 +235,20 @@ export function MemberDashboardPage() {
                     Read & Track Plan
                   </Link>
                 </div>
-                <h2 className="font-display text-2xl family-title">{manna.title}</h2>
+                <h2 className="font-display text-xl font-bold family-title">{manna.title}</h2>
                 <p
                   className="text-sm italic rounded-xl p-4 border"
                   style={{ color: theme.ink, backgroundColor: theme.soft, borderColor: theme.border }}
                 >
                   “{manna.scripture_text}”
                 </p>
-                <p className="text-sm text-[#46536A] leading-relaxed">{manna.reflection}</p>
+                <p className="text-sm text-slate-600 leading-relaxed">{manna.reflection}</p>
               </div>
             )}
 
             <div className="family-panel rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl family-title">Recent Activity</h2>
+                <h2 className="font-display text-lg font-bold family-title">Recent Activity</h2>
                 <Link to="/dashboard/games" className="family-link inline-flex items-center gap-1.5 text-xs font-semibold">
                   <Gamepad2 className="h-3.5 w-3.5" />
                   Games & Leaderboard
@@ -294,7 +294,7 @@ export function MemberDashboardPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="family-panel rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl family-title">Upcoming Events</h2>
+                <h2 className="font-display text-lg font-bold family-title">Upcoming Events</h2>
                 <Link to="/events" className="family-link text-xs font-semibold">All events</Link>
               </div>
               <div className="space-y-3">
@@ -305,7 +305,7 @@ export function MemberDashboardPage() {
                     className="family-tile block rounded-xl p-3.5"
                   >
                     <p className="text-sm font-semibold" style={{ color: theme.ink }}>{ev.title}</p>
-                    <p className="text-xs mt-1.5 flex items-center gap-2 text-[#5B687C]">
+                    <p className="text-xs mt-1.5 flex items-center gap-2 text-slate-600">
                       <Calendar className="h-3.5 w-3.5" style={{ color: theme.color }} />
                       <span>{new Date(ev.start_at).toLocaleDateString()} · {ev.venue}</span>
                     </p>
@@ -316,7 +316,7 @@ export function MemberDashboardPage() {
 
             <div className="family-panel-tint rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl family-title">Latest Announcements</h2>
+                <h2 className="font-display text-lg font-bold family-title">Latest Announcements</h2>
                 <Link to="/announcements" className="family-link text-xs font-semibold">View all</Link>
               </div>
               <div>

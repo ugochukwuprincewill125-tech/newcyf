@@ -118,7 +118,7 @@ export function AdminAttendancePage() {
     QRCode.toDataURL(`CYF-${selected.check_in_code}`, {
       width: 512,
       margin: 1,
-      color: { dark: '#123B78', light: '#FFFFFF' },
+      color: { dark: '#0012D8', light: '#FFFFFF' },
     })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url);
@@ -311,24 +311,24 @@ export function AdminAttendancePage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#2456A4]">Admin Tools</p>
-            <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Attendance & QR</h1>
-            <p className="text-sm text-[#526075] mt-1">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#0012D8]">Admin Tools</p>
+            <h1 className="font-display text-2xl font-extrabold text-[#0B102E]">Attendance & QR</h1>
+            <p className="text-sm text-[#475569] mt-1">
               Create a service, share its QR or code, and watch members arrive in real time.
             </p>
           </div>
-          <a href="/dashboard/admin" className="text-sm font-semibold text-[#123B78] hover:underline">
+          <a href="/dashboard/admin" className="text-sm font-semibold text-[#0012D8] hover:underline">
             Admin overview
           </a>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <div className="xl:col-span-5 space-y-6">
-            <section className="rounded-xl border border-[#E3EAF3] bg-white p-5">
-              <h2 className="font-display text-lg font-bold text-[#17243A]">Create a service</h2>
+            <section className="rounded-2xl border border-[#E2E5F2] bg-white p-5">
+              <h2 className="font-display text-lg font-bold text-[#0B102E]">Create a service</h2>
               <form onSubmit={handleCreate} className="mt-4 space-y-3">
                 <div>
-                  <label htmlFor="session-title" className="block text-xs font-semibold text-[#17243A] mb-1">
+                  <label htmlFor="session-title" className="block text-xs font-semibold text-[#0B102E] mb-1">
                     Service name
                   </label>
                   <input
@@ -339,12 +339,12 @@ export function AdminAttendancePage() {
                     placeholder="e.g. Sunday Celebration Service"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full rounded-lg border border-[#D7E3F3] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#123B78]/30"
+                    className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0012D8]/30"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="session-type" className="block text-xs font-semibold text-[#17243A] mb-1">
+                    <label htmlFor="session-type" className="block text-xs font-semibold text-[#0B102E] mb-1">
                       Service type
                     </label>
                     <select
@@ -352,7 +352,7 @@ export function AdminAttendancePage() {
                       required
                       value={form.service_type_id}
                       onChange={(e) => setForm({ ...form, service_type_id: e.target.value })}
-                      className="w-full rounded-lg border border-[#D7E3F3] px-3 py-2 text-sm bg-white"
+                      className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm bg-white"
                     >
                       <option value="">Select type</option>
                       {serviceTypes.map((type) => (
@@ -363,7 +363,7 @@ export function AdminAttendancePage() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="session-date" className="block text-xs font-semibold text-[#17243A] mb-1">
+                    <label htmlFor="session-date" className="block text-xs font-semibold text-[#0B102E] mb-1">
                       Service date
                     </label>
                     <input
@@ -372,12 +372,12 @@ export function AdminAttendancePage() {
                       required
                       value={form.session_date}
                       onChange={(e) => setForm({ ...form, session_date: e.target.value })}
-                      className="w-full rounded-lg border border-[#D7E3F3] px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="session-duration" className="block text-xs font-semibold text-[#17243A] mb-1">
+                  <label htmlFor="session-duration" className="block text-xs font-semibold text-[#0B102E] mb-1">
                     Check-in duration (minutes)
                   </label>
                   <input
@@ -388,14 +388,14 @@ export function AdminAttendancePage() {
                     required
                     value={form.expires_in_minutes}
                     onChange={(e) => setForm({ ...form, expires_in_minutes: e.target.value })}
-                    className="w-full rounded-lg border border-[#D7E3F3] px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm"
                   />
-                  <p className="text-[11px] text-[#526075] mt-1">Between 5 and 720 minutes. Check-in stops when time runs out.</p>
+                  <p className="text-[11px] text-[#475569] mt-1">Between 5 and 720 minutes. Check-in stops when time runs out.</p>
                 </div>
                 <button
                   type="submit"
                   disabled={busy === 'create'}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#123B78] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#081D3A] disabled:opacity-60"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0B102E] disabled:opacity-60"
                 >
                   <Plus className="h-4 w-4" />
                   {busy === 'create' ? 'Creating...' : 'Create service & QR'}
@@ -403,13 +403,13 @@ export function AdminAttendancePage() {
               </form>
             </section>
 
-            <section className="rounded-xl border border-[#E3EAF3] bg-white p-5">
+            <section className="rounded-2xl border border-[#E2E5F2] bg-white p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-[#17243A]">Services</h2>
+                <h2 className="font-display text-lg font-bold text-[#0B102E]">Services</h2>
                 <button
                   type="button"
                   onClick={() => load(selectedId ?? undefined)}
-                  className="text-xs font-semibold text-[#123B78] hover:underline"
+                  className="text-xs font-semibold text-[#0012D8] hover:underline"
                 >
                   Refresh
                 </button>
@@ -427,17 +427,17 @@ export function AdminAttendancePage() {
                         onClick={() => setSelectedId(session.id)}
                         className={`w-full text-left rounded-lg border px-3 py-2.5 transition-colors ${
                           session.id === selectedId
-                            ? 'border-[#123B78] bg-[#EAF1FB]'
-                            : 'border-[#E3EAF3] bg-white hover:bg-[#F5F8FC]'
+                            ? 'border-[#0012D8] bg-[#ECEEFF]'
+                            : 'border-[#E2E5F2] bg-white hover:bg-[#F6F7FF]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-[#17243A] truncate">{session.title}</span>
+                          <span className="text-sm font-semibold text-[#0B102E] truncate">{session.title}</span>
                           <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_STYLES[session.status] || STATUS_STYLES.closed}`}>
                             {session.status}
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#526075]">
+                        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#475569]">
                           <span className="truncate">
                             {session.service_type_name} · {session.session_date}
                           </span>
@@ -459,16 +459,16 @@ export function AdminAttendancePage() {
               />
             ) : (
               <>
-                <section className="rounded-xl border border-[#E3EAF3] bg-white p-5 space-y-5">
+                <section className="rounded-2xl border border-[#E2E5F2] bg-white p-5 space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="font-display text-xl font-bold text-[#17243A]">{selected.title}</h2>
+                        <h2 className="font-display text-xl font-bold text-[#0B102E]">{selected.title}</h2>
                         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_STYLES[selected.status] || STATUS_STYLES.closed}`}>
                           {selected.status}
                         </span>
                       </div>
-                      <p className="text-xs text-[#526075] mt-1">
+                      <p className="text-xs text-[#475569] mt-1">
                         {selected.service_type_name} · {selected.session_date}
                       </p>
                     </div>
@@ -490,59 +490,59 @@ export function AdminAttendancePage() {
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="rounded-xl border border-[#E3EAF3] bg-[#F5F8FC] p-4 flex flex-col items-center justify-center min-h-[220px]">
+                    <div className="rounded-xl border border-[#E2E5F2] bg-[#F6F7FF] p-4 flex flex-col items-center justify-center min-h-[220px]">
                       {selected.check_in_code && qrDataUrl ? (
                         <>
                           <img
                             src={qrDataUrl}
                             alt={`QR code for ${selected.title}`}
-                            className="h-44 w-44 rounded-lg border border-[#E3EAF3] bg-white p-2"
+                            className="h-44 w-44 rounded-lg border border-[#E2E5F2] bg-white p-2"
                           />
-                          <p className="mt-2 text-[11px] text-[#526075] text-center">Members scan this with the in-app scanner.</p>
+                          <p className="mt-2 text-[11px] text-[#475569] text-center">Members scan this with the in-app scanner.</p>
                           <button
                             type="button"
                             onClick={downloadQr}
-                            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B78] hover:underline"
+                            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0012D8] hover:underline"
                           >
                             <Download className="h-3.5 w-3.5" /> Download QR
                           </button>
                         </>
                       ) : (
-                        <div className="text-center text-sm text-[#526075]">
-                          <QrCode className="h-8 w-8 mx-auto mb-2 text-[#2456A4]" />
+                        <div className="text-center text-sm text-[#475569]">
+                          <QrCode className="h-8 w-8 mx-auto mb-2 text-[#0012D8]" />
                           No check-in code available.
                         </div>
                       )}
                     </div>
 
                     <div className="space-y-3">
-                      <div className="rounded-xl border border-[#E3EAF3] bg-white p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#526075]">Check-in code</p>
+                      <div className="rounded-2xl border border-[#E2E5F2] bg-white p-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#475569]">Check-in code</p>
                         {selected.check_in_code ? (
                           <>
-                            <p className="font-mono text-3xl font-extrabold tracking-[0.2em] text-[#123B78] mt-1">
+                            <p className="font-mono text-3xl font-extrabold tracking-[0.2em] text-[#0012D8] mt-1">
                               {selected.check_in_code}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-2">
                               <button
                                 type="button"
                                 onClick={copyCode}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-[#D7E3F3] px-3 py-1.5 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] px-3 py-1.5 text-xs font-semibold text-[#0B102E] hover:bg-[#F6F7FF]"
                               >
                                 <Copy className="h-3.5 w-3.5" /> Copy code
                               </button>
                             </div>
-                            <p className="text-[11px] text-[#526075] mt-2">
+                            <p className="text-[11px] text-[#475569] mt-2">
                               Members without a camera can type this on their Attendance & QR page.
                             </p>
                           </>
                         ) : (
-                          <p className="text-sm text-[#526075] mt-1">No code yet.</p>
+                          <p className="text-sm text-[#475569] mt-1">No code yet.</p>
                         )}
                       </div>
 
-                      <div className="rounded-xl border border-[#E3EAF3] bg-white p-4 space-y-2">
-                        <label htmlFor="regen-minutes" className="block text-[11px] font-semibold uppercase tracking-wide text-[#526075]">
+                      <div className="rounded-2xl border border-[#E2E5F2] bg-white p-4 space-y-2">
+                        <label htmlFor="regen-minutes" className="block text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
                           New code duration (minutes)
                         </label>
                         <div className="flex gap-2">
@@ -553,13 +553,13 @@ export function AdminAttendancePage() {
                             max={720}
                             value={regenMinutes}
                             onChange={(e) => setRegenMinutes(e.target.value)}
-                            className="w-24 rounded-lg border border-[#D7E3F3] px-3 py-2 text-sm"
+                            className="w-24 rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm"
                           />
                           <button
                             type="button"
                             onClick={handleRegenerate}
                             disabled={busy === 'regenerate'}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D7E3F3] px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC] disabled:opacity-60"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] px-3 py-2 text-xs font-semibold text-[#0B102E] hover:bg-[#F6F7FF] disabled:opacity-60"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
                             {busy === 'regenerate' ? 'Generating...' : 'New code'}
@@ -589,12 +589,12 @@ export function AdminAttendancePage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[#E3EAF3] bg-white p-5">
+                <section className="rounded-2xl border border-[#E2E5F2] bg-white p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4 text-[#2456A4]" />
-                      <h2 className="font-display text-lg font-bold text-[#17243A]">Present members</h2>
-                      <span className="rounded-full bg-[#123B78] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                      <Users className="h-4 w-4 text-[#0012D8]" />
+                      <h2 className="font-display text-lg font-bold text-[#0B102E]">Present members</h2>
+                      <span className="rounded-full bg-[#0012D8] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                         {records.length}
                       </span>
                     </div>
@@ -603,12 +603,12 @@ export function AdminAttendancePage() {
                         type="button"
                         onClick={downloadPdf}
                         disabled={busy === 'pdf'}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#D7E3F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#123B78] hover:bg-[#F5F8FC] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0012D8] hover:bg-[#F6F7FF] disabled:opacity-60"
                       >
                         <Download className="h-3.5 w-3.5" />
                         {busy === 'pdf' ? 'Preparing PDF...' : 'Download PDF'}
                       </button>
-                      <div className="flex items-center gap-2 text-[11px] text-[#526075]">
+                      <div className="flex items-center gap-2 text-[11px] text-[#475569]">
                         {selected.is_open ? (
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
                             <Radio className="h-3 w-3 animate-pulse" />
@@ -623,7 +623,7 @@ export function AdminAttendancePage() {
                     </div>
                   </div>
                   {recordsUpdatedAt && (
-                    <p className="text-[11px] text-[#526075] mt-1">
+                    <p className="text-[11px] text-[#475569] mt-1">
                       Last updated {recordsUpdatedAt.toLocaleTimeString()}
                     </p>
                   )}
@@ -638,7 +638,7 @@ export function AdminAttendancePage() {
                   ) : (
                     <div className="mt-4 overflow-x-auto">
                       <table className="w-full text-left text-sm min-w-[520px]">
-                        <thead className="border-b border-[#E3EAF3] text-[11px] uppercase text-[#526075]">
+                        <thead className="border-b border-[#E2E5F2] text-[11px] uppercase text-[#475569]">
                           <tr>
                             <th className="py-2 pr-3">Member</th>
                             <th className="py-2 pr-3">Family</th>
@@ -646,20 +646,20 @@ export function AdminAttendancePage() {
                             <th className="py-2">Time</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EEF3F8]">
+                        <tbody className="divide-y divide-[#ECEEF8]">
                           {records.map((record) => (
                             <tr key={record.id}>
-                              <td className="py-2.5 pr-3 font-medium text-[#17243A]">
+                              <td className="py-2.5 pr-3 font-medium text-[#0B102E]">
                                 {record.member_name}
                                 {record.member_email && (
-                                  <span className="block text-[11px] font-normal text-[#526075]">{record.member_email}</span>
+                                  <span className="block text-[11px] font-normal text-[#475569]">{record.member_email}</span>
                                 )}
                               </td>
-                              <td className="py-2.5 pr-3 text-[#526075]">{record.family_name || '-'}</td>
-                              <td className="py-2.5 pr-3 text-xs capitalize text-[#526075]">
+                              <td className="py-2.5 pr-3 text-[#475569]">{record.family_name || '-'}</td>
+                              <td className="py-2.5 pr-3 text-xs capitalize text-[#475569]">
                                 {record.method.replace('_', ' ')}
                               </td>
-                              <td className="py-2.5 text-xs tabular-nums text-[#526075]">
+                              <td className="py-2.5 text-xs tabular-nums text-[#475569]">
                                 {new Date(record.checked_in_at).toLocaleTimeString()}
                               </td>
                             </tr>

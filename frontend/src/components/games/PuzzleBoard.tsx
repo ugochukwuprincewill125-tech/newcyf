@@ -109,11 +109,11 @@ export function PuzzleBoard({
   const answeredCount = puzzle.questions.filter((q) => (answers[q.id] || '').trim().length > 0).length;
 
   return (
-    <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 sm:p-8 space-y-6">
+    <div className="rounded-2xl border border-[#E2E5F2] bg-white p-6 sm:p-8 space-y-6 shadow-[0_8px_24px_-16px_rgba(11,16,46,0.12)]">
       {/* HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E3EAF3]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E2E5F2]">
         <div>
-          <p className="text-xs font-semibold text-[#2456A4] capitalize">
+          <p className="text-xs font-semibold text-[#0012D8] capitalize">
             {puzzle.category_name} · {puzzle.difficulty}
           </p>
           <h2 className="font-display text-xl font-bold text-[#17243A]">{puzzle.title}</h2>
@@ -124,7 +124,7 @@ export function PuzzleBoard({
           <span className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#E3EAF3] text-[#17243A]">
             Progress: {answeredCount}/{puzzle.questions.length}
           </span>
-          <span className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#E3EAF3] text-[#123B78] font-semibold">
+          <span className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#E3EAF3] text-[#0012D8] font-semibold">
             {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
           </span>
           {phase !== 'COMPLETED' && (
@@ -148,7 +148,7 @@ export function PuzzleBoard({
           <button
             type="button"
             onClick={onExit}
-            className="px-3 py-1.5 rounded-lg text-xs font-sans font-semibold text-[#526075] hover:text-[#123B78]"
+            className="px-3 py-1.5 rounded-lg text-xs font-sans font-semibold text-[#526075] hover:text-[#0012D8]"
           >
             Back to Games
           </button>
@@ -161,7 +161,7 @@ export function PuzzleBoard({
           <button
             type="button"
             onClick={() => setPhase('PLAYING')}
-            className="px-5 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold"
+            className="px-5 py-2.5 rounded-lg bg-[#0012D8] text-white text-sm font-semibold"
           >
             Resume Puzzle
           </button>
@@ -172,11 +172,11 @@ export function PuzzleBoard({
           animate={{ opacity: 1, y: 0 }}
           className="py-8 text-center space-y-5"
         >
-          <Trophy className="h-12 w-12 text-[#123B78] mx-auto" />
+          <Trophy className="h-12 w-12 text-[#0012D8] mx-auto" />
           <div>
             <h3 className="font-display text-2xl font-extrabold text-[#17243A]">Puzzle Completed</h3>
             <p className="text-sm text-[#526075] mt-1">
-              Verified Score: <span className="font-mono font-bold text-[#123B78]">{result.score} pts</span> ·{' '}
+              Verified Score: <span className="font-mono font-bold text-[#0012D8]">{result.score} pts</span> ·{' '}
               <span className="tabular-nums">{result.correct}/{result.total}</span> correct
               {result.is_personal_best && <span className="ml-2 font-semibold text-emerald-700">New personal best · +{result.points_awarded} pts</span>}
             </p>
@@ -198,7 +198,7 @@ export function PuzzleBoard({
             })}
           </div>
           <div className="flex justify-center gap-3 pt-2">
-            <button type="button" onClick={handleRestart} className="px-5 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold">
+            <button type="button" onClick={handleRestart} className="px-5 py-2.5 rounded-lg bg-[#0012D8] text-white text-sm font-semibold">
               Play Again
             </button>
             <button type="button" onClick={onExit} className="px-5 py-2.5 rounded-lg border border-[#E3EAF3] text-sm font-semibold">
@@ -214,7 +214,7 @@ export function PuzzleBoard({
               <div key={q.id} className="rounded-xl border border-[#E3EAF3] bg-[#F5F8FC] p-5 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold text-[#2456A4]">
+                    <p className="text-xs font-semibold text-[#0012D8]">
                       Clue {idx + 1} · {q.answer_length} letters {q.scripture_reference ? `· ${q.scripture_reference}` : ''}
                     </p>
                     <p className="text-base font-semibold text-[#17243A] mt-1">{q.prompt}</p>
@@ -223,7 +223,7 @@ export function PuzzleBoard({
                     <button
                       type="button"
                       onClick={() => void revealHint(q.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[#123B78] shrink-0"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[#0012D8] shrink-0"
                     >
                       <HelpCircle className="h-3.5 w-3.5" />
                       Hint (-5 pts)
@@ -232,7 +232,7 @@ export function PuzzleBoard({
                 </div>
 
                 {revealedHints[q.id] && (
-                  <p className="text-xs text-[#123B78] bg-white rounded-lg border border-[#E3EAF3] px-3.5 py-2">
+                  <p className="text-xs text-[#0012D8] bg-white rounded-lg border border-[#E3EAF3] px-3.5 py-2">
                     Hint: {q.hint}
                   </p>
                 )}
@@ -248,7 +248,7 @@ export function PuzzleBoard({
                         transition={{ duration: 0.14 }}
                         className={`h-10 w-9 rounded-md border flex items-center justify-center font-mono text-base font-bold ${
                           ch
-                            ? 'border-[#123B78] bg-[#123B78] text-white'
+                            ? 'border-[#0012D8] bg-[#0012D8] text-white'
                             : 'border-[#E3EAF3] bg-white text-[#526075]'
                         }`}
                       >
@@ -276,7 +276,7 @@ export function PuzzleBoard({
               type="button"
               disabled={submitting}
               onClick={handleSubmit}
-              className="px-6 py-3 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] disabled:opacity-60"
+              className="px-6 py-3 rounded-lg bg-[#0012D8] text-white text-sm font-semibold hover:bg-[#0106B7] disabled:opacity-60"
             >
               {submitting ? 'Validating Score...' : 'Submit Puzzle Answers'}
             </button>

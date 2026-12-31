@@ -180,10 +180,10 @@ export function AdminGalleryPage() {
         description="Create albums and add photos or videos to the memories page."
         action={
           <div className="flex gap-2">
-            <button type="button" onClick={() => openItem()} className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F3] bg-white px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => openItem()} className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold">
               <Plus className="h-4 w-4" /> Add media
             </button>
-            <button type="button" onClick={() => openAlbum()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2F5F]">
+            <button type="button" onClick={() => openAlbum()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
               <Plus className="h-4 w-4" /> New album
             </button>
           </div>
@@ -194,16 +194,16 @@ export function AdminGalleryPage() {
         {albums.map((album) => (
           <tr key={album.id}>
             <td className="px-4 py-3">
-              <p className="font-medium text-[#17243A]">{album.title}</p>
-              <p className="text-xs text-[#526075]">{album.description}</p>
+              <p className="font-medium text-[#0B102E]">{album.title}</p>
+              <p className="text-xs text-[#475569]">{album.description}</p>
             </td>
-            <td className="px-4 py-3 text-[#526075]">{album.category}</td>
-            <td className="px-4 py-3 text-[#526075]">{album.items.length}</td>
-            <td className="px-4 py-3 text-[#526075]">{album.is_published === undefined ? 'Yes' : album.is_published ? 'Yes' : 'No'}</td>
+            <td className="px-4 py-3 text-[#475569]">{album.category}</td>
+            <td className="px-4 py-3 text-[#475569]">{album.items.length}</td>
+            <td className="px-4 py-3 text-[#475569]">{album.is_published === undefined ? 'Yes' : album.is_published ? 'Yes' : 'No'}</td>
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => openAlbum(album)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
-                <button type="button" onClick={() => openItem(undefined, album.id)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Plus className="h-3 w-3" /> Add media</button>
+                <button type="button" onClick={() => openAlbum(album)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                <button type="button" onClick={() => openItem(undefined, album.id)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Plus className="h-3 w-3" /> Add media</button>
                 <button type="button" onClick={() => void removeAlbum(album)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
               </div>
             </td>
@@ -212,7 +212,7 @@ export function AdminGalleryPage() {
       </AdminTable>
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-bold text-[#17243A]">Media items</h2>
+        <h2 className="font-display text-lg font-bold text-[#0B102E]">Media items</h2>
         <AdminTable columns={['Preview', 'Album', 'Type', 'Caption', 'Actions']} empty={albums.some((album) => album.items.length) ? undefined : 'No media items yet.'} minWidth="900px">
           {albums.flatMap((album) =>
             album.items.map((item) => (
@@ -221,15 +221,15 @@ export function AdminGalleryPage() {
                   {item.media_type === 'image' && (item.url || item.file) ? (
                     <img src={resolveImageUrl(item.url || item.file || '')} alt="" className="h-12 w-16 rounded object-cover" />
                   ) : (
-                    <span className="text-xs text-[#526075]">{item.media_type}</span>
+                    <span className="text-xs text-[#475569]">{item.media_type}</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-[#526075]">{album.title}</td>
-                <td className="px-4 py-3 text-[#526075] capitalize">{item.media_type}</td>
-                <td className="px-4 py-3 text-[#526075]">{item.caption}</td>
+                <td className="px-4 py-3 text-[#475569]">{album.title}</td>
+                <td className="px-4 py-3 text-[#475569] capitalize">{item.media_type}</td>
+                <td className="px-4 py-3 text-[#475569]">{item.caption}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => openItem(item)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                    <button type="button" onClick={() => openItem(item)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
                     <button type="button" onClick={() => void removeItem(item)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
                   </div>
                 </td>

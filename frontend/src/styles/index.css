@@ -1,38 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-brand-royal: #123B78;
-  --color-brand-navy: #081D3A;
-  --color-brand-secondary: #2456A4;
-  --color-brand-accent: #3976D5;
-  --color-brand-soft: #F5F8FC;
-  --color-brand-tint: #EAF1FB;
-  --color-brand-ink: #17243A;
-  --color-brand-muted: #526075;
-  --color-brand-border: #E3EAF3;
+  /* Core CYF AVMCC royal-cobalt & white design tokens matched to the CYF logo */
+  --color-primary: #0012D8;
+  --color-primary-hover: #0106B7;
+  --color-primary-deep: #020284;
+  --color-primary-glow: #1A2EFF;
+  --color-primary-tint: #ECEEFF;
+  --color-primary-tint-strong: #D7DCFF;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F6F7FF;
+  --color-ink: #0B102E;
+  --color-ink-muted: #47506E;
+  --color-ink-subtle: #646D8A;
+  --color-line: #E2E5F2;
+  --color-line-blue: #CBD2FF;
+
+  /* Legacy brand aliases mapped to the logo-matched palette */
+  --color-brand-royal: #0012D8;
+  --color-brand-navy: #0106B7;
+  --color-brand-secondary: #010395;
+  --color-brand-accent: #0012D8;
+  --color-brand-soft: #ECEEFF;
+  --color-brand-tint: #ECEEFF;
+  --color-brand-ink: #0B102E;
+  --color-brand-muted: #47506E;
+  --color-brand-border: #E2E5F2;
+
+  /* Official family colours */
+  --color-family-agape: #166534;
+  --color-family-favour: #EAB308;
+  --color-family-triumphant: #1D4ED8;
+  --color-family-faith: #DC2626;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--color-brand-ink);
-    background-color: #FFFFFF;
+    color: var(--color-ink);
+    background-color: var(--color-surface);
     scroll-behavior: smooth;
   }
 
   body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    font-weight: 700;
     text-wrap: balance;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
 
   .tabular-nums {
@@ -40,28 +65,40 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #3976D5;
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: #123B78;
-    color: #fff;
+    background: var(--color-primary);
+    color: #FFFFFF;
   }
 }
 
 @layer components {
   .surface-card {
-    @apply bg-white rounded-2xl border border-[#E3EAF3] shadow-[0_1px_2px_rgba(8,29,58,0.04)];
+    @apply bg-white rounded-2xl border border-[#E2E5F2] shadow-[0_1px_2px_rgba(11,16,46,0.04),0_10px_28px_-18px_rgba(0,18,216,0.14)];
+  }
+  .surface-card-soft {
+    @apply bg-[#ECEEFF] rounded-2xl border border-[#CBD2FF];
+  }
+  .surface-card-interactive {
+    @apply bg-white rounded-2xl border border-[#E2E5F2] shadow-[0_1px_2px_rgba(11,16,46,0.04),0_10px_28px_-18px_rgba(0,18,216,0.14)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#A8B2FF] hover:shadow-[0_12px_32px_-16px_rgba(0,18,216,0.26)];
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] transition-all duration-200 shadow-sm;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0012D8] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#0106B7] active:scale-[0.98] transition-all duration-200 shadow-[0_6px_18px_-8px_rgba(0,18,216,0.6)];
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[#D5E2F2] bg-white text-[#123B78] text-sm font-semibold hover:bg-[#F5F8FC] transition-all duration-200;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[#CBD2FF] bg-white text-[#0012D8] text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#ECEEFF] hover:border-[#9CA8FF] active:scale-[0.98] transition-all duration-200;
+  }
+  .btn-white {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-[#0012D8] text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#ECEEFF] active:scale-[0.98] transition-all duration-200 shadow-sm;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-transparent text-[#0B102E] text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#ECEEFF] hover:text-[#0012D8] active:scale-[0.98] transition-all duration-200;
   }
   .section-kicker {
-    @apply text-xs font-semibold tracking-[0.18em] uppercase text-[#2456A4];
+    @apply text-xs font-bold tracking-[0.12em] uppercase text-[#0012D8];
   }
 }
 
@@ -220,27 +257,40 @@
 .family-dashboard main .border-\[\#E3EAF3\],
 .family-dashboard main .border-\[\#E7ECF2\],
 .family-dashboard main .border-\[\#EDF1F6\],
-.family-dashboard main .border-\[\#D5E2F2\] {
+.family-dashboard main .border-\[\#D5E2F2\],
+.family-dashboard main .border-\[\#E2E8F0\],
+.family-dashboard main .border-\[\#CBD5E1\],
+.family-dashboard main .border-\[\#E2E5F2\],
+.family-dashboard main .border-\[\#CBD2FF\] {
   border-color: var(--family-border);
 }
 
 .family-dashboard main .divide-\[\#E3EAF3\] > :not([hidden]) ~ :not([hidden]),
-.family-dashboard main .divide-\[\#EDF1F6\] > :not([hidden]) ~ :not([hidden]) {
+.family-dashboard main .divide-\[\#EDF1F6\] > :not([hidden]) ~ :not([hidden]),
+.family-dashboard main .divide-\[\#F1F5F9\] > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--family-border);
 }
 
 .family-dashboard main .bg-\[\#F5F8FC\],
 .family-dashboard main .bg-\[\#FAFCFF\],
-.family-dashboard main .bg-\[\#F8FAFD\] {
+.family-dashboard main .bg-\[\#F8FAFD\],
+.family-dashboard main .bg-\[\#F8FAFC\],
+.family-dashboard main .bg-\[\#F6F7FF\] {
   background-color: var(--family-soft);
 }
 
-.family-dashboard main .bg-\[\#EAF1FB\] {
+.family-dashboard main .bg-\[\#EAF1FB\],
+.family-dashboard main .bg-\[\#EEF4FF\],
+.family-dashboard main .bg-\[\#ECEEFF\] {
   background-color: var(--family-soft-alt);
 }
 
 .family-dashboard main .text-\[\#2456A4\],
-.family-dashboard main .text-\[\#3976D5\] {
+.family-dashboard main .text-\[\#3976D5\],
+.family-dashboard main .text-\[\#0A5CFF\],
+.family-dashboard main .text-\[\#3B82F6\],
+.family-dashboard main .text-\[\#0012D8\],
+.family-dashboard main .text-\[\#1A2EFF\] {
   color: var(--family-muted);
 }
 

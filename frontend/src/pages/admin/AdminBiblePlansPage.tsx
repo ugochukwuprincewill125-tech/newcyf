@@ -160,10 +160,10 @@ export function AdminBiblePlansPage() {
         description="Build reading plans and their daily passages."
         action={
           <div className="flex gap-2">
-            <button type="button" onClick={() => openDay()} className="inline-flex items-center gap-2 rounded-lg border border-[#D7E3F3] bg-white px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => openDay()} className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold">
               <Plus className="h-4 w-4" /> Add day
             </button>
-            <button type="button" onClick={() => openPlan()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2F5F]">
+            <button type="button" onClick={() => openPlan()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
               <Plus className="h-4 w-4" /> New plan
             </button>
           </div>
@@ -174,15 +174,15 @@ export function AdminBiblePlansPage() {
         {plans.map((plan) => (
           <tr key={plan.id}>
             <td className="px-4 py-3">
-              <p className="font-medium text-[#17243A]">{plan.title}</p>
-              <p className="text-xs text-[#526075]">{plan.description}</p>
+              <p className="font-medium text-[#0B102E]">{plan.title}</p>
+              <p className="text-xs text-[#475569]">{plan.description}</p>
             </td>
-            <td className="px-4 py-3 text-[#526075]">{daysByPlan.get(plan.id) || 0} / {plan.total_days}</td>
-            <td className="px-4 py-3 text-[#526075]">{plan.is_active ? 'Yes' : 'No'}</td>
+            <td className="px-4 py-3 text-[#475569]">{daysByPlan.get(plan.id) || 0} / {plan.total_days}</td>
+            <td className="px-4 py-3 text-[#475569]">{plan.is_active ? 'Yes' : 'No'}</td>
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => openPlan(plan)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
-                <button type="button" onClick={() => openDay(undefined, plan.id)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Plus className="h-3 w-3" /> Add day</button>
+                <button type="button" onClick={() => openPlan(plan)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                <button type="button" onClick={() => openDay(undefined, plan.id)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Plus className="h-3 w-3" /> Add day</button>
                 <button type="button" onClick={() => void removePlan(plan)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
               </div>
             </td>
@@ -191,17 +191,17 @@ export function AdminBiblePlansPage() {
       </AdminTable>
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-bold text-[#17243A]">Reading days</h2>
+        <h2 className="font-display text-lg font-bold text-[#0B102E]">Reading days</h2>
         <AdminTable columns={['Plan', 'Day', 'Passage', 'Focus Note', 'Actions']} empty={days.length ? undefined : 'No reading days yet.'} minWidth="900px">
           {days.map((day) => (
             <tr key={day.id}>
-              <td className="px-4 py-3 text-[#526075]">{plans.find((plan) => plan.id === day.plan)?.title || `#${day.plan}`}</td>
-              <td className="px-4 py-3 text-[#526075]">{day.day_number}</td>
-              <td className="px-4 py-3 font-medium text-[#17243A]">{day.passage}</td>
-              <td className="px-4 py-3 text-xs text-[#526075]">{day.focus_note}</td>
+              <td className="px-4 py-3 text-[#475569]">{plans.find((plan) => plan.id === day.plan)?.title || `#${day.plan}`}</td>
+              <td className="px-4 py-3 text-[#475569]">{day.day_number}</td>
+              <td className="px-4 py-3 font-medium text-[#0B102E]">{day.passage}</td>
+              <td className="px-4 py-3 text-xs text-[#475569]">{day.focus_note}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => openDay(day)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                  <button type="button" onClick={() => openDay(day)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
                   <button type="button" onClick={() => void removeDay(day)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
                 </div>
               </td>

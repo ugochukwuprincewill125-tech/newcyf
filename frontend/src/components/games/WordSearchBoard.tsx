@@ -219,7 +219,7 @@ export function WordSearchBoard({
     <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 sm:p-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E3EAF3]">
         <div>
-          <p className="text-xs font-semibold text-[#2456A4] capitalize">
+          <p className="text-xs font-semibold text-[#0012D8] capitalize">
             {game.category_name} · {game.difficulty}
           </p>
           <h2 className="font-display text-xl font-bold text-[#17243A]">{game.title}</h2>
@@ -230,14 +230,14 @@ export function WordSearchBoard({
           <span className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#E3EAF3]">
             Found: {foundWords.length}/{placed.length}
           </span>
-          <span className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#E3EAF3] text-[#123B78] font-semibold">
+          <span className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#E3EAF3] text-[#0012D8] font-semibold">
             {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
           </span>
           {!result && (
             <button
               type="button"
               onClick={() => void triggerHint()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3EAF3] font-sans font-semibold text-[#123B78]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3EAF3] font-sans font-semibold text-[#0012D8]"
             >
               <HelpCircle className="h-3.5 w-3.5" />
               Hint (-5 pts)
@@ -251,7 +251,7 @@ export function WordSearchBoard({
             <RotateCcw className="h-3.5 w-3.5" />
             Restart
           </button>
-          <button type="button" onClick={onExit} className="px-3 py-1.5 font-sans font-semibold text-[#526075] hover:text-[#123B78]">
+          <button type="button" onClick={onExit} className="px-3 py-1.5 font-sans font-semibold text-[#526075] hover:text-[#0012D8]">
             Back to Games
           </button>
         </div>
@@ -259,15 +259,15 @@ export function WordSearchBoard({
 
       {result ? (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="py-10 text-center space-y-4">
-          <Trophy className="h-12 w-12 text-[#123B78] mx-auto" />
+          <Trophy className="h-12 w-12 text-[#0012D8] mx-auto" />
           <h3 className="font-display text-2xl font-extrabold text-[#17243A]">Word Search Complete</h3>
           <p className="text-sm text-[#526075]">
-            Verified Score: <span className="font-mono font-bold text-[#123B78]">{result.score} pts</span> ·{' '}
+            Verified Score: <span className="font-mono font-bold text-[#0012D8]">{result.score} pts</span> ·{' '}
             <span className="tabular-nums">{result.correct}/{result.total}</span> words found
             {result.is_personal_best && <span className="block mt-1 font-semibold text-emerald-700">New personal best · +{result.points_awarded} pts</span>}
           </p>
           <div className="flex justify-center gap-3 pt-2">
-            <button type="button" onClick={handleRestart} className="px-5 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold">
+            <button type="button" onClick={handleRestart} className="px-5 py-2.5 rounded-lg bg-[#0012D8] text-white text-sm font-semibold">
               Play Again
             </button>
             <button type="button" onClick={onExit} className="px-5 py-2.5 rounded-lg border border-[#E3EAF3] text-sm font-semibold">
@@ -347,12 +347,12 @@ export function WordSearchBoard({
                       }}
                       className={`h-8 sm:h-9 rounded-md font-mono text-sm sm:text-base font-bold transition-colors flex items-center justify-center ${
                         isActive
-                          ? 'bg-[#3976D5] text-white'
+                          ? 'bg-[#1A2EFF] text-white'
                           : isFound
-                          ? 'bg-[#123B78] text-white'
+                          ? 'bg-[#0012D8] text-white'
                           : isHint
                           ? 'bg-amber-200 text-[#17243A] ring-2 ring-amber-500'
-                          : 'bg-white text-[#17243A] border border-[#E3EAF3] hover:bg-[#EAF1FB]'
+                          : 'bg-white text-[#17243A] border border-[#E3EAF3] hover:bg-[#ECEEFF]'
                       }`}
                     >
                       {letter}
@@ -372,7 +372,7 @@ export function WordSearchBoard({
                 const isDone = foundWords.includes(upper);
                 return (
                   <li key={w.id} className="text-sm">
-                    <span className={`font-mono font-bold ${isDone ? 'line-through text-[#526075]' : 'text-[#123B78]'}`}>
+                    <span className={`font-mono font-bold ${isDone ? 'line-through text-[#526075]' : 'text-[#0012D8]'}`}>
                       {upper}
                     </span>
                     {w.clue && <p className="text-xs text-[#526075]">{w.clue}</p>}
@@ -384,7 +384,7 @@ export function WordSearchBoard({
               <button
                 type="button"
                 onClick={() => submitScore(foundWords)}
-                className="w-full py-2.5 rounded-lg bg-[#123B78] text-white text-xs font-semibold hover:bg-[#081D3A]"
+                className="w-full py-2.5 rounded-lg bg-[#0012D8] text-white text-xs font-semibold hover:bg-[#0106B7]"
               >
                 Finish & Submit Progress
               </button>

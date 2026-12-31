@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { PageTransition } from '../../components/common/MotionPrimitives';
+import { EditorialReveal } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { useSiteImage } from '../../context/SiteImagesContext';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -30,23 +30,25 @@ export function ChaplainPage() {
     load();
   }, []);
 
+  const title = chaplain?.official_title?.trim();
+  const intro = chaplain?.introduction?.trim();
+  const bio = chaplain?.biography?.trim();
+
   return (
-    <PageTransition>
-      <section className="pt-28 pb-14 bg-[#081D3A] text-white">
+    <div className="bg-white text-[var(--color-ink)]">
+      <section className="py-14 sm:py-18 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#EAF1FB]/75">
-            Spiritual Oversight
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight mt-2">
+          <p className="section-kicker">Spiritual Oversight</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-ink)] mt-2">
             Current Chaplain
           </h1>
-          <p className="text-sm text-[#EAF1FB]/80 mt-3 max-w-2xl">
+          <p className="text-base text-[var(--color-ink-muted)] mt-3 max-w-2xl leading-relaxed">
             Pastoral leadership guiding CYF AVMCC in Scripture, prayer, and spiritual maturity.
           </p>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
+      <section className="py-14 sm:py-20 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {loading ? (
             <LoadingSkeleton rows={3} />
@@ -56,46 +58,61 @@ export function ChaplainPage() {
             <EmptyState
               title="No Current Chaplain Assigned"
               description="Administrators can set the active Chaplain profile in the Admin Console."
+              action={
+                <Link to="/leadership" className="btn-outline px-5 py-2.5 text-sm">
+                  View Leadership Archive
+                </Link>
+              }
             />
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <EditorialReveal className="surface-card p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               <div className="lg:col-span-5">
-                <div className="aspect-[3/4] rounded-xl overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC]">
+                <div className="aspect-[4/5] max-w-md mx-auto lg:mx-0 rounded-2xl overflow-hidden border border-[var(--color-line-blue)] bg-[var(--color-primary-tint)] shadow-sm">
                   <ImageWithFallback
                     src={chaplainPortrait || chaplain.portrait_url}
                     alt={chaplain.full_name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
               </div>
-              <div className="lg:col-span-7 space-y-6">
+              <div className="lg:col-span-7 space-y-5">
                 <div>
-                  <h2 className="font-display text-3xl font-bold text-[#17243A]">{chaplain.full_name}</h2>
-                  <p className="text-sm font-semibold text-[#2456A4] mt-1">{chaplain.official_title}</p>
+                  <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--color-ink)]">
+                    {chaplain.full_name}
+                  </h2>
+                  {title && (
+                    <p className="text-sm font-bold text-[var(--color-primary)] mt-1.5">{title}</p>
+                  )}
                   {chaplain.tenure_start && (
-                    <p className="text-xs text-[#526075] mt-1">
-                      In office since {new Date(chaplain.tenure_start).toLocaleDateString(undefined, { dateStyle: 'long' })}
+                    <p className="text-xs font-medium text-[var(--color-ink-subtle)] mt-1">
+                      In office since{' '}
+                      {new Date(chaplain.tenure_start).toLocaleDateString(undefined, { dateStyle: 'long' })}
                     </p>
                   )}
                 </div>
-                <div className="border-t border-[#E3EAF3] pt-6 space-y-4">
-                  <p className="text-lg font-medium text-[#17243A] leading-relaxed">{chaplain.introduction}</p>
-                  <p className="text-base text-[#526075] leading-relaxed whitespace-pre-line">{chaplain.biography}</p>
-                </div>
+                {(intro || bio) && (
+                  <div className="border-t border-[var(--color-line)] pt-5 space-y-4">
+                    {intro && (
+                      <p className="text-lg font-semibold text-[var(--color-ink)] leading-relaxed">{intro}</p>
+                    )}
+                    {bio && (
+                      <p className="text-base text-[var(--color-ink-muted)] leading-relaxed whitespace-pre-line">
+                        {bio}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <div className="pt-4">
-                  <Link
-                    to="/leadership"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#123B78] hover:text-[#2456A4]"
-                  >
-                    Browse Historical Leadership & Past Chaplains
+                  <Link to="/leadership" className="btn-outline px-5 py-2.5 text-sm">
+                    Browse Historical Leadership &amp; Past Chaplains
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </div>
-            </div>
+            </EditorialReveal>
           )}
         </div>
       </section>
-    </PageTransition>
+    </div>
   );
 }

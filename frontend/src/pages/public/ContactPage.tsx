@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Mail, MapPin, Clock } from 'lucide-react';
-import { PageTransition } from '../../components/common/MotionPrimitives';
+import { Clock, Mail, MapPin } from 'lucide-react';
+import { EditorialReveal } from '../../components/common/MotionPrimitives';
 import { useToast } from '../../context/ToastContext';
 import { contentService } from '../../services/content.service';
 import { extractApiError } from '../../services/api';
@@ -46,51 +46,61 @@ export function ContactPage() {
     }
   };
 
+  const infoItems = [
+    {
+      icon: MapPin,
+      title: 'Sanctuary Location',
+      value: settings.address || settings.venue,
+    },
+    {
+      icon: Clock,
+      title: 'Service Schedule',
+      value: settings.service_times,
+    },
+    {
+      icon: Mail,
+      title: 'Fellowship Desk',
+      value: `${settings.contact_email}${settings.contact_phone ? ` · ${settings.contact_phone}` : ''}`,
+    },
+  ];
+
   return (
-    <PageTransition>
-      <section className="pt-28 pb-12 bg-[#F5F8FC] border-b border-[#E3EAF3]">
+    <div className="bg-white text-[var(--color-ink)]">
+      <section className="py-14 sm:py-16 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#2456A4]">Reach Out</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#17243A] mt-2">
+          <p className="section-kicker">Reach Out</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--color-ink)] mt-2">
             Contact CYF AVMCC
           </h1>
-          <p className="text-base text-[#526075] mt-3 max-w-2xl">
+          <p className="text-base text-[var(--color-ink-muted)] mt-3 max-w-2xl leading-relaxed">
             Have questions about joining a family, upcoming conferences, or pastoral care? Send us a message.
           </p>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-5 space-y-6">
-            <h2 className="font-display text-2xl font-bold text-[#17243A]">Fellowship Information</h2>
-            <div className="space-y-4 text-sm text-[#526075]">
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-[#17243A]">Sanctuary Location</p>
-                  <p>{settings.address || settings.venue}</p>
+      <section className="py-14 sm:py-20 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          <EditorialReveal className="lg:col-span-5 space-y-5">
+            <h2 className="font-display text-2xl font-extrabold text-[var(--color-ink)]">
+              Fellowship Information
+            </h2>
+            <div className="space-y-4">
+              {infoItems.map(({ icon: Icon, title, value }) => (
+                <div key={title} className="surface-card-soft p-5 flex items-start gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-white text-[var(--color-primary)] border border-[var(--color-line-blue)] flex items-center justify-center shrink-0">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--color-ink)]">{title}</p>
+                    <p className="text-sm text-[var(--color-ink-muted)] mt-0.5 break-words">{value}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-[#17243A]">Service Schedule</p>
-                  <p>{settings.service_times}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-[#17243A]">Fellowship Desk</p>
-                  <p>{settings.contact_email}{settings.contact_phone ? ` · ${settings.contact_phone}` : ''}</p>
-                </div>
-              </div>
+              ))}
             </div>
-          </div>
+          </EditorialReveal>
 
-          <div className="lg:col-span-7">
-            <form onSubmit={handleSubmit} className="rounded-xl border border-[#E3EAF3] bg-[#F5F8FC] p-6 sm:p-8 space-y-5">
+          <EditorialReveal delay={0.08} className="lg:col-span-7">
+            <form onSubmit={handleSubmit} className="surface-card p-6 sm:p-8 space-y-5">
               <div className="absolute left-[-9999px]" aria-hidden="true">
                 <label htmlFor="contact-website">Website</label>
                 <input
@@ -103,13 +113,13 @@ export function ContactPage() {
                 />
               </div>
               {submitted && (
-                <div className="rounded-lg border border-[#123B78]/25 bg-white px-4 py-3 text-sm text-[#123B78] font-medium">
+                <div className="rounded-xl border border-[var(--color-line-blue)] bg-[var(--color-primary-tint)] px-4 py-3 text-sm text-[var(--color-primary)] font-semibold">
                   Message received. Thank you for reaching out to CYF AVMCC.
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="contact-name" className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                  <label htmlFor="contact-name" className="block text-xs font-bold text-[var(--color-ink)] mb-1.5">
                     Full Name
                   </label>
                   <input
@@ -118,11 +128,11 @@ export function ContactPage() {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full rounded-lg border border-[#E3EAF3] bg-white px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl border border-[var(--color-line)] bg-white px-4 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-primary)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="contact-email" className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                  <label htmlFor="contact-email" className="block text-xs font-bold text-[var(--color-ink)] mb-1.5">
                     Email Address
                   </label>
                   <input
@@ -131,12 +141,12 @@ export function ContactPage() {
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full rounded-lg border border-[#E3EAF3] bg-white px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl border border-[var(--color-line)] bg-white px-4 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-primary)] focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="contact-subject" className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                <label htmlFor="contact-subject" className="block text-xs font-bold text-[var(--color-ink)] mb-1.5">
                   Subject
                 </label>
                 <input
@@ -145,11 +155,11 @@ export function ContactPage() {
                   required
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  className="w-full rounded-lg border border-[#E3EAF3] bg-white px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-[var(--color-line)] bg-white px-4 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-primary)] focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="contact-message" className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                <label htmlFor="contact-message" className="block text-xs font-bold text-[var(--color-ink)] mb-1.5">
                   Message
                 </label>
                 <textarea
@@ -158,20 +168,20 @@ export function ContactPage() {
                   required
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  className="w-full rounded-lg border border-[#E3EAF3] bg-white px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-[var(--color-line)] bg-white px-4 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-primary)] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-3 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] disabled:opacity-60 transition-colors"
+                className="btn-primary px-7 py-3 disabled:opacity-60"
               >
                 {submitting ? 'Sending...' : 'Send Message'}
               </button>
             </form>
-          </div>
+          </EditorialReveal>
         </div>
       </section>
-    </PageTransition>
+    </div>
   );
 }

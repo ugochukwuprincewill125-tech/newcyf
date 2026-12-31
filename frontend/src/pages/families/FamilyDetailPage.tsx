@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Users, Award } from 'lucide-react';
-import { PageTransition } from '../../components/common/MotionPrimitives';
+import { ArrowLeft, Award, Calendar, Users } from 'lucide-react';
+import { AnimatedCounter, EditorialReveal } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
-import { resolveFamilyImage, familySlotKey } from '../../utils/media';
+import { familySlotKey, resolveFamilyImage } from '../../utils/media';
 import { useSiteImages } from '../../context/SiteImagesContext';
+import { getFamilyPresetBySlug } from '../../theme/familyTheme';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { familyService } from '../../services/family.service';
 import { useAuth } from '../../context/AuthContext';
@@ -50,11 +51,22 @@ export function FamilyDetailPage() {
     load();
   }, [slug, user?.id]);
 
+  const preset = getFamilyPresetBySlug(data?.slug || slug);
+  const accent = preset.key !== 'default' ? preset.color : data?.color_hex || '#0012D8';
+  const accentSoft = preset.key !== 'default' ? preset.soft : '#ECEEFF';
+  const accentText = preset.key !== 'default' ? preset.mutedText : '#0012D8';
+
   return (
-    <PageTransition>
-      <section className="pt-28 pb-12 bg-[#F5F8FC] border-b border-[#E3EAF3]">
+    <div className="bg-white text-[var(--color-ink)]">
+      <section
+        className="py-12 sm:py-16 border-b border-[var(--color-line)]"
+        style={{ background: `linear-gradient(180deg, ${accentSoft} 0%, #FFFFFF 100%)` }}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Link to="/families" className="inline-flex items-center gap-2 text-xs font-semibold text-[#123B78] hover:underline mb-4">
+          <Link
+            to="/families"
+            className="inline-flex items-center gap-2 text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] mb-5"
+          >
             <ArrowLeft className="h-3.5 w-3.5" />
             All Families
           </Link>
@@ -63,113 +75,137 @@ export function FamilyDetailPage() {
           ) : error ? (
             <ErrorState message={error} onRetry={load} />
           ) : data ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <EditorialReveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7 space-y-4">
-                <div className="flex items-center gap-2.5 text-xs font-semibold text-[#526075]">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-[var(--color-ink-muted)]">
                   <span
                     className="inline-block h-3 w-3 rounded-full"
-                    style={{ backgroundColor: data.color_hex }}
+                    style={{ backgroundColor: accent }}
                     aria-hidden="true"
                   />
-                  <span>{data.color_name}</span>
+                  <span style={{ color: accentText }}>{data.color_name}</span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">{data.member_count} members</span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">{data.total_points} points</span>
                 </div>
-                <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#17243A]">{data.name}</h1>
-                <p className="text-base text-[#526075] leading-relaxed">{data.description}</p>
-                <p className="text-sm italic text-[#123B78] font-medium">“{data.motto}”</p>
+                <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--color-ink)]">
+                  {data.name}
+                </h1>
+                <p className="text-base text-[var(--color-ink-muted)] leading-relaxed">{data.description}</p>
+                {data.motto && (
+                  <p className="text-sm italic font-semibold" style={{ color: accentText }}>
+                    &ldquo;{data.motto}&rdquo;
+                  </p>
+                )}
                 {data.leader_name && (
-                  <p className="text-sm text-[#17243A]">
-                    <span className="text-[#526075]">Family Leader:</span> <span className="font-semibold">{data.leader_name}</span>
+                  <p className="text-sm text-[var(--color-ink)]">
+                    <span className="text-[var(--color-ink-muted)]">Family Leader:</span>{' '}
+                    <span className="font-bold">{data.leader_name}</span>
                   </p>
                 )}
               </div>
               <div className="lg:col-span-5">
-                <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E3EAF3]">
+                <div className="aspect-[4/3] rounded-3xl overflow-hidden border border-[var(--color-line)] bg-white shadow-[0_20px_50px_-24px_rgba(11,16,46,0.2)]">
                   <ImageWithFallback
                     src={imageFor(familySlotKey(data.slug)) || resolveFamilyImage(data.banner_image)}
                     alt={data.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
               </div>
-            </div>
+            </EditorialReveal>
           ) : null}
         </div>
       </section>
 
       {data && (
-        <section className="py-16 bg-white">
+        <section className="py-14 sm:py-18 bg-white">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             {/* Key Metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div className="rounded-xl border border-[#E3EAF3] p-6 bg-[#F5F8FC]">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#526075]">
-                  <Users className="h-4 w-4 text-[#123B78]" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div className="surface-card p-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-ink-muted)]">
+                  <Users className="h-4 w-4" style={{ color: accentText }} />
                   <span>Registered Members</span>
                 </div>
-                <p className="font-display text-3xl font-extrabold text-[#17243A] mt-2 tabular-nums">{data.member_count}</p>
+                <p className="font-display text-3xl font-extrabold text-[var(--color-ink)] mt-2">
+                  <AnimatedCounter value={data.member_count} />
+                </p>
               </div>
-              <div className="rounded-xl border border-[#E3EAF3] p-6 bg-[#F5F8FC]">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#526075]">
-                  <Calendar className="h-4 w-4 text-[#123B78]" />
+              <div className="surface-card p-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-ink-muted)]">
+                  <Calendar className="h-4 w-4" style={{ color: accentText }} />
                   <span>Recorded Attendances</span>
                 </div>
-                <p className="font-display text-3xl font-extrabold text-[#17243A] mt-2 tabular-nums">{data.attendance_total}</p>
+                <p className="font-display text-3xl font-extrabold text-[var(--color-ink)] mt-2">
+                  <AnimatedCounter value={data.attendance_total} />
+                </p>
               </div>
-              <div className="rounded-xl border border-[#E3EAF3] p-6 bg-[#F5F8FC]">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#526075]">
-                  <Award className="h-4 w-4 text-[#123B78]" />
+              <div className="surface-card p-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-ink-muted)]">
+                  <Award className="h-4 w-4" style={{ color: accentText }} />
                   <span>Family Points</span>
                 </div>
-                <p className="font-display text-3xl font-extrabold text-[#17243A] mt-2 tabular-nums">{data.total_points}</p>
+                <p className="font-display text-3xl font-extrabold text-[var(--color-ink)] mt-2">
+                  <AnimatedCounter value={data.total_points} />
+                </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-              {/* Family Events */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="space-y-4">
-                <h2 className="font-display text-2xl font-bold text-[#17243A]">Family Events</h2>
+                <h2 className="font-display text-2xl font-extrabold text-[var(--color-ink)]">
+                  Family Events
+                </h2>
                 {data.events.length === 0 ? (
                   <EmptyState
                     title="No Family-Specific Events"
                     description="Check the main CYF Events calendar for fellowship-wide gatherings."
+                    action={
+                      <Link to="/events" className="btn-outline px-4 py-2 text-xs">
+                        View Events Calendar
+                      </Link>
+                    }
                   />
                 ) : (
-                  <div className="divide-y divide-[#E3EAF3] border-y border-[#E3EAF3]">
+                  <div className="space-y-3">
                     {data.events.map((ev) => (
-                      <div key={ev.id} className="py-4 flex items-center justify-between gap-4">
+                      <Link
+                        key={ev.id}
+                        to={`/events/${ev.slug}`}
+                        className="surface-card-interactive p-5 flex items-center justify-between gap-4"
+                      >
                         <div>
-                          <p className="font-semibold text-[#17243A]">{ev.title}</p>
-                          <p className="text-xs text-[#526075] mt-0.5">
+                          <p className="font-bold text-[var(--color-ink)]">{ev.title}</p>
+                          <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
                             {new Date(ev.start_at).toLocaleDateString()} · {ev.venue}
                           </p>
                         </div>
-                        <Link to={`/events/${ev.slug}`} className="text-xs font-bold text-[#123B78]">
-                          View
-                        </Link>
-                      </div>
+                        <span className="text-xs font-bold text-[var(--color-primary)] shrink-0">View</span>
+                      </Link>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Family Announcements */}
               <div className="space-y-4">
-                <h2 className="font-display text-2xl font-bold text-[#17243A]">Family Announcements</h2>
+                <h2 className="font-display text-2xl font-extrabold text-[var(--color-ink)]">
+                  Family Announcements
+                </h2>
                 {data.announcements.length === 0 ? (
                   <EmptyState
                     title="No Family Notices"
                     description="General announcements appear on the main Announcements board."
                   />
                 ) : (
-                  <div className="divide-y divide-[#E3EAF3] border-y border-[#E3EAF3]">
+                  <div className="space-y-3">
                     {data.announcements.map((a) => (
-                      <div key={a.id} className="py-4">
-                        <p className="font-semibold text-[#17243A]">{a.title}</p>
-                        <p className="text-sm text-[#526075] mt-1">{a.summary}</p>
+                      <div key={a.id} className="surface-card p-5">
+                        <p className="font-bold text-[var(--color-ink)]">{a.title}</p>
+                        <p className="text-sm text-[var(--color-ink-muted)] mt-1 leading-relaxed">
+                          {a.summary}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -179,37 +215,50 @@ export function FamilyDetailPage() {
 
             {/* Family Member Roster (Protected: Only visible to signed-in members) */}
             <div className="space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#17243A]">Family Member Roster</h2>
+              <h2 className="font-display text-2xl font-extrabold text-[var(--color-ink)]">
+                Family Member Roster
+              </h2>
               {!user ? (
-                <div className="rounded-xl border border-[#E3EAF3] bg-[#F5F8FC] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="surface-card-soft p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <p className="font-semibold text-[#17243A]">Member Privacy Protected</p>
-                    <p className="text-sm text-[#526075]">Sign in as an approved CYF member to view the family member roster.</p>
+                    <p className="font-bold text-[var(--color-ink)]">Member Privacy Protected</p>
+                    <p className="text-sm text-[var(--color-ink-muted)] mt-0.5">
+                      Sign in as an approved CYF member to view the family member roster.
+                    </p>
                   </div>
-                  <Link to="/login" className="px-4 py-2 rounded-lg bg-[#123B78] text-white text-sm font-semibold whitespace-nowrap">
+                  <Link to="/login" className="btn-primary px-5 py-2.5 text-sm">
                     Sign In
                   </Link>
                 </div>
               ) : data.members.length === 0 ? (
-                <EmptyState title="No Assigned Members Yet" description="Members who select this family during registration will appear here." />
+                <EmptyState
+                  title="No Assigned Members Yet"
+                  description="Members who select this family during registration will appear here."
+                />
               ) : (
-                <div className="rounded-xl border border-[#E3EAF3] overflow-x-auto">
+                <div className="surface-card overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-[#F5F8FC] border-b border-[#E3EAF3] text-xs uppercase text-[#526075]">
+                    <thead className="bg-[var(--color-primary-tint)]/70 border-b border-[var(--color-line)] text-xs uppercase tracking-wider text-[var(--color-ink-subtle)]">
                       <tr>
-                        <th className="px-4 py-3">Member</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Department</th>
-                        <th className="px-4 py-3 text-right">Points</th>
+                        <th className="px-5 py-3.5 font-bold">Member</th>
+                        <th className="px-5 py-3.5 font-bold">Status</th>
+                        <th className="px-5 py-3.5 font-bold">Department</th>
+                        <th className="px-5 py-3.5 text-right font-bold">Points</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E3EAF3]">
+                    <tbody className="divide-y divide-[var(--color-line)]">
                       {data.members.map((m) => (
-                        <tr key={m.id}>
-                          <td className="px-4 py-3 font-medium text-[#17243A]">{m.full_name}</td>
-                          <td className="px-4 py-3 text-[#526075] capitalize">{m.membership_status.replace('_', ' ')}</td>
-                          <td className="px-4 py-3 text-[#526075]">{m.department || 'General'}</td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#123B78]">{m.points}</td>
+                        <tr key={m.id} className="hover:bg-[var(--color-primary-tint)]/35 transition-colors">
+                          <td className="px-5 py-3.5 font-semibold text-[var(--color-ink)]">{m.full_name}</td>
+                          <td className="px-5 py-3.5 text-[var(--color-ink-muted)] capitalize">
+                            {m.membership_status.replace('_', ' ')}
+                          </td>
+                          <td className="px-5 py-3.5 text-[var(--color-ink-muted)]">
+                            {m.department || 'General'}
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-mono tabular-nums font-bold text-[var(--color-primary)]">
+                            {m.points}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -220,6 +269,6 @@ export function FamilyDetailPage() {
           </div>
         </section>
       )}
-    </PageTransition>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search, Shield } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -59,27 +59,27 @@ export function DirectoryPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Member Directory</h1>
-            <p className="text-sm text-[#526075] mt-1 tabular-nums">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B102E] tracking-tight">Member Directory</h1>
+            <p className="text-sm text-slate-600 mt-1 tabular-nums">
               {count} fellowship members · Private contact fields are protected on the server
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs text-[var(--family-muted,#123B78)] font-medium">
+          <div className="inline-flex items-center gap-1.5 text-xs text-[var(--family-muted,#0012D8)] font-semibold">
             <Shield className="h-4 w-4" />
             <span>Role-based contact privacy active</span>
           </div>
         </div>
 
         {/* Filters */}
-        <form onSubmit={handleSearch} className="rounded-xl border border-[#E3EAF3] bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <form onSubmit={handleSearch} className="rounded-2xl border border-[#E2E5F2] bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
           <div className="relative sm:col-span-2">
-            <Search className="h-4 w-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               placeholder="Search name or department..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E3EAF3] text-sm"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#CBD5E1] text-sm focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
             />
           </div>
           <select
@@ -89,7 +89,7 @@ export function DirectoryPage() {
               setPage(1);
             }}
             aria-label="Filter by family"
-            className="rounded-lg border border-[#E3EAF3] bg-white px-3 py-2 text-sm"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
           >
             <option value="">All Families</option>
             {families.map((f) => (
@@ -103,7 +103,7 @@ export function DirectoryPage() {
               setPage(1);
             }}
             aria-label="Filter by status"
-            className="rounded-lg border border-[#E3EAF3] bg-white px-3 py-2 text-sm"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -120,40 +120,40 @@ export function DirectoryPage() {
         ) : members.length === 0 ? (
           <EmptyState title="No Members Found" description="Try adjusting your search or family filter." />
         ) : (
-          <div className="rounded-xl border border-[#E3EAF3] bg-white overflow-x-auto">
+          <div className="rounded-2xl border border-[#E2E5F2] bg-white overflow-x-auto shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--family-soft,#F5F8FC)] border-b border-[#E3EAF3] text-xs uppercase text-[#526075]">
+              <thead className="bg-[var(--family-soft,#F6F7FF)] border-b border-[#E2E5F2] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Member</th>
-                  <th className="px-4 py-3">Family</th>
-                  <th className="px-4 py-3">Department</th>
-                  <th className="px-4 py-3">Contact (Authorized)</th>
-                  <th className="px-4 py-3 text-right">Points</th>
+                  <th className="px-4 py-3.5">Member</th>
+                  <th className="px-4 py-3.5">Family</th>
+                  <th className="px-4 py-3.5">Department</th>
+                  <th className="px-4 py-3.5">Contact (Authorized)</th>
+                  <th className="px-4 py-3.5 text-right">Points</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E3EAF3]">
+              <tbody className="divide-y divide-[#ECEEF8]">
                 {members.map((m) => (
-                  <tr key={m.id}>
+                  <tr key={m.id} className="hover:bg-[#F6F7FF] transition-colors">
                     <td className="px-4 py-3.5">
-                      <p className="font-semibold text-[#17243A]">{m.full_name}</p>
-                      <p className="text-xs text-[#526075] capitalize">{m.membership_status.replace('_', ' ')}</p>
+                      <p className="font-semibold text-[#0B102E]">{m.full_name}</p>
+                      <p className="text-xs text-slate-500 capitalize">{m.membership_status.replace('_', ' ')}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       {m.family_name ? (
-                        <span className="inline-flex items-center gap-2 text-xs font-medium text-[#17243A]">
+                        <span className="inline-flex items-center gap-2 text-xs font-medium text-[#0B102E]">
                           <span
                             className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: m.family_color || '#123B78' }}
+                            style={{ backgroundColor: m.family_color || '#0012D8' }}
                             aria-hidden="true"
                           />
                           {m.family_name}
                         </span>
                       ) : (
-                        <span className="text-xs text-[#526075]">Unassigned</span>
+                        <span className="text-xs text-slate-500">Unassigned</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#526075]">{m.department || 'General'}</td>
-                    <td className="px-4 py-3.5 text-xs text-[#526075]">
+                    <td className="px-4 py-3.5 text-xs text-slate-600">{m.department || 'General'}</td>
+                    <td className="px-4 py-3.5 text-xs text-slate-600">
                       {m.email || m.phone ? (
                         <div>
                           {m.email && <p>{m.email}</p>}
@@ -163,7 +163,7 @@ export function DirectoryPage() {
                         <span>Private</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums font-semibold text-[var(--family-muted,#123B78)]">{m.points}</td>
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums font-semibold text-[var(--family-muted,#0012D8)]">{m.points}</td>
                   </tr>
                 ))}
               </tbody>

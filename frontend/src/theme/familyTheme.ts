@@ -1,4 +1,4 @@
-﻿import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 export type FamilyKey = 'agape' | 'lords-favour' | 'triumphant' | 'faith' | 'default';
 
@@ -45,24 +45,24 @@ const DEFAULT_THEME: FamilyTheme = {
   key: 'default',
   label: 'CYF AVMCC',
   months: '',
-  color: '#123B78',
-  dark: '#0F2F63',
-  darker: '#081D3A',
-  light: '#3976D5',
-  soft: '#EEF4FC',
-  softAlt: '#E3ECF8',
-  border: '#C9D8EC',
-  ring: '#3976D5',
+  color: '#0012D8',
+  dark: '#0106B7',
+  darker: '#020284',
+  light: '#1A2EFF',
+  soft: '#ECEEFF',
+  softAlt: '#D7DCFF',
+  border: '#C5CCFF',
+  ring: '#0012D8',
   contrastText: '#FFFFFF',
   onHero: '#FFFFFF',
-  onHeroMuted: 'rgba(255,255,255,0.78)',
-  onHeroSoft: 'rgba(255,255,255,0.14)',
-  mutedText: '#123B78',
-  ink: '#081D3A',
-  glow: 'rgba(18,59,120,0.30)',
-  heroGradient: 'linear-gradient(135deg, #081D3A 0%, #123B78 55%, #3976D5 100%)',
-  actionGradient: 'linear-gradient(135deg, #3976D5 0%, #123B78 100%)',
-  sidebarGradient: 'linear-gradient(180deg, #081D3A 0%, #123B78 55%, #2456A4 100%)',
+  onHeroMuted: 'rgba(255,255,255,0.84)',
+  onHeroSoft: 'rgba(255,255,255,0.16)',
+  mutedText: '#0012D8',
+  ink: '#0B102E',
+  glow: 'rgba(0,18,216,0.32)',
+  heroGradient: 'linear-gradient(135deg, #020284 0%, #0106B7 45%, #0012D8 82%, #1A2EFF 100%)',
+  actionGradient: 'linear-gradient(135deg, #0012D8 0%, #0106B7 100%)',
+  sidebarGradient: 'linear-gradient(180deg, #020284 0%, #0106B7 55%, #0012D8 100%)',
 };
 
 const FAMILY_THEMES: Record<Exclude<FamilyKey, 'default'>, FamilyTheme> = {

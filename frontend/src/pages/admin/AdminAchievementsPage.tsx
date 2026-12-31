@@ -85,7 +85,7 @@ export function AdminAchievementsPage() {
         title="Achievements"
         description="Members earn an achievement automatically when their verified game points reach its threshold."
         action={
-          <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2F5F]">
+          <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
             <Plus className="h-4 w-4" /> New achievement
           </button>
         }
@@ -94,14 +94,14 @@ export function AdminAchievementsPage() {
         {items.map((item) => (
           <tr key={item.id}>
             <td className="px-4 py-3">
-              <p className="font-medium text-[#17243A]">{item.name}</p>
-              <p className="text-xs text-[#526075]">{item.description}</p>
+              <p className="font-medium text-[#0B102E]">{item.name}</p>
+              <p className="text-xs text-[#475569]">{item.description}</p>
             </td>
-            <td className="px-4 py-3 tabular-nums text-[#526075]">{item.points_threshold}</td>
-            <td className="px-4 py-3 tabular-nums text-[#526075]">{item.earned_count ?? 0}</td>
+            <td className="px-4 py-3 tabular-nums text-[#475569]">{item.points_threshold}</td>
+            <td className="px-4 py-3 tabular-nums text-[#475569]">{item.earned_count ?? 0}</td>
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => openEditor(item)} className="inline-flex items-center gap-1 text-xs text-[#2456A4] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
+                <button type="button" onClick={() => openEditor(item)} className="inline-flex items-center gap-1 text-xs text-[#0012D8] hover:underline"><Pencil className="h-3 w-3" /> Edit</button>
                 <button type="button" onClick={() => void remove(item)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Trash2 className="h-3 w-3" /> Delete</button>
               </div>
             </td>

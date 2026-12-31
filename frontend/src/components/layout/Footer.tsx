@@ -1,6 +1,7 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { contentService } from '../../services/content.service';
+import { CyfLogo } from '../common/CyfLogo';
 import type { SiteSettings } from '../../types';
 
 const DEFAULTS: SiteSettings = {
@@ -25,55 +26,78 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="bg-[#081D3A] text-white border-t border-white/10">
+    <footer className="bg-[var(--color-primary-tint)] text-[var(--color-ink)] border-t border-[var(--color-line-blue)]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-          <div className="md:col-span-4 space-y-4">
-            <div>
-              <span className="font-display text-3xl font-normal tracking-tight text-white">{settings.church_name}</span>
-              <p className="text-[10px] font-semibold tracking-[0.22em] uppercase text-white/55 mt-2">{settings.fellowship_name}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-10">
+          <div className="sm:col-span-2 md:col-span-4 space-y-4">
+            <div className="flex items-center gap-3.5">
+              <CyfLogo size={46} />
+              <div>
+                <Link to="/" className="font-display text-2xl font-extrabold tracking-tight text-[var(--color-primary)] block leading-tight">
+                  {settings.church_name}
+                </Link>
+                <p className="text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--color-ink-subtle)] mt-0.5">
+                  {settings.fellowship_name}
+                </p>
+              </div>
             </div>
-            <p className="text-sm text-white/75 leading-relaxed max-w-sm">{settings.tagline}</p>
-            <p className="text-xs text-white/60 leading-relaxed">{settings.service_times}</p>
+            <p className="text-sm text-[var(--color-ink-muted)] leading-relaxed max-w-sm">
+              {settings.tagline}
+            </p>
+            {settings.service_times && (
+              <p className="text-xs font-medium text-[var(--color-ink-subtle)] leading-relaxed">
+                {settings.service_times}
+              </p>
+            )}
           </div>
 
           <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-semibold tracking-[0.14em] uppercase text-white/60">Fellowship</h4>
-            <ul className="space-y-2.5 text-sm text-white/78">
-              <li><Link to="/about" className="hover:text-white transition-colors">About CYF</Link></li>
-              <li><Link to="/chaplain" className="hover:text-white transition-colors">Current Chaplain</Link></li>
-              <li><Link to="/leadership" className="hover:text-white transition-colors">Leadership Archive</Link></li>
-              <li><Link to="/families" className="hover:text-white transition-colors">Our Families</Link></li>
+            <h4 className="font-sans text-xs font-bold tracking-[0.1em] uppercase text-[var(--color-ink)]">
+              Fellowship
+            </h4>
+            <ul className="space-y-2.5 text-sm text-[var(--color-ink-muted)]">
+              <li><Link to="/about" className="hover:text-[var(--color-primary)] transition-colors">About CYF</Link></li>
+              <li><Link to="/chaplain" className="hover:text-[var(--color-primary)] transition-colors">Current Chaplain</Link></li>
+              <li><Link to="/leadership" className="hover:text-[var(--color-primary)] transition-colors">Leadership Archive</Link></li>
+              <li><Link to="/families" className="hover:text-[var(--color-primary)] transition-colors">Our Families</Link></li>
             </ul>
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-semibold tracking-[0.14em] uppercase text-white/60">Life & Resources</h4>
-            <ul className="space-y-2.5 text-sm text-white/78">
-              <li><Link to="/events" className="hover:text-white transition-colors">Events Calendar</Link></li>
-              <li><Link to="/announcements" className="hover:text-white transition-colors">Announcements</Link></li>
-              <li><Link to="/memories" className="hover:text-white transition-colors">Memories Gallery</Link></li>
-              <li><Link to="/resources" className="hover:text-white transition-colors">Bulletins & Resources</Link></li>
-              <li><Link to="/sermons" className="hover:text-white transition-colors">Sermon Library</Link></li>
+            <h4 className="font-sans text-xs font-bold tracking-[0.1em] uppercase text-[var(--color-ink)]">
+              Life &amp; Resources
+            </h4>
+            <ul className="space-y-2.5 text-sm text-[var(--color-ink-muted)]">
+              <li><Link to="/events" className="hover:text-[var(--color-primary)] transition-colors">Events Calendar</Link></li>
+              <li><Link to="/announcements" className="hover:text-[var(--color-primary)] transition-colors">Announcements</Link></li>
+              <li><Link to="/memories" className="hover:text-[var(--color-primary)] transition-colors">Memories Gallery</Link></li>
+              <li><Link to="/resources" className="hover:text-[var(--color-primary)] transition-colors">Bulletins &amp; Resources</Link></li>
+              <li><Link to="/sermons" className="hover:text-[var(--color-primary)] transition-colors">Sermon Library</Link></li>
             </ul>
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-semibold tracking-[0.14em] uppercase text-white/60">Connect</h4>
-            <ul className="space-y-2.5 text-sm text-white/78">
-              <li><Link to="/contact" className="hover:text-white transition-colors">Contact Fellowship</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Member Sign In</Link></li>
-              <li><Link to="/register" className="hover:text-white transition-colors">Join CYF AVMCC</Link></li>
-              <li className="text-xs text-white/55 pt-2">{settings.contact_email}</li>
+            <h4 className="font-sans text-xs font-bold tracking-[0.1em] uppercase text-[var(--color-ink)]">
+              Connect
+            </h4>
+            <ul className="space-y-2.5 text-sm text-[var(--color-ink-muted)]">
+              <li><Link to="/contact" className="hover:text-[var(--color-primary)] transition-colors">Contact Fellowship</Link></li>
+              <li><Link to="/login" className="hover:text-[var(--color-primary)] transition-colors">Member Sign In</Link></li>
+              <li><Link to="/register" className="hover:text-[var(--color-primary)] transition-colors">Join CYF AVMCC</Link></li>
+              {settings.contact_email && (
+                <li className="text-xs font-medium text-[var(--color-ink-subtle)] pt-2 break-all">
+                  {settings.contact_email}
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/55">
+        <div className="mt-12 pt-6 border-t border-[var(--color-line-blue)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-ink-subtle)]">
           <p>© {new Date().getFullYear()} Christian Youth Fellowship, AVMCC. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link to="/about" className="hover:text-white transition-colors">Member Privacy & Charter</Link>
-            <Link to="/contact" className="hover:text-white transition-colors">Support</Link>
+            <Link to="/about" className="hover:text-[var(--color-primary)] transition-colors">Member Privacy &amp; Charter</Link>
+            <Link to="/contact" className="hover:text-[var(--color-primary)] transition-colors">Support</Link>
           </div>
         </div>
       </div>

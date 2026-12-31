@@ -57,7 +57,7 @@ export function AdminNotificationsPage() {
           description="Broadcast an in-app notification and optional email to all members, one family, or one role."
         />
 
-        <form onSubmit={submit} className="space-y-4 rounded-xl border border-[#E3EAF3] bg-white p-6">
+        <form onSubmit={submit} className="space-y-4 rounded-2xl border border-[#E2E5F2] bg-white p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AdminField label="Audience">
               <select
@@ -138,7 +138,7 @@ export function AdminNotificationsPage() {
           <AdminFormActions onCancel={() => setForm((current) => ({ ...current, title: '', message: '', action_url: '' }))} busy={busy} label="Send Notification" />
         </form>
 
-        <p className="flex items-center gap-2 text-xs text-[#526075]">
+        <p className="flex items-center gap-2 text-xs text-[#475569]">
           <BellRing className="h-4 w-4" />
           Email delivery follows each member's notification preferences.
         </p>

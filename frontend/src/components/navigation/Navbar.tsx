@@ -1,18 +1,20 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { EASE_EDITORIAL } from '../common/MotionPrimitives';
+import { CyfLogo } from '../common/CyfLogo';
 
 export function Navbar() {
   const { user } = useAuth();
   const location = useLocation();
-  const isHome = location.pathname === '/';
+  const reduced = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -22,7 +24,14 @@ export function Navbar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  const transparent = isHome && !scrolled && !mobileOpen;
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const navLinks = [
     { to: '/about', label: 'About' },
@@ -32,66 +41,74 @@ export function Navbar() {
     { to: '/resources', label: 'Resources' },
   ];
 
+  const mobileExtraLinks = [
+    { to: '/chaplain', label: 'Chaplaincy & Leadership' },
+    { to: '/sermons', label: 'Sermon Library' },
+    { to: '/announcements', label: 'Announcements' },
+    { to: '/contact', label: 'Contact' },
+  ];
+
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        transparent
-          ? 'bg-transparent text-white border-b border-white/10'
-          : 'bg-white/96 backdrop-blur-md text-[#17243A] border-b border-[#E3EAF3] shadow-[0_1px_0_rgba(18,59,120,0.04)]'
+      className={`sticky top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md text-[var(--color-ink)] transition-all duration-200 ${
+        scrolled
+          ? 'border-b border-[var(--color-line)] shadow-[0_6px_24px_-16px_rgba(11,16,46,0.16)]'
+          : 'border-b border-[var(--color-line)]/70'
       }`}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-8">
-        {/* Brand */}
+      <div
+        className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8 transition-all duration-200 ${
+          scrolled ? 'h-[60px]' : 'h-[72px]'
+        }`}
+      >
+        {/* Zone 1: Brand logo & wordmark */}
         <Link
           to="/"
-          className={`group flex flex-col leading-none shrink-0 transition-colors ${
-            transparent ? 'text-white' : 'text-[#123B78]'
-          }`}
+          className="inline-flex items-center gap-2.5 font-display font-extrabold tracking-tight text-[var(--color-primary)] whitespace-nowrap shrink-0 transition-all duration-200 hover:text-[var(--color-primary-hover)] origin-left"
+          style={{ fontSize: scrolled ? '1.15rem' : '1.28rem' }}
         >
-          <span className="font-display text-[1.6rem] font-normal tracking-tight">CYF AVMCC</span>
-          <span className={`text-[9px] font-semibold tracking-[0.22em] uppercase mt-1 ${transparent ? 'text-white/70' : 'text-[#6B7C93]'}`}>
-            Christian Youth Fellowship
-          </span>
+          <CyfLogo size={scrolled ? 32 : 38} className="transition-all duration-200" />
+          <span>CYF AVMCC</span>
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+        {/* Zone 2: Desktop primary navigation */}
+        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `relative py-1 text-[13px] font-semibold tracking-wide whitespace-nowrap shrink-0 transition-colors ${
-                  transparent
-                    ? isActive
-                      ? 'text-white'
-                      : 'text-white/80 hover:text-white'
-                    : isActive
-                    ? 'text-[#123B78]'
-                    : 'text-[#526075] hover:text-[#123B78]'
+                `group relative py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                  isActive
+                    ? 'text-[var(--color-primary)]'
+                    : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   {item.label}
-                  <span
-                    className={`absolute -bottom-1 left-0 h-[2px] rounded-full bg-current transition-all duration-200 ${
-                      isActive ? 'w-full opacity-100' : 'w-0 opacity-0'
-                    }`}
-                  />
+                  {isActive ? (
+                    <motion.span
+                      layoutId="cyf-nav-underline"
+                      transition={{ duration: reduced ? 0 : 0.25, ease: EASE_EDITORIAL }}
+                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[var(--color-primary)]"
+                    />
+                  ) : (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[var(--color-primary)]/40 origin-left scale-x-0 transition-transform duration-200 ease-out group-hover:scale-x-100" />
+                  )}
                 </>
               )}
             </NavLink>
           ))}
         </nav>
 
-        {/* Actions */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
+        {/* Zone 3: Auth & primary action */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {user ? (
             <Link
               to="/dashboard"
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#123B78] text-white hover:bg-[#081D3A] transition-colors shadow-sm whitespace-nowrap shrink-0"
+              className="btn-primary px-5 py-2.5 text-sm"
             >
               Dashboard
             </Link>
@@ -99,19 +116,13 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className={`text-sm font-semibold whitespace-nowrap shrink-0 transition-colors px-2 py-2 ${
-                  transparent ? 'text-white/90 hover:text-white' : 'text-[#17243A] hover:text-[#123B78]'
-                }`}
+                className="btn-ghost px-3.5 py-2 text-sm text-[var(--color-ink-muted)] hover:text-[var(--color-primary)]"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className={`px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 shadow-sm ${
-                  transparent
-                    ? 'bg-white text-[#123B78] hover:bg-[#F0F5FC]'
-                    : 'bg-[#123B78] text-white hover:bg-[#081D3A]'
-                }`}
+                className="btn-primary px-5 py-2.5 text-sm"
               >
                 Join CYF
               </Link>
@@ -119,14 +130,14 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile trigger */}
+        {/* Mobile menu trigger */}
         <button
           type="button"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
           onClick={() => setMobileOpen((o) => !o)}
-          className={`md:hidden p-2 rounded-lg min-h-[44px] min-w-[44px] inline-flex items-center justify-center transition-colors ${
-            transparent ? 'text-white hover:bg-white/10' : 'text-[#17243A] hover:bg-[#F5F8FC]'
-          }`}
+          className="md:hidden p-2 rounded-xl min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-primary-tint)] hover:text-[var(--color-primary)] transition-colors"
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
@@ -134,60 +145,83 @@ export function Navbar() {
 
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
+          <motion.nav
+            id="mobile-nav-drawer"
+            aria-label="Mobile navigation"
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden bg-white border-b border-[#E3EAF3] px-4 py-5 space-y-1 text-[#17243A] shadow-lg"
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduced ? 0 : 0.22, ease: EASE_EDITORIAL }}
+            className="md:hidden bg-white border-b border-[var(--color-line)] px-4 pt-3 pb-5 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(11,16,46,0.22)] max-h-[calc(100vh-64px)] overflow-y-auto"
           >
-            <Link to="/" className="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F5F8FC]">
-              Home
-            </Link>
-            {navLinks.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F5F8FC]"
+            <div className="space-y-1">
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) =>
+                  `flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold min-h-[44px] transition-colors ${
+                    isActive
+                      ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+                      : 'text-[var(--color-ink)] hover:bg-[var(--color-primary-tint)]/60'
+                  }`
+                }
               >
-                {item.label}
-              </Link>
-            ))}
-            <Link to="/chaplain" className="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F5F8FC]">
-              Chaplaincy & Leadership
-            </Link>
-            <Link to="/sermons" className="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F5F8FC]">
-              Sermon Library
-            </Link>
-            <Link to="/contact" className="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F5F8FC]">
-              Contact
-            </Link>
-            <div className="pt-4 border-t border-[#E3EAF3] flex items-center gap-3">
-              {user ? (
-                <Link
-                  to="/dashboard"
-                  className="w-full text-center px-4 py-3 rounded-xl text-sm font-semibold bg-[#123B78] text-white"
+                Home
+              </NavLink>
+              {navLinks.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold min-h-[44px] transition-colors ${
+                      isActive
+                        ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-ink)] hover:bg-[var(--color-primary-tint)]/60'
+                    }`
+                  }
                 >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+
+            <div className="my-3 border-t border-[var(--color-line)]" />
+
+            <div className="space-y-0.5">
+              {mobileExtraLinks.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium min-h-[42px] transition-colors ${
+                      isActive
+                        ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-ink-muted)] hover:bg-[var(--color-primary-tint)]/60 hover:text-[var(--color-ink)]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-[var(--color-line)] flex items-center gap-3">
+              {user ? (
+                <Link to="/dashboard" className="btn-primary w-full min-h-[44px]">
                   Open Dashboard
                 </Link>
               ) : (
                 <>
-                  <Link
-                    to="/login"
-                    className="flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold border border-[#D5E2F2] text-[#123B78]"
-                  >
+                  <Link to="/login" className="btn-outline flex-1 min-h-[44px]">
                     Sign In
                   </Link>
-                  <Link
-                    to="/register"
-                    className="flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold bg-[#123B78] text-white"
-                  >
+                  <Link to="/register" className="btn-primary flex-1 min-h-[44px]">
                     Join CYF
                   </Link>
                 </>
               )}
             </div>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>

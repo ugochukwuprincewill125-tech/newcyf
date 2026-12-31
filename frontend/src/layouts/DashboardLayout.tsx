@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useFamilyTheme } from '../context/FamilyThemeContext';
 import { memberService } from '../services/member.service';
+import { CyfLogo } from '../components/common/CyfLogo';
 
 const MISSING_LABELS: Record<string, string> = {
   first_name: 'first name',
@@ -100,7 +101,7 @@ export function DashboardLayout() {
   };
 
   const navLinkClass = (isActive: boolean) =>
-    `group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+    `group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
       isActive ? 'family-nav-active' : 'family-nav-item'
     }`;
 
@@ -109,10 +110,11 @@ export function DashboardLayout() {
       <div className="px-5 py-5 border-b" style={{ borderColor: theme.onHeroSoft }}>
         <Link
           to="/"
-          className="font-display text-xl font-extrabold tracking-tight block"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight"
           style={{ color: theme.onHero }}
         >
-          CYF AVMCC
+          <CyfLogo size={34} ringed />
+          <span>CYF AVMCC</span>
         </Link>
         <p className="text-xs mt-1.5 truncate" style={{ color: theme.onHeroMuted }}>
           {user?.first_name} {user?.last_name}
@@ -146,13 +148,12 @@ export function DashboardLayout() {
             </NavLink>
           );
         })}
-
       </nav>
 
       <div className="p-3 border-t space-y-1" style={{ borderColor: theme.onHeroSoft }}>
         <Link
           to="/"
-          className="family-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium"
+          className="family-nav-item flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium"
         >
           <Home className="h-4 w-4 shrink-0" />
           <span>Public Website</span>
@@ -160,7 +161,7 @@ export function DashboardLayout() {
         <button
           type="button"
           onClick={handleLogout}
-          className="family-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium"
+          className="family-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>Sign Out</span>
@@ -170,7 +171,7 @@ export function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen family-dashboard text-[#17243A] flex" style={cssVars}>
+    <div className="min-h-screen family-dashboard text-[#0B102E] flex" style={cssVars}>
       {/* Desktop Sidebar */}
       <aside
         className="hidden lg:block w-64 shrink-0 family-sidebar sticky top-0 h-screen"
@@ -182,16 +183,16 @@ export function DashboardLayout() {
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-[#081D3A]/60" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed inset-0 bg-[#0B102E]/45 backdrop-blur-[2px]" onClick={() => setSidebarOpen(false)} />
           <aside
-            className="relative z-10 w-72 h-full family-sidebar"
+            className="relative z-10 w-72 h-full family-sidebar shadow-2xl"
             style={{ borderRight: `1px solid ${theme.darker}` }}
           >
             <button
               type="button"
               aria-label="Close sidebar"
               onClick={() => setSidebarOpen(false)}
-              className="absolute top-4 right-4 p-2 rounded-lg transition-colors hover:bg-white/15"
+              className="absolute top-4 right-4 p-2 rounded-xl transition-colors hover:bg-white/15"
               style={{ color: theme.onHero }}
             >
               <X className="h-5 w-5" />
@@ -208,17 +209,18 @@ export function DashboardLayout() {
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
-            className="p-2 -ml-2 rounded-lg transition-colors hover:bg-white/15"
+            className="p-2 -ml-2 rounded-xl transition-colors hover:bg-white/15"
             style={{ color: theme.onHero }}
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-display font-bold truncate" style={{ color: theme.onHero }}>
-            {familyName || 'CYF Portal'}
+          <span className="inline-flex items-center gap-2 font-display font-bold truncate" style={{ color: theme.onHero }}>
+            <CyfLogo size={26} ringed />
+            <span className="truncate">{familyName || 'CYF Portal'}</span>
           </span>
           <Link
             to="/dashboard/attendance"
-            className="text-xs font-semibold px-2.5 py-1.5 rounded-md family-chip-on-hero"
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg family-chip-on-hero whitespace-nowrap"
           >
             QR Check-In
           </Link>
@@ -231,7 +233,7 @@ export function DashboardLayout() {
           {showProfileBanner && (
             <div
               role="status"
-              className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#F3D9A4] bg-[#FFF8E8] px-4 py-3 text-sm text-[#6B4E12]"
+              className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-[#F3D9A4] bg-[#FFFBEB] px-4 py-3 text-sm text-[#78350F]"
             >
               <UserCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
               <p className="flex-1">
@@ -240,7 +242,7 @@ export function DashboardLayout() {
               </p>
               <Link
                 to="/dashboard/profile"
-                className="inline-flex items-center justify-center rounded-lg bg-[#123B78] px-4 py-2 text-xs font-semibold text-white hover:bg-[#081D3A] transition-colors"
+                className="btn-primary py-2 px-4 text-xs justify-center"
               >
                 Complete profile
               </Link>
@@ -248,7 +250,7 @@ export function DashboardLayout() {
                 type="button"
                 onClick={() => setShowProfileBanner(false)}
                 aria-label="Dismiss profile reminder"
-                className="p-1.5 rounded-md hover:bg-[#F3E3BE] transition-colors self-start sm:self-auto"
+                className="p-1.5 rounded-lg hover:bg-amber-100 transition-colors self-start sm:self-auto"
               >
                 <X className="h-4 w-4" />
               </button>

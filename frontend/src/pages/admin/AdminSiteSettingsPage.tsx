@@ -64,7 +64,7 @@ export function AdminSiteSettingsPage() {
   return (
     <div className="space-y-5">
       <AdminPageHeader title="Site Settings" description="Update public contact details and service information." />
-      <form onSubmit={submit} className="space-y-5 rounded-xl border border-[#E3EAF3] bg-white p-6">
+      <form onSubmit={submit} className="space-y-5 rounded-2xl border border-[#E2E5F2] bg-white p-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <AdminField label="Church name"><input className={adminInputClass} value={settings.church_name} onChange={(e) => setSettings((s) => ({ ...s, church_name: e.target.value }))} required /></AdminField>
           <AdminField label="Fellowship name"><input className={adminInputClass} value={settings.fellowship_name} onChange={(e) => setSettings((s) => ({ ...s, fellowship_name: e.target.value }))} /></AdminField>
@@ -83,7 +83,7 @@ export function AdminSiteSettingsPage() {
           <AdminField label="YouTube URL"><input className={adminInputClass} value={settings.youtube_url} onChange={(e) => setSettings((s) => ({ ...s, youtube_url: e.target.value }))} /></AdminField>
         </div>
         <div className="flex justify-end">
-          <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">
             <Save className="h-4 w-4" /> {busy ? 'Saving…' : 'Save settings'}
           </button>
         </div>

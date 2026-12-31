@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { useAuth } from '../../context/AuthContext';
@@ -146,17 +146,17 @@ export function ProfilePage() {
 
         <form onSubmit={handleSubmit} className="family-panel rounded-2xl p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-4">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-[#D7E3F3] bg-[#F5F8FC]">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-[#D7DCFF] bg-[#ECEEFF]">
               {avatarPreview || avatarUrl ? (
-                <img src={avatarPreview || resolveImageUrl(avatarUrl)} alt="Your profile" className="h-full w-full object-cover" />
+                <img src={avatarPreview || resolveImageUrl(avatarUrl)} alt="Your profile" className="h-full w-full object-cover object-top" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-xl font-bold text-[#526075]">
+                <div className="flex h-full w-full items-center justify-center text-xl font-bold text-[#0012D8]">
                   {(form.first_name || '?').charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
             <div className="min-w-0">
-              <label className="block text-xs font-semibold text-[#17243A] mb-1.5">Profile photo</label>
+              <label className="block text-xs font-semibold text-[#0B102E] mb-1.5">Profile photo</label>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
@@ -183,7 +183,7 @@ export function ProfilePage() {
                 required
                 value={form.first_name}
                 onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
               />
             </div>
             <div>
@@ -193,7 +193,7 @@ export function ProfilePage() {
                 required
                 value={form.last_name}
                 onChange={(e) => setForm({ ...form, last_name: e.target.value })}
-                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
               />
             </div>
           </div>
@@ -208,7 +208,7 @@ export function ProfilePage() {
                 placeholder="09025968416"
                 value={form.phone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
-                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
               />
               <p className="mt-1 text-[11px] text-[#526075]">11 digits, e.g. 09025968416.</p>
             </div>
@@ -219,7 +219,7 @@ export function ProfilePage() {
                 placeholder="e.g., Choir, Ushering, Media, Prayer"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
-                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
               />
             </div>
           </div>
@@ -230,7 +230,7 @@ export function ProfilePage() {
               rows={3}
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
-              className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-sm"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
             />
           </div>
 
@@ -241,7 +241,7 @@ export function ProfilePage() {
                 type="date"
                 value={form.birthday}
                 onChange={(e) => setForm({ ...form, birthday: e.target.value })}
-                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
               />
               <label className="flex items-center gap-2 text-xs text-[#526075]">
                 <input
@@ -259,7 +259,7 @@ export function ProfilePage() {
                 type="date"
                 value={form.wedding_anniversary}
                 onChange={(e) => setForm({ ...form, wedding_anniversary: e.target.value })}
-                className="w-full rounded-lg border border-[#E3EAF3] px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm text-[#0B102E] focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
               />
               <label className="flex items-center gap-2 text-xs text-[#526075]">
                 <input
@@ -276,7 +276,7 @@ export function ProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95 disabled:opacity-60 transition-colors"
+              className="px-6 py-2.5 rounded-xl text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#0012D8)] text-sm font-semibold hover:brightness-95 disabled:opacity-60 transition-all"
             >
               {saving ? 'Saving Changes...' : 'Save Profile'}
             </button>

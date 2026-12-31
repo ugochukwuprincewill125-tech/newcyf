@@ -113,25 +113,25 @@ export function AdminMembersPage() {
         title="Members"
         description="Approve accounts, assign roles, and manage who can use the portal."
         action={
-          <div className="flex items-center gap-2 rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs text-[#526075]">
-            <ShieldCheck className="h-4 w-4 text-[#2456A4]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#475569]">
+            <ShieldCheck className="h-4 w-4 text-[#0012D8]" />
             {isSuperAdmin ? 'Super administrator controls enabled' : 'Role changes require a super administrator'}
           </div>
         }
       />
 
-      <div className="flex items-center gap-3 rounded-xl border border-[#E3EAF3] bg-white p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-[#E2E5F2] bg-white p-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#526075]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, email, family or role"
-            className="w-full rounded-lg border border-[#D7E3F3] py-2 pl-9 pr-3 text-sm"
+            className="w-full rounded-lg border border-[#CBD5E1] py-2 pl-9 pr-3 text-sm"
           />
         </div>
-        <p className="text-xs tabular-nums text-[#526075]">{filtered.length} accounts</p>
+        <p className="text-xs tabular-nums text-[#475569]">{filtered.length} accounts</p>
       </div>
 
       <AdminTable
@@ -145,10 +145,10 @@ export function AdminMembersPage() {
           return (
             <tr key={item.id}>
               <td className="px-4 py-3">
-                <p className="font-medium text-[#17243A]">{item.first_name} {item.last_name}</p>
-                <p className="text-xs text-[#526075]">{item.email}</p>
+                <p className="font-medium text-[#0B102E]">{item.first_name} {item.last_name}</p>
+                <p className="text-xs text-[#475569]">{item.email}</p>
               </td>
-              <td className="px-4 py-3 text-[#526075]">{item.family_name || '—'}</td>
+              <td className="px-4 py-3 text-[#475569]">{item.family_name || '—'}</td>
               <td className="px-4 py-3">
                 <button
                   type="button"
@@ -166,7 +166,7 @@ export function AdminMembersPage() {
                   value={item.role}
                   disabled={!canChangeRole || busyId === item.id}
                   onChange={(e) => void setRole(item, e.target.value as UserRole)}
-                  className="rounded-lg border border-[#D7E3F3] px-2 py-1 text-xs disabled:opacity-60"
+                  className="rounded-lg border border-[#CBD5E1] px-2 py-1 text-xs disabled:opacity-60"
                 >
                   {ROLES.map((role) => (
                     <option key={role} value={role}>{role.replace('_', ' ')}</option>

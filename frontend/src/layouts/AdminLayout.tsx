@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import {
   BookOpen,
   CalendarDays,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { contentService } from '../services/content.service';
+import { CyfLogo } from '../components/common/CyfLogo';
 
 const ADMIN_LINKS = [
   { to: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -83,7 +85,13 @@ export function AdminLayout() {
       if (!isAdmin) return;
       try {
         const counts = await contentService.getAdminAttention();
-        if (active) setAttention({ pending_prayers: counts.pending_prayers, pending_testimonies: counts.pending_testimonies, unread_contact_messages: counts.unread_contact_messages ?? 0 });
+        if (active) {
+          setAttention({
+            pending_prayers: counts.pending_prayers,
+            pending_testimonies: counts.pending_testimonies,
+            unread_contact_messages: counts.unread_contact_messages ?? 0,
+          });
+        }
       } catch {
         setAttention({ pending_prayers: 0, pending_testimonies: 0, unread_contact_messages: 0 });
       }
@@ -94,12 +102,21 @@ export function AdminLayout() {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!isAdmin) return undefined;
     const timer = window.setTimeout(() => {
-      contentService.getAdminAttention().then((counts) => setAttention({ pending_prayers: counts.pending_prayers, pending_testimonies: counts.pending_testimonies, unread_contact_messages: counts.unread_contact_messages ?? 0 })).catch(() => undefined);
+      contentService
+        .getAdminAttention()
+        .then((counts) =>
+          setAttention({
+            pending_prayers: counts.pending_prayers,
+            pending_testimonies: counts.pending_testimonies,
+            unread_contact_messages: counts.unread_contact_messages ?? 0,
+          })
+        )
+        .catch(() => undefined);
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [location.pathname, isAdmin]);
@@ -117,23 +134,26 @@ export function AdminLayout() {
   };
 
   const navLinkClass = (isActive: boolean) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
-      isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
+    `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+      isActive
+        ? 'bg-[#ECEEFF] text-[#0012D8]'
+        : 'text-slate-600 hover:bg-slate-50 hover:text-[#0B102E]'
     }`;
 
   const navContent = (
-    <div className="flex h-full flex-col bg-[#081D3A] text-white">
-      <div className="border-b border-white/10 px-5 py-5">
-        <Link to="/" className="block font-display text-xl font-extrabold tracking-tight text-white">
-          CYF AVMCC
+    <div className="flex h-full flex-col bg-white border-r border-[#E2E5F2] text-[#0B102E]">
+      <div className="border-b border-[#E2E5F2] px-5 py-5">
+        <Link to="/" className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-[var(--color-primary)]">
+          <CyfLogo size={34} />
+          <span>CYF AVMCC</span>
         </Link>
-        <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">Admin Console</p>
-        <p className="mt-2 truncate text-xs text-white/70">
+        <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Admin Console</p>
+        <p className="mt-2 truncate text-xs font-medium text-slate-600">
           {user?.first_name} {user?.last_name}
         </p>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
         {visibleLinks.map((item) => {
           const Icon = item.icon;
           const badge = badgeFor(item.to);
@@ -147,10 +167,10 @@ export function AdminLayout() {
             >
               {({ isActive }) => (
                 <>
-                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#8FC3FF]' : ''}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#0012D8]' : 'text-slate-400'}`} />
                   <span className="flex-1 truncate">{item.label}</span>
                   {badge > 0 && (
-                    <span className="rounded-full bg-[#FFB84D] px-2 py-0.5 text-[10px] font-bold text-[#081D3A]">
+                    <span className="rounded-full bg-[#0012D8] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
                       {badge}
                     </span>
                   )}
@@ -161,15 +181,18 @@ export function AdminLayout() {
         })}
       </nav>
 
-      <div className="space-y-1 border-t border-white/10 p-3">
-        <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
-          <Home className="h-4 w-4 shrink-0" />
+      <div className="space-y-1 border-t border-[#E2E5F2] p-3">
+        <Link
+          to="/"
+          className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#0B102E] transition-colors"
+        >
+          <Home className="h-4 w-4 shrink-0 text-slate-400" />
           <span>Public Website</span>
         </Link>
         <button
           type="button"
           onClick={() => void handleLogout()}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white"
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>Sign Out</span>
@@ -179,18 +202,18 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F5F8FC] text-[#17243A]">
+    <div className="flex min-h-screen bg-[#F6F7FF] text-[#0B102E]">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">{navContent}</aside>
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-[#081D3A]/60" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 h-full w-72">
+          <div className="fixed inset-0 bg-[#0B102E]/45 backdrop-blur-[2px]" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative z-10 h-full w-72 shadow-2xl">
             <button
               type="button"
               aria-label="Close sidebar"
               onClick={() => setSidebarOpen(false)}
-              className="absolute right-4 top-4 z-10 rounded-lg p-2 text-white hover:bg-white/10"
+              className="absolute right-4 top-4 z-10 rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-[#0B102E]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -200,15 +223,33 @@ export function AdminLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-[#123B78] px-4 text-white lg:hidden">
-          <button type="button" aria-label="Open menu" onClick={() => setSidebarOpen(true)} className="-ml-2 rounded-lg p-2 hover:bg-white/10">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E2E5F2] bg-white px-4 text-[#0B102E] lg:hidden">
+          <button
+            type="button"
+            aria-label="Open menu"
+            onClick={() => setSidebarOpen(true)}
+            className="-ml-2 rounded-xl p-2 text-slate-600 hover:bg-[#ECEEFF] hover:text-[#0012D8]"
+          >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-display text-sm font-bold">CYF Admin</span>
-          <span className="text-xs text-white/70">{user?.role || 'admin'}</span>
+          <span className="inline-flex items-center gap-2 font-display text-sm font-extrabold text-[var(--color-primary)]">
+            <CyfLogo size={26} />
+            <span>CYF Admin</span>
+          </span>
+          <span className="rounded-lg bg-[#ECEEFF] px-2 py-1 text-[11px] font-semibold capitalize text-[#0012D8]">
+            {(user?.role || 'admin').replace('_', ' ')}
+          </span>
         </header>
+        <div className="hidden h-1 w-full bg-[#0012D8] lg:block" aria-hidden="true" />
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
     </div>

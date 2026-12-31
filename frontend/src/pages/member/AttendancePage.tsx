@@ -189,8 +189,8 @@ export function AttendancePage() {
     <PageTransition>
       <div className="space-y-8">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Attendance & QR Check-In</h1>
-          <p className="text-sm text-[#526075] mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B102E] tracking-tight">Attendance & QR Check-In</h1>
+          <p className="text-sm text-slate-600 mt-1">
             Scan the service QR code or type the check-in code. Each service accepts one mark per member.
           </p>
         </div>
@@ -213,13 +213,13 @@ export function AttendancePage() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
+          <div className="lg:col-span-6 rounded-2xl border border-[#E2E5F2] bg-white p-6 space-y-4 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-[#17243A]">Mark attendance</h2>
+              <h2 className="font-display text-lg font-bold text-[#0B102E]">Mark attendance</h2>
               <button
                 type="button"
                 onClick={cameraActive ? stopCamera : startCameraScan}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E3EAF3] text-xs font-semibold text-[#123B78] hover:bg-[#EAF1FB]"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#0012D8] hover:bg-[#ECEEFF] transition-colors"
               >
                 <Camera className="h-4 w-4" />
                 {cameraActive ? 'Stop camera' : 'Scan QR'}
@@ -227,14 +227,14 @@ export function AttendancePage() {
             </div>
 
             {cameraActive && (
-              <div className="rounded-lg overflow-hidden border border-[#E3EAF3] bg-[#081D3A]">
+              <div className="rounded-xl overflow-hidden border border-[#E2E5F2] bg-[#0B102E]">
                 <video ref={videoRef} className="w-full h-56 object-cover" autoPlay muted playsInline />
-                <p className="px-3 py-2 text-[11px] text-white/80">Point the camera at the QR code on the screen.</p>
+                <p className="px-3 py-2 text-[11px] text-white/85">Point the camera at the QR code on the screen.</p>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3">
-              <label htmlFor="check-in-code" className="block text-xs font-semibold text-[#17243A]">
+              <label htmlFor="check-in-code" className="block text-xs font-semibold text-[#0B102E]">
                 Check-in code
               </label>
               <div className="flex gap-2">
@@ -252,12 +252,12 @@ export function AttendancePage() {
                     setCodeInput(e.target.value.toUpperCase());
                     setFormError(null);
                   }}
-                  className="flex-1 rounded-lg border border-[#E3EAF3] px-3.5 py-2.5 text-lg font-mono tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-[#123B78]/30"
+                  className="flex-1 rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-lg font-mono tracking-widest uppercase focus:border-[#0012D8] focus:outline-none focus:ring-2 focus:ring-[#0012D8]/15"
                 />
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-lg bg-[#123B78] text-white text-sm font-semibold hover:bg-[#081D3A] disabled:opacity-60 whitespace-nowrap"
+                  className="btn-primary px-5 py-2.5 disabled:opacity-60 whitespace-nowrap"
                 >
                   {submitting ? 'Checking...' : 'Check in'}
                 </button>
@@ -273,10 +273,10 @@ export function AttendancePage() {
             </form>
           </div>
 
-          <div className="lg:col-span-6 rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
+          <div className="lg:col-span-6 rounded-2xl border border-[#E2E5F2] bg-white p-6 space-y-4 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
             <div className="flex items-center gap-2">
-              <QrCode className="h-4 w-4 text-[#2456A4]" />
-              <h2 className="font-display text-lg font-bold text-[#17243A]">Services open now</h2>
+              <QrCode className="h-4 w-4 text-[#0012D8]" />
+              <h2 className="font-display text-lg font-bold text-[#0B102E]">Services open now</h2>
             </div>
             {sessions.length === 0 ? (
               <EmptyState
@@ -290,14 +290,14 @@ export function AttendancePage() {
                   return (
                     <li
                       key={session.id}
-                      className="rounded-lg border border-[#E3EAF3] bg-[#F5F8FC] p-4 flex items-start justify-between gap-3"
+                      className="rounded-xl border border-[#E2E5F2] bg-[#ECEEFF]/55 p-4 flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-sm text-[#17243A]">{session.title}</p>
-                        <p className="text-xs text-[#526075] mt-0.5">
+                        <p className="font-semibold text-sm text-[#0B102E]">{session.title}</p>
+                        <p className="text-xs text-slate-600 mt-0.5">
                           {session.service_type_name} · {session.session_date}
                         </p>
-                        <p className="text-[11px] text-[#526075] mt-1 inline-flex items-center gap-1.5">
+                        <p className="text-[11px] text-slate-500 mt-1 inline-flex items-center gap-1.5">
                           <Clock className="h-3 w-3" />
                           Check-in open · {session.total_present} present
                         </p>
@@ -307,7 +307,7 @@ export function AttendancePage() {
                           <CheckCircle2 className="h-3 w-3" /> You are in
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#123B78] border border-[#E3EAF3]">
+                        <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0012D8] border border-[#D7DCFF]">
                           Open
                         </span>
                       )}
@@ -322,8 +322,8 @@ export function AttendancePage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold text-[#17243A]">My attendance history</h2>
+        <div className="rounded-2xl border border-[#E2E5F2] bg-white p-6 space-y-4 shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
+          <h2 className="font-display text-lg font-bold text-[#0B102E]">My attendance history</h2>
           {history.length === 0 ? (
             <EmptyState
               title="No attendance records yet"

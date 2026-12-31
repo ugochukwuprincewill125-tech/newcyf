@@ -40,12 +40,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.2 }}
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg bg-white ${
-                toast.type === 'success' ? 'border-[#123B78]/25 text-[#17243A]' : 'border-red-300 text-red-900'
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg bg-white ${
+                toast.type === 'success' ? 'border-[#0012D8]/25 text-[#0B102E]' : 'border-red-300 text-red-900'
               }`}
             >
               {toast.type === 'success' ? (
-                <CheckCircle2 className="h-5 w-5 text-[#123B78] shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 text-[#0012D8] shrink-0 mt-0.5" />
               ) : (
                 <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
               )}
@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-                className="text-[#526075] hover:text-[#17243A] p-0.5"
+                className="text-slate-500 hover:text-[#0B102E] p-0.5"
               >
                 <X className="h-4 w-4" />
               </button>

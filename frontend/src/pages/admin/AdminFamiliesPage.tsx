@@ -136,30 +136,30 @@ export function AdminFamiliesPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#2456A4]">Admin</p>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Families</h1>
-          <p className="text-sm text-[#526075] mt-1">
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#0012D8]">Admin</p>
+          <h1 className="font-display text-2xl font-extrabold text-[#0B102E]">Families</h1>
+          <p className="text-sm text-[#475569] mt-1">
             {families.length} families · {totalMembers} members in total.
           </p>
         </div>
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#D7E3F3] bg-white px-3 py-2 text-xs font-semibold text-[#17243A] hover:bg-[#F5F8FC]"
+          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0B102E] hover:bg-[#F6F7FF]"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
       </div>
 
       {families.length === 0 ? (
-        <div className="rounded-xl border border-[#E3EAF3] bg-white px-6 py-12 text-center text-sm text-[#526075]">
+        <div className="rounded-2xl border border-[#E2E5F2] bg-white px-6 py-12 text-center text-sm text-[#475569]">
           No families have been created yet.
         </div>
       ) : (
-        <div className="rounded-xl border border-[#E3EAF3] bg-white overflow-hidden">
+        <div className="rounded-2xl border border-[#E2E5F2] bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm min-w-[820px]">
-              <thead className="bg-[#F5F8FC] text-[11px] uppercase text-[#526075] border-b border-[#E3EAF3]">
+              <thead className="bg-[#F6F7FF] text-[11px] uppercase text-[#475569] border-b border-[#E2E5F2]">
                 <tr>
                   <th className="py-3 px-4">Family</th>
                   <th className="py-3 px-4">Months</th>
@@ -169,33 +169,33 @@ export function AdminFamiliesPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF3F8]">
+              <tbody className="divide-y divide-[#ECEEF8]">
                 {families.map((family) => (
                   <tr key={family.id}>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
                         <span
                           className="h-3 w-3 rounded-full shrink-0"
-                          style={{ backgroundColor: family.color_hex || '#123B78' }}
+                          style={{ backgroundColor: family.color_hex || '#0012D8' }}
                           aria-hidden="true"
                         />
-                        <span className="font-medium text-[#17243A]">{family.name}</span>
+                        <span className="font-medium text-[#0B102E]">{family.name}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-[#526075]">{family.months || '-'}</td>
-                    <td className="py-3 px-4 text-[#526075]">{family.leader_name || '-'}</td>
-                    <td className="py-3 px-4 tabular-nums text-[#526075]">{family.member_count ?? 0}</td>
-                    <td className="py-3 px-4 tabular-nums text-[#526075]">{family.total_points ?? 0}</td>
+                    <td className="py-3 px-4 text-[#475569]">{family.months || '-'}</td>
+                    <td className="py-3 px-4 text-[#475569]">{family.leader_name || '-'}</td>
+                    <td className="py-3 px-4 tabular-nums text-[#475569]">{family.member_count ?? 0}</td>
+                    <td className="py-3 px-4 tabular-nums text-[#475569]">{family.total_points ?? 0}</td>
                     <td className="py-3 px-4 text-right space-x-3 whitespace-nowrap">
-                      <button type="button" onClick={() => void openEdit(family)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#2456A4] hover:underline">
+                      <button type="button" onClick={() => void openEdit(family)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#0012D8] hover:underline">
                         <Pencil className="h-3 w-3" /> Edit
                       </button>
-                      <button type="button" onClick={() => openMove(family)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#2456A4] hover:underline">
+                      <button type="button" onClick={() => openMove(family)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#0012D8] hover:underline">
                         <UserPlus className="h-3 w-3" /> Move member here
                       </button>
                       <Link
                         to={`/families/${family.slug}`}
-                        className="text-xs font-semibold text-[#123B78] hover:underline"
+                        className="text-xs font-semibold text-[#0012D8] hover:underline"
                       >
                         View public page
                       </Link>
@@ -222,7 +222,7 @@ export function AdminFamiliesPage() {
           </AdminField>
           <AdminField label="Description"><textarea className={adminInputClass} rows={3} value={editForm.description} onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))} /></AdminField>
           <AdminField label="Banner image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="w-full text-sm" onChange={(e) => setBanner(e.target.files?.[0] || null)} /></AdminField>
-          <p className="text-xs text-[#526075]">The family leader list shows members already in this family. Name and colour are fixed official settings.</p>
+          <p className="text-xs text-[#475569]">The family leader list shows members already in this family. Name and colour are fixed official settings.</p>
           <AdminFormActions onCancel={() => setEditing(null)} busy={busy} />
         </form>
       </Modal>
@@ -231,18 +231,18 @@ export function AdminFamiliesPage() {
         <div className="space-y-4">
           <form onSubmit={searchMembers} className="flex gap-2">
             <input className={adminInputClass} value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} placeholder="Search member by name..." />
-            <button type="submit" disabled={searching} className="rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{searching ? '...' : 'Search'}</button>
+            <button type="submit" disabled={searching} className="rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{searching ? '...' : 'Search'}</button>
           </form>
           <AdminField label="Reason (optional)"><input className={adminInputClass} value={moveReason} onChange={(e) => setMoveReason(e.target.value)} maxLength={255} /></AdminField>
-          <ul className="max-h-64 divide-y divide-[#EEF3F8] overflow-y-auto rounded-lg border border-[#E3EAF3]">
-            {memberResults.length === 0 && <li className="px-3 py-4 text-center text-xs text-[#526075]">Search for a member to move.</li>}
+          <ul className="max-h-64 divide-y divide-[#ECEEF8] overflow-y-auto rounded-lg border border-[#E2E5F2]">
+            {memberResults.length === 0 && <li className="px-3 py-4 text-center text-xs text-[#475569]">Search for a member to move.</li>}
             {memberResults.map((m) => (
               <li key={m.user_id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-[#17243A]">{m.full_name}</p>
-                  <p className="text-xs text-[#526075]">{m.family_name || 'No family yet'}</p>
+                  <p className="truncate text-sm font-medium text-[#0B102E]">{m.full_name}</p>
+                  <p className="text-xs text-[#475569]">{m.family_name || 'No family yet'}</p>
                 </div>
-                <button type="button" onClick={() => void moveMember(m)} disabled={m.family_slug === moveTarget?.slug} className="shrink-0 rounded-md border border-[#D7E3F3] px-2 py-1 text-xs font-semibold text-[#123B78] disabled:opacity-40">
+                <button type="button" onClick={() => void moveMember(m)} disabled={m.family_slug === moveTarget?.slug} className="shrink-0 rounded-md border border-[#CBD5E1] px-2 py-1 text-xs font-semibold text-[#0012D8] disabled:opacity-40">
                   {m.family_slug === moveTarget?.slug ? 'Already here' : 'Move'}
                 </button>
               </li>

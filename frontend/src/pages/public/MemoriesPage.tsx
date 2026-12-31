@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
-import { PageTransition } from '../../components/common/MotionPrimitives';
+import { Play, Search } from 'lucide-react';
+import { EditorialReveal } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -41,14 +41,14 @@ export function MemoriesPage() {
   });
 
   return (
-    <PageTransition>
-      <section className="pt-28 pb-12 bg-[#F5F8FC] border-b border-[#E3EAF3]">
+    <div className="bg-white text-[var(--color-ink)]">
+      <section className="py-14 sm:py-16 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#2456A4]">Media Archive</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#17243A] mt-2">
-            Memories & Gallery
+          <p className="section-kicker">Media Archive</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--color-ink)] mt-2">
+            Memories &amp; Gallery
           </h1>
-          <p className="text-base text-[#526075] mt-3 max-w-2xl">
+          <p className="text-base text-[var(--color-ink-muted)] mt-3 max-w-2xl leading-relaxed">
             Moments of worship, retreats, conferences, Youth Week, and everyday fellowship across CYF AVMCC.
           </p>
 
@@ -59,10 +59,10 @@ export function MemoriesPage() {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                     category === cat
-                      ? 'bg-[#123B78] text-white'
-                      : 'bg-white border border-[#E3EAF3] text-[#526075] hover:text-[#123B78]'
+                      ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                      : 'bg-white border border-[var(--color-line)] text-[var(--color-ink-muted)] hover:border-[var(--color-line-blue)] hover:text-[var(--color-primary)]'
                   }`}
                 >
                   {cat}
@@ -70,21 +70,21 @@ export function MemoriesPage() {
               ))}
             </div>
             <div className="relative w-full sm:w-72">
-              <Search className="h-4 w-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[var(--color-ink-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search albums..."
                 aria-label="Search media albums"
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-[#E3EAF3] bg-white text-sm"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm text-[var(--color-ink)] focus:border-[var(--color-primary)] focus:outline-none"
               />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
+      <section className="py-14 sm:py-18 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
           {loading ? (
             <LoadingSkeleton rows={3} />
@@ -94,35 +94,46 @@ export function MemoriesPage() {
             <EmptyState title="No Matching Albums" description="Try another category or search term." />
           ) : (
             filteredAlbums.map((album) => (
-              <div key={album.id} className="space-y-5">
-                <div className="border-b border-[#E3EAF3] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <EditorialReveal key={album.id} className="space-y-6">
+                <div className="border-b border-[var(--color-line)] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold text-[#2456A4]">{album.category}</p>
-                    <h2 className="font-display text-2xl font-bold text-[#17243A] mt-1">{album.title}</h2>
-                    <p className="text-sm text-[#526075] mt-1">{album.description}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                      {album.category}
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] mt-1">
+                      {album.title}
+                    </h2>
+                    {album.description && (
+                      <p className="text-sm text-[var(--color-ink-muted)] mt-1.5">{album.description}</p>
+                    )}
                   </div>
-                  <span className="text-xs text-[#526075] tabular-nums">{album.items.length} media items</span>
+                  <span className="text-xs font-semibold text-[var(--color-ink-subtle)] tabular-nums shrink-0">
+                    {album.items.length} media items
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
                   {album.items.map((item, idx) => {
                     const isVideo = item.media_type === 'video';
                     const imgUrl = isVideo
-                      ? (item.url || (item as any).file || '')
-                      : resolveImageUrl(item.url || (item as any).file || '');
+                      ? item.url || (item as { file?: string }).file || ''
+                      : resolveImageUrl(item.url || (item as { file?: string }).file || '');
                     if (!imgUrl) return null;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setLightbox({ url: imgUrl, caption: item.caption, album: album.title, video: isVideo })}
-                        className={`text-left group relative rounded-xl overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC] ${
-                          idx === 0 ? 'lg:col-span-7 aspect-[16/10]' : 'lg:col-span-5 aspect-[4/3]'
-                        }`}
+                        onClick={() =>
+                          setLightbox({ url: imgUrl, caption: item.caption, album: album.title, video: isVideo })
+                        }
+                        className="text-left group relative block w-full break-inside-avoid rounded-2xl overflow-hidden border border-[var(--color-line)] bg-[var(--color-primary-tint)] shadow-sm cursor-zoom-in"
                       >
                         {isVideo ? (
-                          <div className="flex h-full w-full items-center justify-center bg-[#0B1E3F] text-white">
-                            <span className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold">▶ Play video</span>
+                          <div className="aspect-[16/10] flex flex-col items-center justify-center bg-gradient-to-br from-[#0012D8] to-[#0106B7] text-white gap-2">
+                            <span className="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center">
+                              <Play className="h-5 w-5 fill-white text-white ml-0.5" />
+                            </span>
+                            <span className="text-xs font-semibold">Play video</span>
                           </div>
                         ) : (
                           <img
@@ -130,45 +141,80 @@ export function MemoriesPage() {
                             alt={item.caption || `${album.title} image`}
                             loading="lazy"
                             decoding="async"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className={`w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 ${
+                              idx % 3 === 0 ? 'aspect-[4/5]' : idx % 3 === 1 ? 'aspect-[4/3]' : 'aspect-square'
+                            }`}
                           />
                         )}
-                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
-                          <p className="text-xs text-white truncate">{item.caption || album.title}</p>
+                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#0B102E]/80 via-[#0B102E]/30 to-transparent opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                          <p className="text-xs font-semibold text-white truncate">
+                            {item.caption || album.title}
+                          </p>
                         </div>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </EditorialReveal>
             ))
           )}
         </div>
       </section>
 
-      <Modal open={Boolean(lightbox)} onClose={() => setLightbox(null)} title={lightbox?.album || 'Photo View'} maxWidth="max-w-3xl">
+      <Modal
+        open={Boolean(lightbox)}
+        onClose={() => setLightbox(null)}
+        title={lightbox?.album || 'Photo View'}
+        maxWidth="max-w-3xl"
+      >
         {lightbox && (
           <div className="space-y-3">
-            <div className="rounded-lg overflow-hidden border border-[#E3EAF3] bg-[#F5F8FC]">
+            <div className="rounded-2xl overflow-hidden border border-[var(--color-line)] bg-[var(--color-primary-tint)]">
               {lightbox.video ? (
                 (() => {
                   const playback = getVideoPlayback(lightbox.url);
                   if (playback?.kind === 'embed') {
-                    return <div className="aspect-video bg-black"><iframe src={playback.src} title={lightbox.caption || lightbox.album} className="h-full w-full" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" /></div>;
+                    return (
+                      <div className="aspect-video bg-black">
+                        <iframe
+                          src={playback.src}
+                          title={lightbox.caption || lightbox.album}
+                          className="h-full w-full"
+                          allow="encrypted-media; picture-in-picture"
+                          allowFullScreen
+                          loading="lazy"
+                        />
+                      </div>
+                    );
                   }
                   if (playback?.kind === 'file' || (playback && lightbox.url.includes('/media/'))) {
                     return <video controls className="w-full max-h-[65vh]" src={lightbox.url} />;
                   }
-                  return <a href={lightbox.url} target="_blank" rel="noopener noreferrer" className="block p-6 text-center text-sm font-semibold text-[#123B78] underline">Open video</a>;
+                  return (
+                    <a
+                      href={lightbox.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block p-6 text-center text-sm font-semibold text-[var(--color-primary)] underline"
+                    >
+                      Open video
+                    </a>
+                  );
                 })()
               ) : (
-                <ImageWithFallback src={lightbox.url} alt={lightbox.caption} className="w-full max-h-[65vh] object-contain" />
+                <ImageWithFallback
+                  src={lightbox.url}
+                  alt={lightbox.caption || lightbox.album}
+                  className="w-full max-h-[65vh] object-contain"
+                />
               )}
             </div>
-            <p className="text-sm text-[#526075]">{lightbox.caption}</p>
+            {lightbox.caption && (
+              <p className="text-sm text-[var(--color-ink-muted)]">{lightbox.caption}</p>
+            )}
           </div>
         )}
       </Modal>
-    </PageTransition>
+    </div>
   );
 }

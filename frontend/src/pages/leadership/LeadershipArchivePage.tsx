@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PageTransition } from '../../components/common/MotionPrimitives';
+import { ArrowRight } from 'lucide-react';
+import { StaggerGroup, StaggerItem } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
@@ -38,21 +39,25 @@ export function LeadershipArchivePage() {
   ];
 
   return (
-    <PageTransition>
-      <section className="pt-28 pb-12 bg-[#F5F8FC] border-b border-[#E3EAF3]">
+    <div className="bg-white text-[var(--color-ink)]">
+      <section className="py-14 sm:py-16 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#2456A4]">Heritage & Stewardship</p>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#17243A] mt-2">
+              <p className="section-kicker">Heritage &amp; Stewardship</p>
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[var(--color-ink)] mt-2">
                 Historical Leadership Archive
               </h1>
-              <p className="text-base text-[#526075] mt-3 max-w-2xl">
+              <p className="text-base text-[var(--color-ink-muted)] mt-3 max-w-2xl leading-relaxed">
                 Preserving the tenures of past Chaplains, Presidents, Vice Presidents, Secretaries, and Executive Officers of CYF AVMCC.
               </p>
             </div>
-            <Link to="/chaplain" className="text-sm font-bold text-[#123B78] hover:underline whitespace-nowrap">
+            <Link
+              to="/chaplain"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] whitespace-nowrap"
+            >
               View Current Chaplain
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -62,10 +67,10 @@ export function LeadershipArchivePage() {
                 key={r.key}
                 type="button"
                 onClick={() => setRoleFilter(r.key)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   roleFilter === r.key
-                    ? 'bg-[#123B78] text-white'
-                    : 'bg-white border border-[#E3EAF3] text-[#526075] hover:text-[#123B78]'
+                    ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                    : 'bg-white border border-[var(--color-line)] text-[var(--color-ink-muted)] hover:border-[var(--color-line-blue)] hover:text-[var(--color-primary)]'
                 }`}
               >
                 {r.label}
@@ -75,41 +80,58 @@ export function LeadershipArchivePage() {
         </div>
       </section>
 
-      <section className="py-16 bg-white">
+      <section className="py-14 sm:py-18 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {loading ? (
             <LoadingSkeleton rows={3} />
           ) : error ? (
             <ErrorState message={error} onRetry={() => load(roleFilter)} />
           ) : records.length === 0 ? (
-            <EmptyState title="No Records in This Category" description="Administrators can add historical leadership tenures from the Admin Console." />
+            <EmptyState
+              title="No Records in This Category"
+              description="Administrators can add historical leadership tenures from the Admin Console."
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
               {records.map((item) => (
-                <article key={item.id} className="rounded-xl border border-[#E3EAF3] bg-white overflow-hidden flex flex-col">
-                  <div className="aspect-[4/3] bg-[#F5F8FC] overflow-hidden">
-                    <ImageWithFallback
-                      src={item.portrait_url}
-                      alt={item.full_name}
-                      fallbackLabel={item.office_title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="p-6 space-y-2 flex-1">
-                    <div className="text-xs font-semibold text-[#2456A4] flex items-center gap-2">
-                      <span>{item.office_title}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">{item.years_of_service}</span>
+                <StaggerItem key={item.id}>
+                  <article className="surface-card-interactive h-full overflow-hidden flex flex-col">
+                    <div className="aspect-[4/3] bg-[var(--color-primary-tint)] overflow-hidden">
+                      <ImageWithFallback
+                        src={item.portrait_url}
+                        alt={item.full_name}
+                        fallbackLabel={item.office_title}
+                        className="w-full h-full object-cover object-top"
+                      />
                     </div>
-                    <h2 className="font-display text-xl font-bold text-[#17243A]">{item.full_name}</h2>
-                    <p className="text-sm text-[#526075] leading-relaxed">{item.description}</p>
-                  </div>
-                </article>
+                    <div className="p-6 space-y-2 flex-1">
+                      <div className="text-xs font-bold text-[var(--color-primary)] flex flex-wrap items-center gap-2">
+                        <span>{item.office_title}</span>
+                        {item.years_of_service && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono tabular-nums text-[var(--color-ink-subtle)]">
+                              {item.years_of_service}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
+                        {item.full_name}
+                      </h2>
+                      {item.description && (
+                        <p className="text-sm text-[var(--color-ink-muted)] leading-relaxed">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           )}
         </div>
       </section>
-    </PageTransition>
+    </div>
   );
 }

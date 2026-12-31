@@ -124,17 +124,17 @@ export function AdminDailyMannaPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#2456A4]">Admin</p>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Daily Manna</h1>
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#0012D8]">Admin</p>
+          <h1 className="font-display text-2xl font-extrabold text-[#0B102E]">Daily Manna</h1>
         </div>
-        <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#123B78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2f5f]">
+        <button type="button" onClick={() => openEditor()} className="inline-flex items-center gap-2 rounded-lg bg-[#0012D8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0106B7]">
           <Plus className="h-4 w-4" /> New entry
         </button>
       </div>
-      <div className="rounded-xl border border-[#E3EAF3] bg-white overflow-hidden">
+      <div className="rounded-2xl border border-[#E2E5F2] bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm min-w-[900px]">
-            <thead className="bg-[#F5F8FC] text-[11px] uppercase text-[#526075] border-b border-[#E3EAF3]">
+            <thead className="bg-[#F6F7FF] text-[11px] uppercase text-[#475569] border-b border-[#E2E5F2]">
               <tr>
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Title</th>
@@ -142,26 +142,26 @@ export function AdminDailyMannaPage() {
                 <th className="py-3 px-4">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF3F8]">
+            <tbody className="divide-y divide-[#ECEEF8]">
               {items.map((d) => (
                 <tr key={d.id}>
-                  <td className="py-3 px-4 text-[#526075]">{d.devotional_date}</td>
-                  <td className="py-3 px-4 font-medium text-[#17243A]">{d.title}</td>
+                  <td className="py-3 px-4 text-[#475569]">{d.devotional_date}</td>
+                  <td className="py-3 px-4 font-medium text-[#0B102E]">{d.title}</td>
                   <td className="py-3 px-4">
-                    <button type="button" onClick={() => togglePublish(d)} className="rounded-md border border-[#D7E3F3] px-2 py-1 text-xs">
+                    <button type="button" onClick={() => togglePublish(d)} className="rounded-md border border-[#CBD5E1] px-2 py-1 text-xs">
                       {d.is_published ? 'Yes' : 'No'}
                     </button>
                   </td>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <button type="button" onClick={() => openEditor(d)} className="text-[#2456A4] hover:underline text-xs inline-flex items-center gap-1"><Pencil className="h-3 w-3" /> Edit</button>
+                      <button type="button" onClick={() => openEditor(d)} className="text-[#0012D8] hover:underline text-xs inline-flex items-center gap-1"><Pencil className="h-3 w-3" /> Edit</button>
                       <button type="button" onClick={() => remove(d.id)} className="text-red-600 hover:underline text-xs inline-flex items-center gap-1"><Trash2 className="h-3 w-3" /> Delete</button>
                     </div>
                   </td>
                 </tr>
               ))}
               {items.length === 0 && (
-                <tr><td colSpan={4} className="py-8 px-4 text-center text-sm text-[#526075]">No entries yet.</td></tr>
+                <tr><td colSpan={4} className="py-8 px-4 text-center text-sm text-[#475569]">No entries yet.</td></tr>
               )}
             </tbody>
           </table>
@@ -169,7 +169,7 @@ export function AdminDailyMannaPage() {
       </div>
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editingId !== null ? 'Edit daily manna' : 'New daily manna'}>
         <form onSubmit={submit} className="space-y-3">
-          <label className="block text-xs text-[#526075]">Date</label>
+          <label className="block text-xs text-[#475569]">Date</label>
           <input className="w-full rounded border px-3 py-2 text-sm" type="date" value={form.devotional_date} onChange={(e) => setForm((f) => ({ ...f, devotional_date: e.target.value }))} required />
           <input className="w-full rounded border px-3 py-2 text-sm" placeholder="Title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} required />
           <input className="w-full rounded border px-3 py-2 text-sm" placeholder="Scripture reference" value={form.scripture_reference} onChange={(e) => setForm((f) => ({ ...f, scripture_reference: e.target.value }))} required />
@@ -177,12 +177,12 @@ export function AdminDailyMannaPage() {
           <textarea className="w-full rounded border px-3 py-2 text-sm" placeholder="Reflection" value={form.reflection} onChange={(e) => setForm((f) => ({ ...f, reflection: e.target.value }))} required rows={2} />
           <textarea className="w-full rounded border px-3 py-2 text-sm" placeholder="Prayer points" value={form.prayer_points} onChange={(e) => setForm((f) => ({ ...f, prayer_points: e.target.value }))} required rows={2} />
           <input className="w-full rounded border px-3 py-2 text-sm" placeholder="Author (optional)" value={form.author} onChange={(e) => setForm((f) => ({ ...f, author: e.target.value }))} />
-          <label className="block text-xs text-[#526075]">Supporting image (optional)</label>
+          <label className="block text-xs text-[#475569]">Supporting image (optional)</label>
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="w-full text-sm" onChange={(e) => setImage(e.target.files?.[0] || null)} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_published} onChange={(e) => setForm((f) => ({ ...f, is_published: e.target.checked }))} /> Published</label>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="rounded border px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" disabled={busy} className="rounded bg-[#123B78] px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
+            <button type="submit" disabled={busy} className="rounded bg-[#0012D8] px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
           </div>
         </form>
       </Modal>

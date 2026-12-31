@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Lock, Globe, Pencil, X } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -120,23 +120,23 @@ export function PrayersTestimoniesPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Prayer Requests & Testimonies</h1>
-            <p className="text-sm text-[#526075] mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B102E] tracking-tight">Prayer Requests & Testimonies</h1>
+            <p className="text-sm text-slate-600 mt-1">
               Share confidential prayer requests with leadership or submit praise reports for review.
             </p>
           </div>
-          <div className="inline-flex rounded-lg bg-white border border-[#E3EAF3] p-1 self-start">
+          <div className="inline-flex rounded-xl bg-white border border-[#E2E5F2] p-1 self-start shadow-sm">
             <button
               type="button"
               onClick={() => setTab('prayers')}
-              className={`px-4 py-2 rounded-md text-xs font-semibold ${tab === 'prayers' ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)]' : 'text-[#526075]'}`}
+              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${tab === 'prayers' ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#0012D8)]' : 'text-slate-600 hover:text-[#0B102E]'}`}
             >
               Prayer Requests
             </button>
             <button
               type="button"
               onClick={() => setTab('testimonies')}
-              className={`px-4 py-2 rounded-md text-xs font-semibold ${tab === 'testimonies' ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)]' : 'text-[#526075]'}`}
+              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${tab === 'testimonies' ? 'text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#0012D8)]' : 'text-slate-600 hover:text-[#0B102E]'}`}
             >
               Testimonies
             </button>
@@ -212,7 +212,7 @@ export function PrayersTestimoniesPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
+                className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#0012D8)] text-sm font-semibold hover:brightness-95"
               >
                 {submitting ? 'Saving...' : editingPrayerId ? 'Update Prayer Request' : 'Submit Prayer Request'}
               </button>
@@ -225,16 +225,16 @@ export function PrayersTestimoniesPage() {
                 prayers.map((p) => (
                   <div key={p.id} className="rounded-xl border border-[#E3EAF3] bg-white p-5 space-y-2">
                     <div className="flex items-center justify-between text-xs text-[#526075]">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2456A4]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0012D8]">
                         {p.is_private ? <Lock className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
                         {p.category} · {p.is_private ? 'Private' : 'Fellowship'}
                       </span>
-                      <span className="capitalize font-semibold text-[var(--family-muted,#123B78)]">{p.status}</span>
+                      <span className="capitalize font-semibold text-[var(--family-muted,#0012D8)]">{p.status}</span>
                     </div>
                     <h3 className="font-display text-base font-bold text-[#17243A]">{p.title}</h3>
                     <p className="text-sm text-[#526075]">{p.request_text}</p>
                     {p.admin_followup_note && (
-                      <p className="text-xs text-[var(--family-muted,#123B78)] bg-[var(--family-soft,#F5F8FC)] rounded-lg p-3 border border-[#E3EAF3]">
+                      <p className="text-xs text-[var(--family-muted,#0012D8)] bg-[var(--family-soft,#F5F8FC)] rounded-lg p-3 border border-[#E3EAF3]">
                         Pastoral Note: {p.admin_followup_note}
                       </p>
                     )}
@@ -242,7 +242,7 @@ export function PrayersTestimoniesPage() {
                       <button
                         type="button"
                         onClick={() => startPrayerEdit(p)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAF3] px-2.5 py-1.5 text-xs font-semibold text-[#123B78] hover:bg-[#EAF1FB]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAF3] px-2.5 py-1.5 text-xs font-semibold text-[#0012D8] hover:bg-[#ECEEFF]"
                       >
                         <Pencil className="h-3.5 w-3.5" /> Edit
                       </button>
@@ -304,7 +304,7 @@ export function PrayersTestimoniesPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#123B78)] text-sm font-semibold hover:brightness-95"
+                className="w-full py-2.5 rounded-lg text-[var(--family-contrast,#FFFFFF)] bg-[var(--family-color,#0012D8)] text-sm font-semibold hover:brightness-95"
               >
                 {submitting ? 'Saving...' : editingTestimonyId ? 'Update Testimony' : 'Submit Testimony'}
               </button>
@@ -318,7 +318,7 @@ export function PrayersTestimoniesPage() {
                   <div key={t.id} className="rounded-xl border border-[#E3EAF3] bg-white p-5 space-y-2">
                     <div className="flex items-center justify-between text-xs text-[#526075]">
                       <span>{t.member_name}</span>
-                      <span className="capitalize font-semibold text-[var(--family-muted,#123B78)]">{t.moderation_status}</span>
+                      <span className="capitalize font-semibold text-[var(--family-muted,#0012D8)]">{t.moderation_status}</span>
                     </div>
                     <h3 className="font-display text-base font-bold text-[#17243A]">{t.title}</h3>
                     <p className="text-sm text-[#526075]">{t.story}</p>
@@ -331,7 +331,7 @@ export function PrayersTestimoniesPage() {
                       <button
                         type="button"
                         onClick={() => startTestimonyEdit(t)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAF3] px-2.5 py-1.5 text-xs font-semibold text-[#123B78] hover:bg-[#EAF1FB]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3EAF3] px-2.5 py-1.5 text-xs font-semibold text-[#0012D8] hover:bg-[#ECEEFF]"
                       >
                         <Pencil className="h-3.5 w-3.5" /> Edit
                       </button>

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, Check } from 'lucide-react';
 import { PageTransition } from '../../components/common/MotionPrimitives';
@@ -75,8 +75,8 @@ export function NotificationsPage() {
     <PageTransition>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#17243A]">Notifications & Preferences</h1>
-          <p className="text-sm text-[#526075] mt-1">Stay updated on events, family updates, attendance, and celebrations.</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B102E] tracking-tight">Notifications & Preferences</h1>
+          <p className="text-sm text-slate-600 mt-1">Stay updated on events, family updates, attendance, and celebrations.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -88,20 +88,20 @@ export function NotificationsPage() {
                 <div
                   key={n.id}
                   className={`rounded-xl border p-5 flex items-start justify-between gap-4 ${
-                    n.is_read ? 'border-[#E3EAF3] bg-white' : 'border-[var(--family-color,#123B78)]/30 bg-[var(--family-soft,#EAF1FB)]/40'
+                    n.is_read ? 'border-[#E3EAF3] bg-white' : 'border-[var(--family-color,#0012D8)]/30 bg-[var(--family-soft,#ECEEFF)]/40'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs text-[#526075]">
-                      <Bell className="h-3.5 w-3.5 text-[var(--family-muted,#123B78)]" />
-                      <span className="capitalize font-semibold text-[#2456A4]">{n.category}</span>
+                      <Bell className="h-3.5 w-3.5 text-[var(--family-muted,#0012D8)]" />
+                      <span className="capitalize font-semibold text-[#0012D8]">{n.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{new Date(n.created_at).toLocaleDateString()}</span>
                     </div>
                     <h3 className="font-semibold text-sm text-[#17243A]">{n.title}</h3>
                     <p className="text-sm text-[#526075]">{n.message}</p>
                     {n.action_url && (
-                      <Link to={n.action_url} className="text-xs font-semibold text-[var(--family-muted,#123B78)] hover:underline inline-block pt-1">
+                      <Link to={n.action_url} className="text-xs font-semibold text-[var(--family-muted,#0012D8)] hover:underline inline-block pt-1">
                         Open link
                       </Link>
                     )}
@@ -110,7 +110,7 @@ export function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => markRead(n.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[var(--family-muted,#123B78)] shrink-0"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E3EAF3] bg-white text-xs font-semibold text-[var(--family-muted,#0012D8)] shrink-0"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Mark Read
@@ -121,8 +121,8 @@ export function NotificationsPage() {
             )}
           </div>
 
-          <div className="lg:col-span-4 rounded-xl border border-[#E3EAF3] bg-white p-6 space-y-4 self-start">
-            <h2 className="font-display text-lg font-bold text-[#17243A]">Email Preferences</h2>
+          <div className="lg:col-span-4 rounded-2xl border border-[#E2E5F2] bg-white p-6 space-y-4 self-start shadow-[0_6px_20px_-14px_rgba(11,16,46,0.12)]">
+            <h2 className="font-display text-lg font-bold text-[#0B102E]">Email Preferences</h2>
             <div className="space-y-3 text-sm">
               {[
                 { key: 'email_events' as const, label: 'Event reminders' },
@@ -136,7 +136,7 @@ export function NotificationsPage() {
                     type="checkbox"
                     checked={prefs[item.key]}
                     onChange={() => togglePref(item.key)}
-                    className="h-4 w-4 accent-[#123B78]"
+                    className="h-4 w-4 accent-[#0012D8]"
                   />
                 </label>
               ))}
