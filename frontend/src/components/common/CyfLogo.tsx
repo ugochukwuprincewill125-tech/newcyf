@@ -33,6 +33,7 @@ export function CyfLogo({
         alt={alt}
         width={size}
         height={size}
+        loading="eager"
         decoding="async"
         className="h-full w-full object-cover scale-[1.16]"
         draggable={false}
