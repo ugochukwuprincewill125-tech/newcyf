@@ -7,7 +7,7 @@ import type { SiteSettings } from '../../types';
 
 const DEFAULTS: SiteSettings = {
   church_name: 'CYF AVMCC',
-  fellowship_name: 'Christian Youth Fellowship',
+  fellowship_name: 'Cathedral Youth Fellowship',
   tagline: 'God is working. In us, with us and through us. A home for young believers to grow in Scripture, worship, and fellowship.',
   service_times: 'Weekly Youth Fellowship · Sundays 4:00 PM · AVMCC Sanctuary',
   venue: 'AVMCC Youth Chapel & Main Sanctuary',
@@ -117,7 +117,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 pt-5 border-t border-[var(--color-line-blue)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--color-ink-subtle)]">
-          <p>© {new Date().getFullYear()} Christian Youth Fellowship, AVMCC. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Cathedral Youth Fellowship, AVMCC. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
             <Link to="/about" className="hover:text-[var(--color-primary)] transition-colors">Member Privacy &amp; Charter</Link>
             <Link to="/contact" className="hover:text-[var(--color-primary)] transition-colors">Support</Link>

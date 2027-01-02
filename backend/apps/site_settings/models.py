@@ -3,7 +3,7 @@ from django.db import models
 
 class SiteSettings(models.Model):
     church_name = models.CharField(max_length=120, default='CYF AVMCC')
-    fellowship_name = models.CharField(max_length=160, default='Christian Youth Fellowship')
+    fellowship_name = models.CharField(max_length=160, default='Cathedral Youth Fellowship')
     tagline = models.TextField(default='God is working. In us, with us and through us.')
     service_times = models.CharField(
         max_length=255,

@@ -532,13 +532,19 @@ function seedInitialData() {
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
       'CYF AVMCC Chaplain (Editable in Admin)',
-      'Youth Chaplain, Christian Youth Fellowship AVMCC',
+      'Youth Chaplain, Cathedral Youth Fellowship AVMCC',
       'Guiding young believers into mature discipleship, authentic fellowship, and purposeful service.',
       'This profile holds the current active Chaplaincy office for CYF AVMCC. Administrators can update the current Chaplain name, title, portrait, and biography at any time from the Admin Dashboard without altering or overwriting past Chaplain records in the Leadership Archive.',
       '',
       '2025-01-01'
     );
   }
+  db.prepare(
+    "UPDATE current_chaplain SET official_title = REPLACE(official_title, 'Christian Youth Fellowship', 'Cathedral Youth Fellowship') WHERE official_title LIKE '%Christian Youth Fellowship%'"
+  ).run();
+  db.prepare(
+    "UPDATE site_settings SET fellowship_name = REPLACE(fellowship_name, 'Christian Youth Fellowship', 'Cathedral Youth Fellowship') WHERE fellowship_name LIKE '%Christian Youth Fellowship%'"
+  ).run();
 
   const leadershipCount = (db.prepare('SELECT COUNT(*) as c FROM historical_leadership').get() as { c: number }).c;
   if (leadershipCount === 0) {

@@ -397,7 +397,7 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
             canvas.line(14 * mm, 12 * mm, page_size[0] - 14 * mm, 12 * mm)
             canvas.setFont("Helvetica", 7.5)
             canvas.setFillColor(colors.HexColor("#526075"))
-            canvas.drawString(14 * mm, 8 * mm, "Christian Youth Fellowship, AVMCC")
+            canvas.drawString(14 * mm, 8 * mm, "Cathedral Youth Fellowship, AVMCC")
             canvas.drawRightString(
                 page_size[0] - 14 * mm,
                 8 * mm,

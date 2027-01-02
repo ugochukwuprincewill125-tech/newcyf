@@ -1,6 +1,6 @@
 # Member User Guide — CYF AVMCC
 
-Welcome to the digital home of **Christian Youth Fellowship — AVMCC**.
+Welcome to the digital home of **Cathedral Youth Fellowship — AVMCC**.
 
 ## Joining & Signing In
 - Click **Join CYF** (`/register`) to create your member account, choose your CYF family (*Agape*, *God's Favor*, *Faith*, or *Jesus*), and enter your portal.

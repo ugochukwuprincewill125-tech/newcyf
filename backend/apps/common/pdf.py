@@ -141,7 +141,7 @@ def build_report_pdf(title: str, entries: Iterable[dict], subtitle_note: str = "
     story.append(Spacer(1, 6 * mm))
     story.append(
         Paragraph(
-            safe("CYF AVMCC Portal · Christian Youth Fellowship"),
+            safe("CYF AVMCC Portal · Cathedral Youth Fellowship"),
             META_STYLE,
         )
     )

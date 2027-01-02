@@ -8,7 +8,7 @@ import type { SiteSettings } from '../../types';
 
 const DEFAULTS: SiteSettings = {
   church_name: 'CYF AVMCC',
-  fellowship_name: 'Christian Youth Fellowship',
+  fellowship_name: 'Cathedral Youth Fellowship',
   tagline: '',
   service_times: 'Sundays · 4:00 PM · Midweek Bible Study · Wednesdays 5:30 PM',
   venue: 'AVMCC Youth Chapel & Main Sanctuary',

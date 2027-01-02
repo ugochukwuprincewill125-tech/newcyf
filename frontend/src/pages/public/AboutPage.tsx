@@ -32,7 +32,7 @@ export function AboutPage() {
     <div className="bg-white text-[var(--color-ink)]">
       <section className="py-14 sm:py-20 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="section-kicker">Christian Youth Fellowship · AVMCC</p>
+          <p className="section-kicker">Cathedral Youth Fellowship · AVMCC</p>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-ink)] mt-3 max-w-3xl leading-[1.08]">
             God is working. In us, with us and through us.
           </h1>

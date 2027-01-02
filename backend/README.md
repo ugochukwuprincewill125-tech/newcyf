@@ -1,6 +1,6 @@
 # CYF AVMCC - Django Backend
 
-This directory contains the complete Python, Django, Django REST Framework backend for **Christian Youth Fellowship, AVMCC**.
+This directory contains the complete Python, Django, Django REST Framework backend for **Cathedral Youth Fellowship, AVMCC**.
 
 This backend uses **Supabase Postgres** as the primary database. Put the Supabase
 connection URI in `DATABASE_URL` (or `SUPABASE_CONNECTION_STRING`) in `.env`. Use

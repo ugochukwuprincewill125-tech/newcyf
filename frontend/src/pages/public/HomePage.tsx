@@ -98,7 +98,7 @@ export function HomePage() {
   const heroAboutRaw = rawImageFor('landing_about');
   const heroMediaSlides = useMemo(() => {
     const candidates = [
-      heroPrimaryRaw ? { src: heroPrimaryRaw, alt: 'Christian Youth Fellowship AVMCC worship gathering' } : null,
+      heroPrimaryRaw ? { src: heroPrimaryRaw, alt: 'Cathedral Youth Fellowship AVMCC worship gathering' } : null,
       heroAboutRaw ? { src: heroAboutRaw, alt: 'CYF AVMCC youth fellowship group' } : null,
       ...galleryPhotos.slice(0, 3).map((p) => ({
         src: (p.url || '').trim(),
@@ -215,7 +215,7 @@ export function HomePage() {
 
               <StaggerItem>
                 <p className="text-base sm:text-lg text-[var(--color-ink-muted)] leading-relaxed max-w-xl">
-                  Christian Youth Fellowship, AVMCC is a warm, vibrant community built on Scripture, worship, four united families, and joyful service.
+                  Cathedral Youth Fellowship, AVMCC is a warm, vibrant community built on Scripture, worship, four united families, and joyful service.
                 </p>
               </StaggerItem>
 

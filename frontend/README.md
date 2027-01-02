@@ -1,6 +1,6 @@
 # CYF AVMCC Frontend (`frontend/`)
 
-React 19 + TypeScript + Vite + Tailwind CSS v4 frontend application for **Christian Youth Fellowship — AVMCC**.
+React 19 + TypeScript + Vite + Tailwind CSS v4 frontend application for **Cathedral Youth Fellowship — AVMCC**.
 
 ## Connecting to Django Backend
 

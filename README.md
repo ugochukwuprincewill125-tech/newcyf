@@ -2,7 +2,7 @@
 
 **Official Slogan:** *"GOD IS WORKING. IN US, WITH US AND THROUGH US."*
 
-A full-stack community platform for **Christian Youth Fellowship — AVMCC (CYF AVMCC)** featuring a public editorial website, family spaces (Agape, God's Favor, Faith, Jesus), QR-validated service attendance, spiritual growth tools (Daily Manna & Bible Reading Plans), server-scored interactive Bible games (Scripture Puzzle & Word Search), private pastoral care, and a comprehensive administration console.
+A full-stack community platform for **Cathedral Youth Fellowship — AVMCC (CYF AVMCC)** featuring a public editorial website, family spaces (Agape, God's Favor, Faith, Jesus), QR-validated service attendance, spiritual growth tools (Daily Manna & Bible Reading Plans), server-scored interactive Bible games (Scripture Puzzle & Word Search), private pastoral care, and a comprehensive administration console.
 
 ## Architecture & Environment Note
 
