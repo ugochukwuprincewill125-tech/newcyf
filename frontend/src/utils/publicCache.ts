@@ -7,7 +7,7 @@
  * updates are fetched in the background and replace the cache automatically.
  */
 
-const CACHE_PREFIX = 'cyf_public_cache_v1:';
+const CACHE_PREFIX = 'cyf_public_cache_v2:';
 const IN_MEMORY_CACHE = new Map<string, { data: unknown; savedAt: number }>();
 const IN_FLIGHT_REQUESTS = new Map<string, Promise<unknown>>();
 

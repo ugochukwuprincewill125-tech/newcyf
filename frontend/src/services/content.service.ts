@@ -23,6 +23,32 @@ export interface PublicLandingPayload {
   albums: MediaAlbum[];
 }
 
+const OLD_FELLOWSHIP_NAME_RE = /christian youth fellowship/gi;
+
+function normalizeFellowshipText(value: string): string {
+  return value.replace(OLD_FELLOWSHIP_NAME_RE, "Cathedral Youth Fellowship");
+}
+
+function normalizeSiteSettings(settings: SiteSettings | null): SiteSettings | null {
+  if (!settings) return null;
+  return {
+    ...settings,
+    fellowship_name: normalizeFellowshipText(settings.fellowship_name || "Cathedral Youth Fellowship"),
+    church_name: normalizeFellowshipText(settings.church_name || ""),
+    tagline: normalizeFellowshipText(settings.tagline || ""),
+  };
+}
+
+function normalizeChaplain(chaplain: CurrentChaplain | null): CurrentChaplain | null {
+  if (!chaplain) return null;
+  return {
+    ...chaplain,
+    official_title: normalizeFellowshipText(chaplain.official_title || ""),
+    introduction: normalizeFellowshipText(chaplain.introduction || ""),
+    biography: normalizeFellowshipText(chaplain.biography || ""),
+  };
+}
+
 export const contentService = {
   /** Single bundled request returning all public landing-page data and image slots. */
   async getPublicLanding(): Promise<PublicLandingPayload> {
@@ -31,9 +57,9 @@ export const contentService = {
         const { data } = await api.get("/dashboard/public-landing/");
         const payload: PublicLandingPayload = {
           site_images: Array.isArray(data?.site_images) ? data.site_images : [],
-          site_settings: data?.site_settings ?? null,
+          site_settings: normalizeSiteSettings(data?.site_settings ?? null),
           families: unwrapList<Family>(data?.families),
-          chaplain: data?.chaplain ?? null,
+          chaplain: normalizeChaplain(data?.chaplain ?? null),
           leaders: unwrapList<HistoricalLeader>(data?.leaders),
           events: unwrapList<EventItem>(data?.events),
           announcements: unwrapList<AnnouncementItem>(data?.announcements),
@@ -64,9 +90,9 @@ export const contentService = {
             ]);
           const payload: PublicLandingPayload = {
             site_images,
-            site_settings,
+            site_settings: normalizeSiteSettings(site_settings),
             families,
-            chaplain,
+            chaplain: normalizeChaplain(chaplain),
             leaders,
             events,
             announcements,
@@ -82,8 +108,9 @@ export const contentService = {
   async getCurrentChaplain(): Promise<CurrentChaplain | null> {
     return dedupeRequest(PUBLIC_CACHE_KEYS.chaplain, async () => {
       const { data } = await api.get("/leadership/current-chaplain/");
-      writePublicCache(PUBLIC_CACHE_KEYS.chaplain, data);
-      return data;
+      const normalized = normalizeChaplain(data);
+      writePublicCache(PUBLIC_CACHE_KEYS.chaplain, normalized);
+      return normalized;
     });
   },
   async updateCurrentChaplain(payload: Partial<CurrentChaplain> | FormData) {
@@ -173,8 +200,9 @@ export const contentService = {
   async getSiteSettings(): Promise<SiteSettings> {
     return dedupeRequest(PUBLIC_CACHE_KEYS.siteSettings, async () => {
       const { data } = await api.get("/site-settings/");
-      writePublicCache(PUBLIC_CACHE_KEYS.siteSettings, data);
-      return data;
+      const normalized = normalizeSiteSettings(data) as SiteSettings;
+      writePublicCache(PUBLIC_CACHE_KEYS.siteSettings, normalized);
+      return normalized;
     });
   },
   async updateSiteSettings(payload: Partial<SiteSettings>) {

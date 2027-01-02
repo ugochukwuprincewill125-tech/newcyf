@@ -57,7 +57,10 @@ export function Footer() {
                   {settings.church_name}
                 </Link>
                 <p className="text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--color-ink-subtle)] mt-0.5 truncate">
-                  {settings.fellowship_name}
+                  {(settings.fellowship_name || 'Cathedral Youth Fellowship').replace(
+                    /christian youth fellowship/gi,
+                    'Cathedral Youth Fellowship'
+                  )}
                 </p>
               </div>
             </div>

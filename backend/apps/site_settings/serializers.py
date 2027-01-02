@@ -21,3 +21,16 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
         read_only_fields = ['id', 'updated_at']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        name = data.get('fellowship_name') or ''
+        if 'christian youth fellowship' in name.lower():
+            import re
+            data['fellowship_name'] = re.sub(
+                r'christian youth fellowship',
+                'Cathedral Youth Fellowship',
+                name,
+                flags=re.IGNORECASE,
+            )
+        return data
