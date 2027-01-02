@@ -6,7 +6,7 @@ import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
 import type { MediaAlbum } from '../../types';
-import { getVideoPlayback, resolveImageUrl } from '../../utils/media';
+import { buildResponsiveSrcSet, getVideoPlayback, resolveImageUrl, RESPONSIVE_SIZES } from '../../utils/media';
 
 export function MemoriesPage() {
   const [albums, setAlbums] = useState<MediaAlbum[]>([]);
@@ -115,16 +115,21 @@ export function MemoriesPage() {
                 <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
                   {album.items.map((item, idx) => {
                     const isVideo = item.media_type === 'video';
-                    const imgUrl = isVideo
-                      ? item.url || (item as { file?: string }).file || ''
-                      : resolveImageUrl(item.url || (item as { file?: string }).file || '');
+                    const rawUrl = item.url || (item as { file?: string }).file || '';
+                    const imgUrl = isVideo ? rawUrl : resolveImageUrl(rawUrl, { width: 640 });
+                    const imgSrcSet = isVideo ? undefined : buildResponsiveSrcSet(rawUrl, [360, 640, 960]);
                     if (!imgUrl) return null;
                     return (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() =>
-                          setLightbox({ url: imgUrl, caption: item.caption, album: album.title, video: isVideo })
+                          setLightbox({
+                            url: rawUrl,
+                            caption: item.caption,
+                            album: album.title,
+                            video: isVideo,
+                          })
                         }
                         className="text-left group relative block w-full break-inside-avoid rounded-2xl overflow-hidden border border-[var(--color-line)] bg-[var(--color-primary-tint)] shadow-sm cursor-zoom-in"
                       >
@@ -138,10 +143,13 @@ export function MemoriesPage() {
                         ) : (
                           <img
                             src={imgUrl}
+                            srcSet={imgSrcSet}
+                            sizes={imgSrcSet ? RESPONSIVE_SIZES.gallery : undefined}
                             alt={item.caption || `${album.title} image`}
                             loading="lazy"
                             decoding="async"
-                            className={`w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 ${
+                            referrerPolicy="no-referrer"
+                            className={`w-full object-cover object-top cyf-img-shimmer transition-transform duration-500 group-hover:scale-105 ${
                               idx % 3 === 0 ? 'aspect-[4/5]' : idx % 3 === 1 ? 'aspect-[4/3]' : 'aspect-square'
                             }`}
                           />
@@ -205,6 +213,9 @@ export function MemoriesPage() {
                 <ImageWithFallback
                   src={lightbox.url}
                   alt={lightbox.caption || lightbox.album}
+                  widths={[640, 1024, 1400]}
+                  sizes="(max-width: 1023px) 100vw, 896px"
+                  defaultWidth={1200}
                   className="w-full max-h-[65vh] object-contain"
                 />
               )}

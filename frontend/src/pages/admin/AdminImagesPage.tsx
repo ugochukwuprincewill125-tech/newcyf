@@ -1,10 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image as ImageIcon, RefreshCw, RotateCcw, Upload } from 'lucide-react';
 import { useSiteImages } from '../../context/SiteImagesContext';
 import { useToast } from '../../context/ToastContext';
 import { extractApiError } from '../../services/api';
 import { LoadingSkeleton } from '../../components/ui/StateViews';
-import { resolveImageUrl } from '../../utils/media';
+import { buildResponsiveSrcSet, resolveImageUrl } from '../../utils/media';
 import type { SiteImageSlot } from '../../types';
 
 export function AdminImagesPage() {
@@ -12,6 +12,10 @@ export function AdminImagesPage() {
   const { showToast } = useToast();
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const groups = useMemo(() => {
     const map = new Map<string, SiteImageSlot[]>();
@@ -94,7 +98,8 @@ export function AdminImagesPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {groupSlots.map((slot) => {
-              const preview = resolveImageUrl(slot.image_url);
+              const preview = resolveImageUrl(slot.image_url, { width: 640 });
+              const previewSrcSet = buildResponsiveSrcSet(slot.image_url, [360, 640, 960]);
               const busy = busyKey === slot.key;
               return (
                 <article
@@ -105,10 +110,13 @@ export function AdminImagesPage() {
                     {preview ? (
                       <img
                         src={preview}
+                        srcSet={previewSrcSet}
+                        sizes={previewSrcSet ? '(max-width: 767px) 100vw, 50vw' : undefined}
                         alt={slot.label}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover object-top"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top cyf-img-shimmer"
                         onError={(event) => {
                           (event.currentTarget as HTMLImageElement).style.display = 'none';
                         }}

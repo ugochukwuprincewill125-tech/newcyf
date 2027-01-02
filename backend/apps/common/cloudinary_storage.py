@@ -71,8 +71,10 @@ class CloudinaryMediaStorage(Storage):
             return None
         return resource_type, public_id
 
-    def _cloudinary_url(self, resource_type: str, public_id: str) -> str:
+    def _cloudinary_url(self, resource_type: str, public_id: str, *, optimize: bool = True) -> str:
         cloud_name = settings.CLOUDINARY_CLOUD_NAME
+        if optimize and resource_type == "image":
+            return f"https://res.cloudinary.com/{cloud_name}/image/upload/f_auto,q_auto/{public_id}"
         return f"https://res.cloudinary.com/{cloud_name}/{resource_type}/upload/{public_id}"
 
     def save(self, name, content, max_length=None):
@@ -135,7 +137,7 @@ class CloudinaryMediaStorage(Storage):
         if not parsed:
             raise FileNotFoundError(name)
         resource_type, public_id = parsed
-        with urllib.request.urlopen(self._cloudinary_url(resource_type, public_id)) as response:
+        with urllib.request.urlopen(self._cloudinary_url(resource_type, public_id, optimize=False)) as response:
             return io.BytesIO(response.read())
 
     def size(self, name):

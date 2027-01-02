@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsAdminRole
+from apps.common.public_cache import get_or_build, invalidate_public_cache, public_etag_response
 
 from . import cloudinary_client
 from .models import SiteImage
@@ -31,13 +32,18 @@ def _all_slots() -> list[dict]:
     return [_serialize(slot, records.get(slot["key"])) for slot in IMAGE_SLOTS]
 
 
+def get_cached_site_images() -> tuple[list[dict], str]:
+    return get_or_build("site_images", _all_slots)
+
+
 class SiteImageListView(APIView):
     """Public list of every image slot, with the current custom image if any."""
 
     permission_classes = [AllowAny]
 
     def get(self, request):
-        return Response(_all_slots())
+        data, etag = get_cached_site_images()
+        return public_etag_response(request, data, etag)
 
 
 class SiteImageSlotView(APIView):
@@ -83,7 +89,10 @@ class SiteImageSlotView(APIView):
             key=key,
             defaults={"image_url": url, "updated_by": request.user, "updated_at": timezone.now()},
         )
-        return Response(_serialize(slot, record))
+        invalidate_public_cache()
+        response = Response(_serialize(slot, record))
+        response["Cache-Control"] = "no-store"
+        return response
 
     def delete(self, request, key: str):
         if key not in SLOTS_BY_KEY:
@@ -92,4 +101,7 @@ class SiteImageSlotView(APIView):
         SiteImage.objects.filter(key=key).delete()
         if cloudinary_client.is_configured():
             cloudinary_client.delete_image(key)
-        return Response(_serialize(SLOTS_BY_KEY[key], None))
+        invalidate_public_cache()
+        response = Response(_serialize(SLOTS_BY_KEY[key], None))
+        response["Cache-Control"] = "no-store"
+        return response

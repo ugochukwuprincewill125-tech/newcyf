@@ -91,6 +91,7 @@ export interface AnnouncementItem {
   category: string;
   summary: string;
   body: string;
+  target_family?: number | null;
   target_family_id: number | null;
   target_family_name: string | null;
   target_family_slug: string | null;

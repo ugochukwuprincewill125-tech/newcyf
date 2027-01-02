@@ -2,8 +2,10 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework import permissions, serializers, viewsets
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
 from apps.accounts.permissions import IsLeaderOrContentEditor, get_led_family_id, is_content_editor
 from apps.accounts.services import log_audit_event
+from apps.common.public_cache import invalidate_public_cache, public_etag_response
 from apps.common.validators import validate_image_upload
 from apps.notifications.services import notify_members, notify_users
 from .models import Announcement
@@ -52,6 +54,13 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
             return [permissions.AllowAny()]
         return [IsLeaderOrContentEditor()]
 
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        if not request.user.is_authenticated:
+            return public_etag_response(request, serializer.data)
+        return Response(serializer.data)
+
     def get_queryset(self):
         qs = super().get_queryset()
         user = self.request.user
@@ -60,9 +69,26 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             now = timezone.now()
             qs = qs.filter(is_published=True, publish_at__lte=now)
+            requested_slug = (self.request.query_params.get('target_family__slug') or '').strip().lower()
+            if requested_slug:
+                aliases = {
+                    'gods-favor': 'lords-favour',
+                    'gods-favour': 'lords-favour',
+                    'lords-favor': 'lords-favour',
+                    'jesus': 'triumphant',
+                }
+                canonical = aliases.get(requested_slug, requested_slug)
+                return qs.filter(target_family__slug=canonical)
             if user.is_authenticated:
                 if not getattr(user, 'is_approved', False):
                     return qs.none()
+                if getattr(user, 'role', None) == 'family_leader':
+                    led_family_id = get_led_family_id(user)
+                    if led_family_id:
+                        return super().get_queryset().filter(
+                            Q(author=user, target_family_id=led_family_id)
+                            | (Q(is_published=True, publish_at__lte=now) & Q(target_family__isnull=True))
+                        )
                 family_id = getattr(getattr(user, 'profile', None), 'family_id', None)
                 return qs.filter(Q(target_family__isnull=True) | Q(target_family_id=family_id))
             return qs.filter(target_family__isnull=True)
@@ -100,18 +126,23 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
             if not family_id or target is None or getattr(target, 'id', None) != family_id:
                 raise PermissionDenied('Family leaders can only post to their own family.')
         announcement = serializer.save(author=user)
+        invalidate_public_cache()
         self._notify_published(announcement)
         log_audit_event(user, 'announcement.created', 'Announcement', announcement.id)
 
     def perform_update(self, serializer):
         user = self.request.user
-        target = serializer.validated_data.get('target_family')
+        if 'target_family' in serializer.validated_data:
+            target = serializer.validated_data.get('target_family')
+        else:
+            target = serializer.instance.target_family
         if getattr(user, 'role', None) == 'family_leader':
             family_id = get_led_family_id(user)
             if not family_id or target is None or getattr(target, 'id', None) != family_id:
                 raise PermissionDenied('Family leaders can only post to their own family.')
         was_live = serializer.instance.is_published and serializer.instance.publish_at <= timezone.now()
         announcement = serializer.save()
+        invalidate_public_cache()
         if not was_live:
             self._notify_published(announcement)
         log_audit_event(user, 'announcement.updated', 'Announcement', announcement.id)
@@ -119,3 +150,4 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         log_audit_event(self.request.user, 'announcement.deleted', 'Announcement', instance.id)
         instance.delete()
+        invalidate_public_cache()

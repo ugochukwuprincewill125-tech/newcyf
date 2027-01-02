@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import action
@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from django.core.exceptions import ValidationError as _DjangoValidationError  # noqa: F401
 from django.utils.text import slugify
 from apps.accounts.permissions import IsLeaderOrContentEditor, get_led_family_id, is_content_editor
+from apps.common.public_cache import invalidate_public_cache, public_etag_response
 from apps.common.validators import validate_document_upload, validate_image_upload
 from apps.accounts.services import log_audit_event
 from apps.notifications.services import notify_members, notify_users
@@ -15,8 +16,14 @@ from .models import Event, EventRegistration
 
 class EventSerializer(serializers.ModelSerializer):
     family_name = serializers.CharField(source='family.name', read_only=True)
-    registration_count = serializers.IntegerField(source='registrations.count', read_only=True)
+    registration_count = serializers.SerializerMethodField()
     banner_url = serializers.SerializerMethodField()
+
+    def get_registration_count(self, obj):
+        annotated = getattr(obj, 'registration_count', None)
+        if annotated is not None:
+            return annotated
+        return obj.registrations.count()
 
     class Meta:
         model = Event
@@ -84,7 +91,9 @@ class EventRegistrationSerializer(serializers.ModelSerializer):
 
 
 class EventViewSet(viewsets.ModelViewSet):
-    queryset = Event.objects.select_related('family').all()
+    queryset = Event.objects.select_related('family').annotate(
+        registration_count=Count('registrations')
+    ).all()
     serializer_class = EventSerializer
     lookup_field = 'slug'
     filterset_fields = ['category', 'family__slug', 'is_featured', 'is_published']
@@ -95,6 +104,13 @@ class EventViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve', 'register']:
             return [permissions.AllowAny()]
         return [IsLeaderOrContentEditor()]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        if not request.user.is_authenticated:
+            return public_etag_response(request, serializer.data)
+        return Response(serializer.data)
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -154,6 +170,7 @@ class EventViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         self._validate_family_scope(serializer, require=True)
         event = serializer.save(created_by=self.request.user)
+        invalidate_public_cache()
         self._notify_published(event)
         log_audit_event(self.request.user, 'event.created', 'Event', event.id)
 
@@ -161,6 +178,7 @@ class EventViewSet(viewsets.ModelViewSet):
         self._validate_family_scope(serializer)
         was_live = serializer.instance.is_published
         event = serializer.save()
+        invalidate_public_cache()
         if not was_live:
             self._notify_published(event)
         log_audit_event(self.request.user, 'event.updated', 'Event', event.id)
@@ -168,6 +186,7 @@ class EventViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         log_audit_event(self.request.user, 'event.deleted', 'Event', instance.id)
         instance.delete()
+        invalidate_public_cache()
 
     @action(detail=True, methods=['post'])
     def register(self, request, slug=None):

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { StaggerGroup, StaggerItem } from '../../components/common/MotionPrimitives';
+import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { eventService } from '../../services/event.service';
@@ -104,9 +105,12 @@ export function AnnouncementsPage() {
               </span>
             </div>
             {selected.image_url && (
-              <img
+              <ImageWithFallback
                 src={selected.image_url}
                 alt={selected.title}
+                widths={[480, 768, 1024]}
+                sizes="(max-width: 767px) 100vw, 640px"
+                defaultWidth={768}
                 className="w-full max-h-64 rounded-2xl object-cover"
               />
             )}

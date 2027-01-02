@@ -4,8 +4,19 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.accounts.permissions import IsContentEditor, is_content_editor
 from apps.accounts.services import log_audit_event
+from apps.common.public_cache import get_or_build, invalidate_public_cache, public_etag_response
 from .models import CurrentChaplain, HistoricalLeadershipRecord
 from .serializers import CurrentChaplainSerializer, HistoricalLeadershipSerializer
+
+
+def get_cached_current_chaplain(request=None) -> tuple[dict | None, str]:
+    def _build():
+        chaplain = CurrentChaplain.objects.order_by("-updated_at").first()
+        if not chaplain:
+            return None
+        return CurrentChaplainSerializer(chaplain, context={"request": request} if request else {}).data
+
+    return get_or_build("current_chaplain", _build)
 
 
 class CurrentChaplainView(APIView):
@@ -15,16 +26,15 @@ class CurrentChaplainView(APIView):
         return [IsContentEditor()]
 
     def get(self, request):
-        chaplain = CurrentChaplain.objects.order_by("-updated_at").first()
-        if not chaplain:
-            return Response(None)
-        return Response(CurrentChaplainSerializer(chaplain, context={"request": request}).data)
+        data, etag = get_cached_current_chaplain(request)
+        return public_etag_response(request, data, etag)
 
     def put(self, request):
         chaplain = CurrentChaplain.objects.order_by("-updated_at").first() or CurrentChaplain()
         serializer = CurrentChaplainSerializer(chaplain, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         saved = serializer.save()
+        invalidate_public_cache()
         log_audit_event(request.user, "leadership.current_chaplain_updated", "CurrentChaplain", saved.id)
         return Response(CurrentChaplainSerializer(saved, context={"request": request}).data)
 
@@ -53,6 +63,7 @@ class CurrentChaplainRetireView(APIView):
             is_current=False,
         )
         chaplain.delete()
+        invalidate_public_cache()
         log_audit_event(request.user, "leadership.chaplain_retired", "HistoricalLeadershipRecord", record.id)
         return Response(HistoricalLeadershipSerializer(record, context={"request": request}).data, status=201)
 
@@ -67,3 +78,28 @@ class HistoricalLeadershipViewSet(viewsets.ModelViewSet):
         if self.action in ["list", "retrieve"]:
             return [permissions.AllowAny()]
         return [IsContentEditor()]
+
+    def list(self, request, *args, **kwargs):
+        if not request.query_params.get("search") and not request.user.is_authenticated:
+            role = request.query_params.get("office_role") or request.query_params.get("role") or ""
+            is_current = request.query_params.get("is_current") or ""
+            is_archived = request.query_params.get("is_archived") or ""
+            cache_name = f"leadership_archive:{role}:{is_current}:{is_archived}"
+            data, etag = get_or_build(
+                cache_name,
+                lambda: self.get_serializer(self.filter_queryset(self.get_queryset()), many=True).data,
+            )
+            return public_etag_response(request, data, etag)
+        return super().list(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        serializer.save()
+        invalidate_public_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_public_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_public_cache()

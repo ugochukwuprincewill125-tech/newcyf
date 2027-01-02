@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { EditorialReveal } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
-import { useSiteImage } from '../../context/SiteImagesContext';
+import { RESPONSIVE_SIZES } from '../../utils/media';
+import { useSiteImages } from '../../context/SiteImagesContext';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { contentService } from '../../services/content.service';
 import type { CurrentChaplain } from '../../types';
 
 export function ChaplainPage() {
-  const chaplainPortrait = useSiteImage('chaplain_portrait');
+  const { rawImageFor } = useSiteImages();
+  const chaplainPortrait = rawImageFor('chaplain_portrait');
   const [chaplain, setChaplain] = useState<CurrentChaplain | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +74,11 @@ export function ChaplainPage() {
                     src={chaplainPortrait || chaplain.portrait_url}
                     alt={chaplain.full_name}
                     className="w-full h-full object-cover object-top"
+                    widths={[384, 640, 768]}
+                    sizes={RESPONSIVE_SIZES.chaplain}
+                    defaultWidth={640}
+                    loading="eager"
+                    fetchPriority="high"
                   />
                 </div>
               </div>

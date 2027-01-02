@@ -36,6 +36,8 @@ def upload_image(file_obj, key: str) -> str:
     url = result.get("secure_url") or result.get("url")
     if not url:
         raise RuntimeError("Cloudinary did not return an image URL.")
+    if "/image/upload/" in url and "/image/upload/f_auto" not in url:
+        url = url.replace("/image/upload/", "/image/upload/f_auto,q_auto/", 1)
     return url
 
 

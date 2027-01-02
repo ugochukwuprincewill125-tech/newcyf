@@ -1,6 +1,8 @@
 from urllib.parse import urlparse
+from django.db.models import Prefetch
 from rest_framework import permissions, serializers, viewsets
 from apps.accounts.permissions import IsContentEditor, is_content_editor
+from apps.common.public_cache import get_or_build, invalidate_public_cache, public_etag_response
 from apps.common.validators import validate_image_upload, validate_video_upload
 from apps.notifications.services import notify_newly_published
 from .models import MediaAlbum, MediaItem
@@ -68,13 +70,24 @@ class MediaAlbumSerializer(serializers.ModelSerializer):
 
 
 class MediaAlbumViewSet(viewsets.ModelViewSet):
-    queryset = MediaAlbum.objects.prefetch_related('items').all()
+    queryset = MediaAlbum.objects.prefetch_related(
+        Prefetch('items', queryset=MediaItem.objects.order_by('-created_at'))
+    ).all()
     serializer_class = MediaAlbumSerializer
     filterset_fields = ['category', 'is_published']
     search_fields = ['title', 'description']
     pagination_class = None
     def get_permissions(self):
         return [permissions.AllowAny()] if self.action in ['list', 'retrieve'] else [IsContentEditor()]
+
+    def list(self, request, *args, **kwargs):
+        if not is_content_editor(request.user) and not request.query_params:
+            data, etag = get_or_build(
+                'gallery_albums_public',
+                lambda: self.get_serializer(self.filter_queryset(self.get_queryset()), many=True).data,
+            )
+            return public_etag_response(request, data, etag)
+        return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -86,6 +99,7 @@ class MediaAlbumViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         album = serializer.save()
+        invalidate_public_cache()
         notify_newly_published(
             False, album, 'announcement',
             f"New photo album: {album.title[:120]}",
@@ -96,12 +110,17 @@ class MediaAlbumViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         was_published = serializer.instance.is_published
         album = serializer.save()
+        invalidate_public_cache()
         notify_newly_published(
             was_published, album, 'announcement',
             f"New photo album: {album.title[:120]}",
             f"{album.title} is now available.",
             '/memories',
         )
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_public_cache()
 
 
 class MediaItemViewSet(viewsets.ModelViewSet):
@@ -135,6 +154,7 @@ class MediaItemViewSet(viewsets.ModelViewSet):
             )
         else:
             serializer.save(uploaded_by=self.request.user if self.request.user.is_authenticated else None)
+        invalidate_public_cache()
 
     def perform_update(self, serializer):
         url = self.request.data.get('url')
@@ -142,3 +162,8 @@ class MediaItemViewSet(viewsets.ModelViewSet):
             serializer.save(file=self._validated_url(url))
         else:
             serializer.save()
+        invalidate_public_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_public_cache()

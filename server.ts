@@ -439,6 +439,9 @@ function initSchema() {
   safeAlter("ALTER TABLE resources ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
   safeAlter("ALTER TABLE daily_manna ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
   safeAlter("ALTER TABLE media_albums ADD COLUMN is_published INTEGER NOT NULL DEFAULT 1");
+  safeAlter("ALTER TABLE families ADD COLUMN months TEXT NOT NULL DEFAULT ''");
+  safeAlter("ALTER TABLE announcements ADD COLUMN image_url TEXT NOT NULL DEFAULT ''");
+  safeAlter("ALTER TABLE announcements ADD COLUMN author_id INTEGER DEFAULT NULL");
   safeAlter("INSERT OR IGNORE INTO site_settings (id) VALUES (1)");
   const achCount = (db.prepare('SELECT COUNT(*) as c FROM achievements').get() as { c: number }).c;
   if (achCount === 0) {
@@ -470,39 +473,56 @@ function seedInitialData() {
     insertFamily.run(
       'Agape Family',
       'agape',
-      'Yellow',
-      '#D97706',
-      'Rooted in selfless love, hospitality, and care across every member of Christian Youth Fellowship.',
-      'Love one another earnestly from a pure heart.',
+      'Dark Green',
+      '#166534',
+      'Agape Family reflects the unconditional love of Christ, building a community where every member is welcomed, loved, and discipled.',
+      'Love in action',
       ''
     );
     insertFamily.run(
-      "God's Favor Family",
-      'gods-favor',
-      'Red',
-      '#DC2626',
-      'Passionate in prayer, evangelism, and joyful outreach within AVMCC and the wider community.',
-      'Surrounded by favor as with a shield.',
+      "Lord's Favour Family",
+      'lords-favour',
+      'Yellow',
+      '#EAB308',
+      "Lord's Favour Family celebrates the grace of God at work in everyday life and encourages members to walk in His favour and purpose.",
+      'Favored to flourish',
       ''
     );
     insertFamily.run(
       'Faith Family',
       'faith',
-      'Green',
-      '#15803D',
-      'Growing deeply through disciplined Scripture study, mentorship, and steadfast spiritual growth.',
-      'Walking by faith, rooted and built up in Christ.',
+      'Red',
+      '#DC2626',
+      'Faith Family nurtures a Christ-centred faith through prayer, the Word, and fellowship, helping members grow strong in the Lord.',
+      'Rooted and built up in Him',
       ''
     );
     insertFamily.run(
-      'Jesus Family',
-      'jesus',
+      'Triumphant Family',
+      'triumphant',
       'Blue',
       '#1D4ED8',
-      'Centered on Christlike service, worship excellence, and united discipleship across generations.',
-      'Looking unto Jesus, the author and finisher of our faith.',
+      'Triumphant Family keeps Christ at the centre of everything, gathering to worship, serve, and reach others with the gospel.',
+      'Christ at the centre',
       ''
     );
+  }
+
+  // Keep pre-existing preview SQLite rows aligned with canonical Django migrations (preserve IDs)
+  const officialFamilies = [
+    { oldSlug: 'agape', slug: 'agape', name: 'Agape Family', colorName: 'Dark Green', colorHex: '#166534', months: 'January – March' },
+    { oldSlug: 'gods-favor', slug: 'lords-favour', name: "Lord's Favour Family", colorName: 'Yellow', colorHex: '#EAB308', months: 'April – June' },
+    { oldSlug: 'jesus', slug: 'triumphant', name: 'Triumphant Family', colorName: 'Blue', colorHex: '#1D4ED8', months: 'July – September' },
+    { oldSlug: 'faith', slug: 'faith', name: 'Faith Family', colorName: 'Red', colorHex: '#DC2626', months: 'October – December' },
+  ];
+  for (const fam of officialFamilies) {
+    const existsCanonical = db.prepare('SELECT id FROM families WHERE slug = ?').get(fam.slug);
+    if (!existsCanonical) {
+      db.prepare('UPDATE families SET slug = ? WHERE slug = ?').run(fam.slug, fam.oldSlug);
+    }
+    db.prepare(
+      'UPDATE families SET name = ?, color_name = ?, color_hex = ?, months = ? WHERE slug = ?'
+    ).run(fam.name, fam.colorName, fam.colorHex, fam.months, fam.slug);
   }
 
   const chaplainCount = (db.prepare('SELECT COUNT(*) as c FROM current_chaplain').get() as { c: number }).c;
@@ -1359,7 +1379,109 @@ async function startServer() {
     res.json(rows);
   });
 
+  const FAMILY_SLUG_ALIASES: Record<string, string> = {
+    'gods-favor': 'lords-favour',
+    'gods-favour': 'lords-favour',
+    'lords-favor': 'lords-favour',
+    jesus: 'triumphant',
+  };
+  const resolveFamilySlug = (raw: string) => {
+    const slug = String(raw || '').trim().toLowerCase();
+    return FAMILY_SLUG_ALIASES[slug] || slug;
+  };
+  const formatAnnouncementRow = (row: Record<string, unknown>) => ({
+    ...row,
+    target_family: row.target_family_id ?? null,
+    target_family_id: row.target_family_id ?? null,
+    target_family_name: row.target_family_name ?? null,
+    target_family_slug: row.target_family_slug ?? null,
+    image_url: row.image_url ?? '',
+    is_published: Boolean(row.is_published),
+  });
+  const getAnnouncementById = (id: number) => {
+    const row = db
+      .prepare(
+        `SELECT a.*, f.name as target_family_name, f.slug as target_family_slug
+         FROM announcements a
+         LEFT JOIN families f ON f.id = a.target_family_id
+         WHERE a.id = ?`
+      )
+      .get(id) as Record<string, unknown> | undefined;
+    return row ? formatAnnouncementRow(row) : undefined;
+  };
+  const parseMultipartForm = (
+    req: Request
+  ): Promise<{ fields: Record<string, string>; image: { buffer: Buffer; mime: string } | null }> => {
+    return new Promise((resolve, reject) => {
+      const contentType = String(req.headers['content-type'] || '');
+      const match = contentType.match(/boundary=(?:"([^"]+)"|([^;\s]+))/i);
+      if (!match) return resolve({ fields: {}, image: null });
+      const boundary = `--${match[1] || match[2]}`;
+      const chunks: Buffer[] = [];
+      let total = 0;
+
+      req.on('data', (chunk: Buffer) => {
+        total += chunk.length;
+        if (total > MAX_SITE_IMAGE_BYTES + 512 * 1024) {
+          req.destroy();
+          return reject(new Error('FILE_TOO_LARGE'));
+        }
+        chunks.push(chunk);
+      });
+      req.on('error', reject);
+      req.on('end', () => {
+        const body = Buffer.concat(chunks);
+        const boundaryBuf = Buffer.from(boundary);
+        const headerSep = Buffer.from('\r\n\r\n');
+        const fields: Record<string, string> = {};
+        let image: { buffer: Buffer; mime: string } | null = null;
+        let start = body.indexOf(boundaryBuf);
+        while (start !== -1) {
+          const partStart = start + boundaryBuf.length;
+          if (body.slice(partStart, partStart + 2).toString() === '--') break;
+          const next = body.indexOf(boundaryBuf, partStart);
+          if (next === -1) break;
+          const part = body.slice(partStart + 2, next - 2);
+          const sepIdx = part.indexOf(headerSep);
+          if (sepIdx !== -1) {
+            const headersText = part.slice(0, sepIdx).toString('utf8');
+            const nameMatch = headersText.match(/name="([^"]+)"/i);
+            const fieldName = nameMatch ? nameMatch[1] : '';
+            const data = part.slice(sepIdx + 4);
+            if (/filename="/i.test(headersText) && fieldName === 'image') {
+              const mimeMatch = headersText.match(/content-type:\s*([^\r\n;]+)/i);
+              const mime = (mimeMatch ? mimeMatch[1] : '').trim().toLowerCase();
+              if (data.length > 0) image = { buffer: data, mime };
+            } else if (fieldName) {
+              fields[fieldName] = data.toString('utf8');
+            }
+          }
+          start = next;
+        }
+        resolve({ fields, image });
+      });
+    });
+  };
+  const saveAnnouncementImage = (image: { buffer: Buffer; mime: string } | null): string | null => {
+    if (!image || image.buffer.length === 0) return null;
+    if (image.buffer.length > MAX_SITE_IMAGE_BYTES) throw new Error('FILE_TOO_LARGE');
+    const ext = MIME_TO_EXT[image.mime];
+    if (!ext) throw new Error('INVALID_IMAGE_TYPE');
+    const hash = crypto.createHash('sha256').update(image.buffer).digest('hex').slice(0, 12);
+    const filename = `announcement-${hash}${ext}`;
+    fs.writeFileSync(path.join(UPLOADS_DIR, filename), image.buffer);
+    return `/uploads/${filename}`;
+  };
+  const getLedFamilyId = (user: AuthenticatedRequest['authUser']): number | null => {
+    if (!user || user.role !== 'family_leader' || !user.family_id) return null;
+    const row = db
+      .prepare('SELECT id FROM families WHERE id = ? AND leader_id = ?')
+      .get(user.family_id, user.id) as { id: number } | undefined;
+    return row ? row.id : null;
+  };
+
   api.get('/families/:slug/', (req: AuthenticatedRequest, res) => {
+    const requestedSlug = resolveFamilySlug(String(req.params.slug || ''));
     const family = db
       .prepare(
         `SELECT f.*,
@@ -1372,15 +1494,33 @@ async function startServer() {
          WHERE f.slug = ?
          GROUP BY f.id`
       )
-      .get(req.params.slug) as Record<string, unknown> | undefined;
+      .get(requestedSlug) as Record<string, unknown> | undefined;
     if (!family) return res.status(404).json({ detail: 'Family not found.' });
 
-    const events = db.prepare('SELECT * FROM events WHERE family_id = ? ORDER BY start_at DESC').all(family.id as number);
-    const announcements = db.prepare('SELECT * FROM announcements WHERE target_family_id = ? AND is_published = 1 ORDER BY publish_at DESC').all(family.id as number);
+    const events = db
+      .prepare('SELECT * FROM events WHERE family_id = ? AND is_published = 1 ORDER BY start_at DESC')
+      .all(family.id as number);
+    const nowMs = Date.now();
+    const announcements = (
+      db
+        .prepare(
+          `SELECT a.*, f.name as target_family_name, f.slug as target_family_slug
+           FROM announcements a
+           LEFT JOIN families f ON f.id = a.target_family_id
+           WHERE a.target_family_id = ? AND a.is_published = 1
+           ORDER BY a.publish_at DESC`
+        )
+        .all(family.id as number) as Array<Record<string, unknown>>
+    )
+      .filter((a) => {
+        const ts = new Date(String(a.publish_at)).getTime();
+        return Number.isNaN(ts) || ts <= nowMs;
+      })
+      .map(formatAnnouncementRow);
     const attendanceTotal = (db.prepare('SELECT COUNT(*) as c FROM attendance_records WHERE family_id = ?').get(family.id as number) as { c: number }).c;
 
     let members: unknown[] = [];
-    if (req.authUser) {
+    if (req.authUser && req.authUser.is_approved) {
       members = db
         .prepare(
           `SELECT mp.id, u.id as user_id, TRIM(u.first_name || ' ' || u.last_name) as full_name,
@@ -1393,18 +1533,30 @@ async function startServer() {
         .all(family.id as number);
     }
 
-    res.json({ ...family, events, announcements, attendance_total: attendanceTotal, members });
+    res.setHeader('Cache-Control', req.authUser ? 'private, no-store' : 'public, max-age=0, must-revalidate');
+    res.json({
+      ...family,
+      events,
+      announcements,
+      attendance_total: attendanceTotal,
+      members,
+    });
   });
 
   api.patch('/families/:slug/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
-    const { name, description, motto, leader_id } = req.body || {};
-    const fam = db.prepare('SELECT id FROM families WHERE slug = ?').get(req.params.slug) as { id: number } | undefined;
+    const { name, description, motto, months, leader_id, leader } = req.body || {};
+    const slug = resolveFamilySlug(String(req.params.slug || ''));
+    const fam = db.prepare('SELECT id FROM families WHERE slug = ?').get(slug) as { id: number } | undefined;
     if (!fam) return res.status(404).json({ detail: 'Family not found.' });
-    db.prepare('UPDATE families SET name = COALESCE(?, name), description = COALESCE(?, description), motto = COALESCE(?, motto), leader_id = COALESCE(?, leader_id) WHERE id = ?').run(
+    const nextLeader = leader_id !== undefined ? leader_id : leader;
+    db.prepare(
+      'UPDATE families SET name = COALESCE(?, name), description = COALESCE(?, description), motto = COALESCE(?, motto), months = COALESCE(?, months), leader_id = COALESCE(?, leader_id) WHERE id = ?'
+    ).run(
       name ?? null,
       description ?? null,
       motto ?? null,
-      leader_id ?? null,
+      months ?? null,
+      nextLeader === '' ? null : nextLeader ?? null,
       fam.id
     );
     logAudit(req.authUser!.id, 'family.updated', 'Family', fam.id);
@@ -1412,7 +1564,8 @@ async function startServer() {
   });
 
   api.post('/families/:slug/transfer-member/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
-    const fam = db.prepare('SELECT id, name FROM families WHERE slug = ?').get(req.params.slug) as { id: number; name: string } | undefined;
+    const slug = resolveFamilySlug(String(req.params.slug || ''));
+    const fam = db.prepare('SELECT id, name FROM families WHERE slug = ?').get(slug) as { id: number; name: string } | undefined;
     if (!fam) return res.status(404).json({ detail: 'Family not found.' });
     const memberId = Number(req.body?.member_id);
     if (!memberId) return res.status(400).json({ detail: 'member_id is required.' });
@@ -1678,8 +1831,13 @@ async function startServer() {
 
   // --- Announcements ---
   api.get('/announcements/', (req: AuthenticatedRequest, res) => {
-    const isAdmin = req.authUser && ['admin', 'super_admin'].includes(req.authUser.role);
-    const familyId = req.authUser?.family_id ?? null;
+    const user = req.authUser;
+    const isEditor = Boolean(user && ['content_manager', 'admin', 'super_admin'].includes(user.role));
+    const isFamilyLeader = Boolean(user && user.role === 'family_leader' && user.is_approved);
+    const ledFamilyId = isFamilyLeader ? getLedFamilyId(user) : null;
+    const familyId = user?.family_id ?? null;
+    const requestedSlugRaw = String(req.query.target_family__slug || '').trim();
+    const requestedSlug = requestedSlugRaw ? resolveFamilySlug(requestedSlugRaw) : '';
     const rows = db
       .prepare(
         `SELECT a.*, f.name as target_family_name, f.slug as target_family_slug
@@ -1689,28 +1847,90 @@ async function startServer() {
       )
       .all() as Array<Record<string, unknown>>;
 
+    const nowMs = Date.now();
     const visible = rows.filter((a) => {
-      if (isAdmin) return true;
-      if (!a.is_published) return false;
-      if (new Date(String(a.publish_at)).getTime() > Date.now()) return false;
-      if (a.target_family_id && a.target_family_id !== familyId) return false;
-      return true;
+      if (isEditor) {
+        if (requestedSlug) return String(a.target_family_slug || '') === requestedSlug;
+        return true;
+      }
+      const isLive = Boolean(a.is_published) && (Number.isNaN(new Date(String(a.publish_at)).getTime()) || new Date(String(a.publish_at)).getTime() <= nowMs);
+      if (requestedSlug) {
+        return isLive && String(a.target_family_slug || '') === requestedSlug;
+      }
+      if (isFamilyLeader && ledFamilyId) {
+        if (a.target_family_id === ledFamilyId && a.author_id === user!.id) return true;
+        return isLive && !a.target_family_id;
+      }
+      if (!isLive) return false;
+      if (user) {
+        if (!user.is_approved) return false;
+        return !a.target_family_id || a.target_family_id === familyId;
+      }
+      return !a.target_family_id;
     });
-    res.json(visible);
+    res.json(visible.map(formatAnnouncementRow));
   });
 
-  api.post('/announcements/', requireRoles('family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
-    const { title, category, summary, body, target_family_id, publish_at, is_published } = req.body || {};
-    if (!title || !summary || !body) return res.status(400).json({ detail: 'Title, summary, and body are required.' });
-    const r = db
-      .prepare('INSERT INTO announcements (title, category, summary, body, target_family_id, publish_at, is_published) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(title, category || 'Fellowship', summary, body, target_family_id || null, publish_at || new Date().toISOString(), is_published === false ? 0 : 1);
-    logAudit(req.authUser!.id, 'announcement.created', 'Announcement', Number(r.lastInsertRowid));
-    res.status(201).json(db.prepare('SELECT * FROM announcements WHERE id = ?').get(r.lastInsertRowid));
+  api.post('/announcements/', requireRoles('content_manager', 'family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, async (req: AuthenticatedRequest, res) => {
+    try {
+      const isMultipart = String(req.headers['content-type'] || '').toLowerCase().includes('multipart/form-data');
+      const multipart = isMultipart ? await parseMultipartForm(req) : null;
+      const bodyData = (multipart ? multipart.fields : req.body) || {};
+      const title = String(bodyData.title || '').trim();
+      const category = String(bodyData.category || 'Fellowship').trim() || 'Fellowship';
+      const summary = String(bodyData.summary || '').trim();
+      const body = String(bodyData.body || '').trim();
+      const rawTarget = Object.prototype.hasOwnProperty.call(bodyData, 'target_family')
+        ? bodyData.target_family
+        : bodyData.target_family_id;
+      const targetFamilyId =
+        rawTarget === null || rawTarget === undefined || String(rawTarget).trim() === ''
+          ? null
+          : Number(rawTarget);
+      if (targetFamilyId !== null && (!Number.isInteger(targetFamilyId) || !db.prepare('SELECT id FROM families WHERE id = ?').get(targetFamilyId))) {
+        return res.status(400).json({ detail: 'Selected family was not found.' });
+      }
+      if (req.authUser?.role === 'family_leader') {
+        const ledFamilyId = getLedFamilyId(req.authUser);
+        if (!ledFamilyId || targetFamilyId !== ledFamilyId) {
+          return res.status(403).json({ detail: 'Family leaders can only post to their own family.' });
+        }
+      }
+      if (!title || !summary || !body) {
+        return res.status(400).json({ detail: 'Title, summary, and body are required.' });
+      }
+      const uploadedUrl = multipart ? saveAnnouncementImage(multipart.image) : null;
+      const imageUrl = uploadedUrl ?? String(bodyData.image_url || '').trim();
+      const publishAt = String(bodyData.publish_at || '').trim() || new Date().toISOString();
+      const rawPublished = bodyData.is_published;
+      const isPublished = rawPublished === false || rawPublished === 'false' || rawPublished === 0 || rawPublished === '0' ? 0 : 1;
+
+      const r = db
+        .prepare(
+          'INSERT INTO announcements (title, category, summary, body, target_family_id, publish_at, is_published, image_url, author_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        )
+        .run(title, category, summary, body, targetFamilyId, publishAt, isPublished, imageUrl, req.authUser!.id);
+      logAudit(req.authUser!.id, 'announcement.created', 'Announcement', Number(r.lastInsertRowid));
+      res.status(201).json(getAnnouncementById(Number(r.lastInsertRowid)));
+    } catch (err: any) {
+      if (err?.message === 'FILE_TOO_LARGE') return res.status(400).json({ detail: 'That image is larger than 10 MB.' });
+      if (err?.message === 'INVALID_IMAGE_TYPE') return res.status(400).json({ detail: 'Only JPG, PNG, WebP, GIF, or AVIF images are allowed.' });
+      return res.status(500).json({ detail: 'Could not save announcement.' });
+    }
   });
 
-  api.delete('/announcements/:id/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
-    db.prepare('DELETE FROM announcements WHERE id = ?').run(Number(req.params.id));
+  api.delete('/announcements/:id/', requireRoles('content_manager', 'family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req: AuthenticatedRequest, res) => {
+    const id = Number(req.params.id);
+    const existing = db.prepare('SELECT * FROM announcements WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+    if (!existing) return res.status(404).json({ detail: 'Announcement not found.' });
+    if (req.authUser?.role === 'family_leader') {
+      const ledFamilyId = getLedFamilyId(req.authUser);
+      if (existing.author_id !== req.authUser.id || existing.target_family_id !== ledFamilyId) {
+        return res.status(403).json({ detail: 'Family leaders can only manage their own family announcements.' });
+      }
+    }
+    db.prepare('DELETE FROM announcements WHERE id = ?').run(id);
+    logAudit(req.authUser!.id, 'announcement.deleted', 'Announcement', id);
     res.status(204).end();
   });
 
@@ -2445,21 +2665,117 @@ async function startServer() {
     return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function computeWeakEtag(payload: unknown): string {
+    return `W/"${crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 20)}"`;
+  }
+
+  function sendCachedJson(req: Request, res: Response, payload: unknown) {
+    const etag = computeWeakEtag(payload);
+    res.setHeader('ETag', etag);
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    const rawInm = req.headers['if-none-match'];
+    const inm = Array.isArray(rawInm) ? rawInm.join(',') : rawInm || '';
+    if (inm && inm.split(',').some((tag) => { const t = tag.trim(); return t === etag || t === '*'; })) {
+      return res.status(304).end();
+    }
+    return res.json(payload);
+  }
+
+  function optimizeCloudinaryUrl(url: string, width?: number): string {
+    if (!/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(url)) return url;
+    const transforms = width ? `f_auto,q_auto,c_limit,w_${width}` : 'f_auto,q_auto';
+    if (/\/image\/upload\/[^/]*(?:f_auto|q_auto)/i.test(url)) {
+      return width ? url.replace(/\/image\/upload\/[^/]+\//i, `/image/upload/${transforms}/`) : url;
+    }
+    return url.replace('/image/upload/', `/image/upload/${transforms}/`);
+  }
+
   function injectSiteImagesHtml(html: string): string {
     const slots = getSiteImageSlots();
-    const heroUrl = slots.find((s) => s.key === 'landing_hero')?.image_url || '';
+    const rawHeroUrl = slots.find((s) => s.key === 'landing_hero')?.image_url || '';
     const safeJson = JSON.stringify(slots).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
-    const preloadTag =
-      heroUrl && (/^\/uploads\/[a-zA-Z0-9._-]+$/.test(heroUrl) || /^https?:\/\//i.test(heroUrl))
-        ? `<link rel="preload" as="image" href="${escapeHtmlAttr(heroUrl)}" fetchpriority="high" data-cyf-hero-preload="true" />\n`
+    let preloadTag = '';
+    if (rawHeroUrl && (/^\/uploads\/[a-zA-Z0-9._-]+$/.test(rawHeroUrl) || /^https?:\/\//i.test(rawHeroUrl))) {
+      const heroUrl = optimizeCloudinaryUrl(rawHeroUrl, 1200);
+      const isCloudinary = /^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(rawHeroUrl);
+      const srcsetAttr = isCloudinary
+        ? ` imagesrcset="${[480, 768, 1200, 1600].map((w) => `${escapeHtmlAttr(optimizeCloudinaryUrl(rawHeroUrl, w))} ${w}w`).join(', ')}" imagesizes="(max-width: 1023px) 100vw, 50vw"`
         : '';
+      preloadTag = `<link rel="preload" as="image" href="${escapeHtmlAttr(heroUrl)}"${srcsetAttr} fetchpriority="high" data-cyf-hero-preload="true" />\n`;
+    }
     const bootstrapScript = `<script>window.__CYF_SITE_IMAGES__=${safeJson};</script>\n`;
     return html.replace('</head>', `${preloadTag}${bootstrapScript}</head>`);
   }
 
-  api.get('/site-images/', (_req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-    res.json(getSiteImageSlots());
+  api.get('/dashboard/public-landing/', (req, res) => {
+    const site_images = getSiteImageSlots();
+    db.prepare('INSERT OR IGNORE INTO site_settings (id) VALUES (1)').run();
+    const site_settings = db.prepare('SELECT * FROM site_settings WHERE id = 1').get();
+    const families = db
+      .prepare(
+        `SELECT f.*,
+                TRIM(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, '')) as leader_name,
+                COUNT(DISTINCT mp.id) as member_count,
+                COALESCE(SUM(mp.points), 0) as total_points
+         FROM families f
+         LEFT JOIN users u ON u.id = f.leader_id
+         LEFT JOIN member_profiles mp ON mp.family_id = f.id
+         GROUP BY f.id
+         ORDER BY f.id ASC`
+      )
+      .all();
+    const chaplain = db.prepare('SELECT * FROM current_chaplain ORDER BY id DESC LIMIT 1').get() || null;
+    const leaders = db
+      .prepare('SELECT * FROM historical_leadership WHERE is_archived = 0 ORDER BY tenure_start_year DESC')
+      .all();
+    const now = Date.now();
+    const events = (
+      db
+        .prepare(
+          `SELECT e.*, f.name as family_name, f.slug as family_slug,
+                  (SELECT COUNT(*) FROM event_registrations er WHERE er.event_id = e.id) as registration_count
+           FROM events e
+           LEFT JOIN families f ON f.id = e.family_id
+           WHERE e.is_published = 1 AND e.family_id IS NULL
+           ORDER BY e.start_at ASC`
+        )
+        .all() as Array<Record<string, unknown>>
+    ).filter((ev) => new Date(String(ev.end_at)).getTime() >= now);
+    const announcements = (
+      db
+        .prepare(
+          `SELECT a.*, f.name as target_family_name, f.slug as target_family_slug
+           FROM announcements a
+           LEFT JOIN families f ON f.id = a.target_family_id
+           WHERE a.is_published = 1 AND a.target_family_id IS NULL
+           ORDER BY a.publish_at DESC`
+        )
+        .all() as Array<Record<string, unknown>>
+    )
+      .filter((a) => new Date(String(a.publish_at)).getTime() <= now)
+      .slice(0, 10);
+    const rawAlbums = db
+      .prepare('SELECT * FROM media_albums WHERE is_published = 1 ORDER BY id DESC')
+      .all() as Array<Record<string, unknown>>;
+    const rawItems = db
+      .prepare('SELECT * FROM media_items ORDER BY id DESC')
+      .all() as Array<Record<string, unknown>>;
+    const albums = rawAlbums.map((a) => ({ ...a, items: rawItems.filter((i) => i.album_id === a.id) }));
+
+    return sendCachedJson(req, res, {
+      site_images,
+      site_settings,
+      families,
+      chaplain,
+      leaders,
+      events,
+      announcements,
+      albums,
+    });
+  });
+
+  api.get('/site-images/', (req, res) => {
+    return sendCachedJson(req, res, getSiteImageSlots());
   });
 
   api.delete('/site-images/:key/', requireRoles('admin', 'super_admin') as express.RequestHandler, (req, res) => {
@@ -2723,13 +3039,64 @@ async function startServer() {
     res.json(db.prepare('SELECT * FROM events WHERE slug = ?').get(req.params.slug));
   });
 
-  api.patch('/announcements/:id/', requireRoles('content_manager', 'family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {
-    const id = Number(req.params.id);
-    const { title, category, summary, body, target_family_id, publish_at, is_published } = req.body || {};
-    db.prepare(
-      'UPDATE announcements SET title = COALESCE(?, title), category = COALESCE(?, category), summary = COALESCE(?, summary), body = COALESCE(?, body), target_family_id = COALESCE(?, target_family_id), publish_at = COALESCE(?, publish_at), is_published = COALESCE(?, is_published) WHERE id = ?'
-    ).run(title ?? null, category ?? null, summary ?? null, body ?? null, target_family_id ?? null, publish_at ?? null, is_published === undefined ? null : is_published ? 1 : 0, id);
-    res.json(db.prepare('SELECT * FROM announcements WHERE id = ?').get(id));
+  api.patch('/announcements/:id/', requireRoles('content_manager', 'family_leader', 'pastoral_leader', 'admin', 'super_admin') as express.RequestHandler, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = Number(req.params.id);
+      const existing = db.prepare('SELECT * FROM announcements WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+      if (!existing) return res.status(404).json({ detail: 'Announcement not found.' });
+
+      const isMultipart = String(req.headers['content-type'] || '').toLowerCase().includes('multipart/form-data');
+      const multipart = isMultipart ? await parseMultipartForm(req) : null;
+      const bodyData = (multipart ? multipart.fields : req.body) || {};
+
+      const hasTarget =
+        Object.prototype.hasOwnProperty.call(bodyData, 'target_family') ||
+        Object.prototype.hasOwnProperty.call(bodyData, 'target_family_id');
+      const rawTarget = Object.prototype.hasOwnProperty.call(bodyData, 'target_family')
+        ? bodyData.target_family
+        : bodyData.target_family_id;
+      const nextTargetId = hasTarget
+        ? rawTarget === null || rawTarget === undefined || String(rawTarget).trim() === ''
+          ? null
+          : Number(rawTarget)
+        : (existing.target_family_id as number | null);
+
+      if (nextTargetId !== null && (!Number.isInteger(nextTargetId) || !db.prepare('SELECT id FROM families WHERE id = ?').get(nextTargetId))) {
+        return res.status(400).json({ detail: 'Selected family was not found.' });
+      }
+      if (req.authUser?.role === 'family_leader') {
+        const ledFamilyId = getLedFamilyId(req.authUser);
+        if (existing.author_id !== req.authUser.id || existing.target_family_id !== ledFamilyId || nextTargetId !== ledFamilyId) {
+          return res.status(403).json({ detail: 'Family leaders can only manage their own family announcements.' });
+        }
+      }
+
+      const nextTitle = bodyData.title !== undefined ? String(bodyData.title).trim() : String(existing.title || '');
+      const nextCategory = bodyData.category !== undefined ? String(bodyData.category).trim() : String(existing.category || 'Fellowship');
+      const nextSummary = bodyData.summary !== undefined ? String(bodyData.summary).trim() : String(existing.summary || '');
+      const nextBody = bodyData.body !== undefined ? String(bodyData.body).trim() : String(existing.body || '');
+      const nextPublishAt = bodyData.publish_at !== undefined && String(bodyData.publish_at).trim()
+        ? String(bodyData.publish_at).trim()
+        : String(existing.publish_at);
+      const nextPublished =
+        bodyData.is_published === undefined
+          ? (existing.is_published ? 1 : 0)
+          : bodyData.is_published === false || bodyData.is_published === 'false' || bodyData.is_published === 0 || bodyData.is_published === '0'
+          ? 0
+          : 1;
+      const uploadedUrl = multipart ? saveAnnouncementImage(multipart.image) : null;
+      const nextImageUrl = uploadedUrl ?? (bodyData.image_url !== undefined ? String(bodyData.image_url || '').trim() : String(existing.image_url || ''));
+
+      db.prepare(
+        'UPDATE announcements SET title = ?, category = ?, summary = ?, body = ?, target_family_id = ?, publish_at = ?, is_published = ?, image_url = ? WHERE id = ?'
+      ).run(nextTitle, nextCategory, nextSummary, nextBody, nextTargetId, nextPublishAt, nextPublished, nextImageUrl, id);
+      logAudit(req.authUser!.id, 'announcement.updated', 'Announcement', id);
+      res.json(getAnnouncementById(id));
+    } catch (err: any) {
+      if (err?.message === 'FILE_TOO_LARGE') return res.status(400).json({ detail: 'That image is larger than 10 MB.' });
+      if (err?.message === 'INVALID_IMAGE_TYPE') return res.status(400).json({ detail: 'Only JPG, PNG, WebP, GIF, or AVIF images are allowed.' });
+      return res.status(500).json({ detail: 'Could not update announcement.' });
+    }
   });
 
   api.patch('/sermons/:id/', requireRoles('content_manager', 'admin', 'super_admin') as express.RequestHandler, (req, res) => {

@@ -1,17 +1,95 @@
+import axios from "axios";
 import { api, unwrapList } from "./api";
+import {
+  dedupeRequest,
+  invalidatePublicClientCache,
+  PUBLIC_CACHE_KEYS,
+  readPublicCache,
+  writePublicCache,
+} from "../utils/publicCache";
 import type {
-  AchievementItem, BibleReadingDayItem, BibleReadingPlan, PrayerPointItem, ContactMessageItem, CurrentChaplain, DailyMannaItem, HistoricalLeader, MediaAlbum, NotificationItem,
+  AchievementItem, AnnouncementItem, BibleReadingDayItem, BibleReadingPlan, PrayerPointItem, ContactMessageItem, CurrentChaplain, DailyMannaItem, EventItem, Family, HistoricalLeader, MediaAlbum, NotificationItem,
   PastoralRecord, PrayerRequestItem, ResourceItem, SermonItem, SiteImageSlot, SiteSettings, TestimonyItem,
 } from "../types";
 
+export interface PublicLandingPayload {
+  site_images: SiteImageSlot[];
+  site_settings: SiteSettings | null;
+  families: Family[];
+  chaplain: CurrentChaplain | null;
+  leaders: HistoricalLeader[];
+  events: EventItem[];
+  announcements: AnnouncementItem[];
+  albums: MediaAlbum[];
+}
+
 export const contentService = {
+  /** Single bundled request returning all public landing-page data and image slots. */
+  async getPublicLanding(): Promise<PublicLandingPayload> {
+    return dedupeRequest(PUBLIC_CACHE_KEYS.landing, async () => {
+      try {
+        const { data } = await api.get("/dashboard/public-landing/");
+        const payload: PublicLandingPayload = {
+          site_images: Array.isArray(data?.site_images) ? data.site_images : [],
+          site_settings: data?.site_settings ?? null,
+          families: unwrapList<Family>(data?.families),
+          chaplain: data?.chaplain ?? null,
+          leaders: unwrapList<HistoricalLeader>(data?.leaders),
+          events: unwrapList<EventItem>(data?.events),
+          announcements: unwrapList<AnnouncementItem>(data?.announcements),
+          albums: unwrapList<MediaAlbum>(data?.albums),
+        };
+        writePublicCache(PUBLIC_CACHE_KEYS.landing, payload);
+        if (payload.site_settings) writePublicCache(PUBLIC_CACHE_KEYS.siteSettings, payload.site_settings);
+        writePublicCache(PUBLIC_CACHE_KEYS.families, payload.families);
+        writePublicCache(PUBLIC_CACHE_KEYS.chaplain, payload.chaplain);
+        writePublicCache(PUBLIC_CACHE_KEYS.leadersCurrent, payload.leaders);
+        writePublicCache(PUBLIC_CACHE_KEYS.eventsUpcoming, payload.events);
+        writePublicCache(PUBLIC_CACHE_KEYS.announcements, payload.announcements);
+        writePublicCache(PUBLIC_CACHE_KEYS.galleryAlbums, payload.albums);
+        return payload;
+      } catch (err) {
+        // Fallback only when an older backend build does not expose /public-landing/ yet.
+        if (axios.isAxiosError(err) && err.response?.status === 404) {
+          const [site_images, site_settings, families, chaplain, leaders, events, announcements, albums] =
+            await Promise.all([
+              contentService.listSiteImages().catch(() => readPublicCache<SiteImageSlot[]>('site_images') || []),
+              contentService.getSiteSettings().catch(() => null),
+              api.get('/families/').then((r) => unwrapList<Family>(r.data)),
+              contentService.getCurrentChaplain(),
+              contentService.listLeadershipArchive(undefined, true),
+              api.get('/events/', { params: { timeframe: 'upcoming' } }).then((r) => unwrapList<EventItem>(r.data)),
+              api.get('/announcements/').then((r) => unwrapList<AnnouncementItem>(r.data)),
+              contentService.listGalleryAlbums(),
+            ]);
+          const payload: PublicLandingPayload = {
+            site_images,
+            site_settings,
+            families,
+            chaplain,
+            leaders,
+            events,
+            announcements,
+            albums,
+          };
+          writePublicCache(PUBLIC_CACHE_KEYS.landing, payload);
+          return payload;
+        }
+        throw err;
+      }
+    });
+  },
   async getCurrentChaplain(): Promise<CurrentChaplain | null> {
-    const { data } = await api.get("/leadership/current-chaplain/");
-    return data;
+    return dedupeRequest(PUBLIC_CACHE_KEYS.chaplain, async () => {
+      const { data } = await api.get("/leadership/current-chaplain/");
+      writePublicCache(PUBLIC_CACHE_KEYS.chaplain, data);
+      return data;
+    });
   },
   async updateCurrentChaplain(payload: Partial<CurrentChaplain> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.put("/leadership/current-chaplain/", payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.chaplain]);
     return data;
   },
   async listPrayerPoints(): Promise<PrayerPointItem[]> {
@@ -38,31 +116,44 @@ export const contentService = {
   },
   async retireCurrentChaplain() {
     const { data } = await api.post('/leadership/current-chaplain/retire/');
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.chaplain, PUBLIC_CACHE_KEYS.leadersCurrent]);
     return data;
   },
   async listLeadershipArchive(role?: string, isCurrent?: boolean): Promise<HistoricalLeader[]> {
     const params: Record<string, unknown> = {};
     if (role) params.role = role;
     if (isCurrent !== undefined) params.is_current = isCurrent;
-    const { data } = await api.get("/leadership/archive/", { params });
-    return unwrapList<HistoricalLeader>(data);
+    const cacheKey = !role && isCurrent === true ? PUBLIC_CACHE_KEYS.leadersCurrent : `leaders:${role || 'all'}:${String(isCurrent)}`;
+    return dedupeRequest(cacheKey, async () => {
+      const { data } = await api.get("/leadership/archive/", { params });
+      const list = unwrapList<HistoricalLeader>(data);
+      if (!role && isCurrent === true) writePublicCache(PUBLIC_CACHE_KEYS.leadersCurrent, list);
+      return list;
+    });
   },
   async addHistoricalLeader(payload: Record<string, unknown> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.post("/leadership/archive/", payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.leadersCurrent]);
     return data;
   },
   async updateHistoricalLeader(id: number, payload: Record<string, unknown> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.patch(`/leadership/archive/${id}/`, payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.leadersCurrent]);
     return data;
   },
-  async deleteHistoricalLeader(id: number) { await api.delete(`/leadership/archive/${id}/`); },
+  async deleteHistoricalLeader(id: number) {
+    await api.delete(`/leadership/archive/${id}/`);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.leadersCurrent]);
+  },
 
   /** Every image slot the admin can replace from the Images tab. */
   async listSiteImages(): Promise<SiteImageSlot[]> {
-    const { data } = await api.get("/site-images/");
-    return data;
+    return dedupeRequest("site_images_list", async () => {
+      const { data } = await api.get("/site-images/");
+      return data;
+    });
   },
   async uploadSiteImage(key: string, file: File): Promise<SiteImageSlot> {
     const form = new FormData();
@@ -70,48 +161,68 @@ export const contentService = {
     const { data } = await api.post(`/site-images/${key}/`, form, {
       headers: { "Content-Type": "multipart/form-data" },
     });
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing]);
     return data;
   },
   async resetSiteImage(key: string): Promise<SiteImageSlot> {
     const { data } = await api.delete(`/site-images/${key}/`);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing]);
     return data;
   },
 
   async getSiteSettings(): Promise<SiteSettings> {
-    const { data } = await api.get("/site-settings/");
-    return data;
+    return dedupeRequest(PUBLIC_CACHE_KEYS.siteSettings, async () => {
+      const { data } = await api.get("/site-settings/");
+      writePublicCache(PUBLIC_CACHE_KEYS.siteSettings, data);
+      return data;
+    });
   },
   async updateSiteSettings(payload: Partial<SiteSettings>) {
     const { data } = await api.patch("/site-settings/", payload);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.siteSettings]);
     return data;
   },
 
   async listGalleryAlbums(): Promise<MediaAlbum[]> {
-    const { data } = await api.get("/gallery/albums/");
-    return unwrapList<MediaAlbum>(data);
+    return dedupeRequest(PUBLIC_CACHE_KEYS.galleryAlbums, async () => {
+      const { data } = await api.get("/gallery/albums/");
+      const list = unwrapList<MediaAlbum>(data);
+      writePublicCache(PUBLIC_CACHE_KEYS.galleryAlbums, list);
+      return list;
+    });
   },
   async createGalleryAlbum(payload: Record<string, unknown> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.post("/gallery/albums/", payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.galleryAlbums]);
     return data;
   },
   async updateGalleryAlbum(id: number, payload: Record<string, unknown> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.patch(`/gallery/albums/${id}/`, payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.galleryAlbums]);
     return data;
   },
-  async deleteGalleryAlbum(id: number) { await api.delete(`/gallery/albums/${id}/`); },
+  async deleteGalleryAlbum(id: number) {
+    await api.delete(`/gallery/albums/${id}/`);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.galleryAlbums]);
+  },
   async addGalleryItem(payload: Record<string, unknown> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.post("/gallery/items/", payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.galleryAlbums]);
     return data;
   },
   async updateGalleryItem(id: number, payload: Record<string, unknown> | FormData) {
     const cfg = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
     const { data } = await api.patch(`/gallery/items/${id}/`, payload as any, cfg);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.galleryAlbums]);
     return data;
   },
-  async deleteGalleryItem(id: number) { await api.delete(`/gallery/items/${id}/`); },
+  async deleteGalleryItem(id: number) {
+    await api.delete(`/gallery/items/${id}/`);
+    invalidatePublicClientCache([PUBLIC_CACHE_KEYS.landing, PUBLIC_CACHE_KEYS.galleryAlbums]);
+  },
 
   async listResources(): Promise<ResourceItem[]> { const { data } = await api.get("/resources/"); return unwrapList<ResourceItem>(data); },
   async createResource(payload: Record<string, unknown> | FormData) {

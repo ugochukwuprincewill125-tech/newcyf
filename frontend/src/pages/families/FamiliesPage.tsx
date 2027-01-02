@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Trophy, Users } from 'lucide-react';
 import { InteractiveCard, StaggerGroup, StaggerItem } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
-import { familySlotKey, resolveFamilyImage } from '../../utils/media';
+import { familySlotKey, RESPONSIVE_SIZES } from '../../utils/media';
 import { useSiteImages } from '../../context/SiteImagesContext';
 import { getFamilyPresetBySlug } from '../../theme/familyTheme';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
@@ -11,7 +11,7 @@ import { familyService } from '../../services/family.service';
 import type { Family } from '../../types';
 
 export function FamiliesPage() {
-  const { imageFor } = useSiteImages();
+  const { rawImageFor } = useSiteImages();
   const [families, setFamilies] = useState<Family[]>([]);
   const [leaderboard, setLeaderboard] = useState<Family[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,9 +21,15 @@ export function FamiliesPage() {
     setLoading(true);
     setError(null);
     try {
-      const [list, lb] = await Promise.all([familyService.list(), familyService.leaderboard()]);
+      const list = await familyService.list();
       setFamilies(list);
-      setLeaderboard(lb);
+      setLeaderboard(
+        [...list].sort(
+          (a, b) =>
+            (Number(b.total_points) || 0) - (Number(a.total_points) || 0) ||
+            (Number(b.member_count) || 0) - (Number(a.member_count) || 0)
+        )
+      );
     } catch {
       setError('Unable to load CYF families.');
     } finally {
@@ -72,17 +78,22 @@ export function FamiliesPage() {
                     <StaggerItem key={fam.id}>
                       <InteractiveCard className="group h-full rounded-2xl border border-[var(--color-line)] bg-white overflow-hidden flex flex-col shadow-[0_1px_3px_rgba(11,16,46,0.04),0_12px_30px_-20px_rgba(11,16,46,0.14)] hover:shadow-[0_20px_42px_-20px_rgba(11,16,46,0.22)] transition-shadow">
                         <div className="h-1.5 w-full" style={{ backgroundColor: accent }} aria-hidden="true" />
-                        <div
-                          className="aspect-[16/9] overflow-hidden relative"
+                        <Link
+                          to={`/families/${fam.slug}`}
+                          className="aspect-[16/9] overflow-hidden relative block"
                           style={{ backgroundColor: accentSoft }}
+                          aria-label={`Open ${fam.name} page`}
                         >
                           <ImageWithFallback
-                            src={imageFor(familySlotKey(fam.slug)) || resolveFamilyImage(fam.banner_image)}
+                            src={rawImageFor(familySlotKey(fam.slug)) || fam.banner_image}
                             alt={fam.name}
                             className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                            widths={[400, 720, 960]}
+                            sizes={RESPONSIVE_SIZES.familyPageCard}
+                            defaultWidth={720}
                             fallbackLabel={fam.name}
                           />
-                        </div>
+                        </Link>
                         <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
                           <div>
                             <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[var(--color-ink-muted)]">
@@ -106,7 +117,12 @@ export function FamiliesPage() {
                               </span>
                             </div>
                             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] mt-3">
-                              {fam.name}
+                              <Link
+                                to={`/families/${fam.slug}`}
+                                className="hover:text-[var(--color-primary)] transition-colors"
+                              >
+                                {fam.name}
+                              </Link>
                             </h2>
                             <p className="text-sm text-[var(--color-ink-muted)] mt-2.5 leading-relaxed">
                               {fam.description}

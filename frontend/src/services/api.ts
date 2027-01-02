@@ -44,6 +44,10 @@ api.interceptors.request.use((config) => {
     config.headers = config.headers || {};
     (config.headers as any).Authorization = 'Bearer ' + token;
   }
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData && config.headers) {
+    delete (config.headers as any)['Content-Type'];
+    delete (config.headers as any)['content-type'];
+  }
   return config;
 });
 

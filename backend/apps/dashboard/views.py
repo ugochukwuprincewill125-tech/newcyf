@@ -1,15 +1,26 @@
-from django.db.models import Count, Sum, Q
+from django.db.models import Count, Prefetch, Sum, Q
 from django.utils import timezone
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.accounts.permissions import IsAdminRole, IsApprovedMember
 from apps.announcements.models import Announcement
+from apps.announcements.views import AnnouncementSerializer
+from apps.common.public_cache import get_or_build, public_etag_response
 from apps.contact_messages.models import ContactMessage
 from apps.attendance.models import AttendanceRecord, AttendanceSession
 from apps.events.models import Event
+from apps.events.views import EventSerializer
 from apps.families.models import Family
+from apps.families.serializers import FamilySerializer
 from apps.games.models import GameResult
+from apps.leadership.models import CurrentChaplain, HistoricalLeadershipRecord
+from apps.leadership.serializers import CurrentChaplainSerializer, HistoricalLeadershipSerializer
+from apps.media_gallery.models import MediaAlbum, MediaItem
+from apps.media_gallery.views import MediaAlbumSerializer
 from apps.members.models import MemberProfile
+from apps.site_images.views import get_cached_site_images
+from apps.site_settings.views import get_cached_site_settings
 from apps.testimonies.models import Testimony
 from apps.pastoral_followup.models import PastoralFollowUpRecord
 from apps.prayer_requests.models import PrayerRequest
@@ -20,15 +31,19 @@ class AdminOverviewView(APIView):
 
     def get(self, request):
         now = timezone.now()
+        attendance_by_family = dict(
+            AttendanceRecord.objects.values('family_id')
+            .annotate(total=Count('id'))
+            .values_list('family_id', 'total')
+        )
         family_distribution = []
         for f in Family.objects.annotate(member_count=Count('members', distinct=True)).all():
-            attendance_count = AttendanceRecord.objects.filter(family=f).count()
             family_distribution.append({
                 'name': f.name,
                 'slug': f.slug,
                 'color_hex': f.color_hex,
                 'member_count': f.member_count,
-                'attendance_count': attendance_count,
+                'attendance_count': attendance_by_family.get(f.id, 0),
             })
         trend = []
         for s in AttendanceSession.objects.annotate(attendees=Count('records')).order_by('-session_date', '-id')[:8]:
@@ -149,3 +164,69 @@ class CelebrationsView(APIView):
             })
         items.sort(key=lambda x: (x['day'], x['member_name']))
         return Response({'month': month, 'items': items, 'birthdays': [i for i in items if i['type']=='Birthday'], 'anniversaries': [i for i in items if i['type']!='Birthday']})
+
+
+class PublicLandingView(APIView):
+    """Single cached bootstrap endpoint for the public landing page.
+
+    Combines site images, site settings, families, chaplain, current leaders,
+    upcoming public events, published public announcements, and published gallery
+    albums into one compressed, ETag-validated response to avoid hammering a
+    free-tier backend with 8 parallel cold-start requests.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        def _build():
+            now = timezone.now()
+            ctx = {'request': request}
+            site_images, _ = get_cached_site_images()
+            site_settings, _ = get_cached_site_settings()
+
+            families_qs = Family.objects.annotate(
+                member_count=Count('members', distinct=True),
+                total_points=Sum('members__points'),
+            ).select_related('leader')
+            families = FamilySerializer(families_qs, many=True, context=ctx).data
+
+            chaplain_obj = CurrentChaplain.objects.order_by('-updated_at').first()
+            chaplain = CurrentChaplainSerializer(chaplain_obj, context=ctx).data if chaplain_obj else None
+
+            leaders_qs = HistoricalLeadershipRecord.objects.filter(is_current=True)
+            leaders = HistoricalLeadershipSerializer(leaders_qs, many=True, context=ctx).data
+
+            events_qs = (
+                Event.objects.select_related('family')
+                .annotate(registration_count=Count('registrations'))
+                .filter(is_published=True, family__isnull=True, end_at__gte=now)
+                .order_by('start_at')
+            )
+            events = EventSerializer(events_qs, many=True, context=ctx).data
+
+            announcements_qs = (
+                Announcement.objects.select_related('target_family')
+                .filter(is_published=True, publish_at__lte=now, target_family__isnull=True)
+                .order_by('-publish_at')[:10]
+            )
+            announcements = AnnouncementSerializer(announcements_qs, many=True, context=ctx).data
+
+            albums_qs = (
+                MediaAlbum.objects.filter(is_published=True)
+                .prefetch_related(Prefetch('items', queryset=MediaItem.objects.order_by('-created_at')))
+            )
+            albums = MediaAlbumSerializer(albums_qs, many=True, context=ctx).data
+
+            return {
+                'site_images': site_images,
+                'site_settings': site_settings,
+                'families': families,
+                'chaplain': chaplain,
+                'leaders': leaders,
+                'events': events,
+                'announcements': announcements,
+                'albums': albums,
+            }
+
+        data, etag = get_or_build('public_landing_bundle', _build, ttl=120)
+        return public_etag_response(request, data, etag)

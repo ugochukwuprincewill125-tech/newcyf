@@ -5,6 +5,7 @@ import { InteractiveCard, StaggerGroup, StaggerItem } from '../../components/com
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/StateViews';
 import { eventService } from '../../services/event.service';
+import { RESPONSIVE_SIZES } from '../../utils/media';
 import type { EventItem } from '../../types';
 
 function eventDateBadge(value: string) {
@@ -100,6 +101,9 @@ export function EventsPage() {
                         <ImageWithFallback
                           src={ev.banner_url}
                           alt={ev.title}
+                          widths={[400, 640, 960]}
+                          sizes={RESPONSIVE_SIZES.gallery}
+                          defaultWidth={640}
                           className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                           fallbackLabel={ev.title}
                         />

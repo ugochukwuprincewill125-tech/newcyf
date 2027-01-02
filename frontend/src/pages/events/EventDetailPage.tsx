@@ -79,6 +79,11 @@ export function EventDetailPage() {
               <ImageWithFallback
                 src={event.banner_url}
                 alt={event.title}
+                widths={[640, 1024, 1400]}
+                sizes="(max-width: 1023px) 100vw, 1024px"
+                defaultWidth={1200}
+                loading="eager"
+                fetchPriority="high"
                 className="w-full h-full object-cover object-top"
               />
             </div>

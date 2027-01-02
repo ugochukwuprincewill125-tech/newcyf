@@ -106,3 +106,80 @@ class AvatarUploadTests(TestCase):
         bad = SimpleUploadedFile('a.html', b'<html></html>', content_type='text/html')
         res = api.patch('/api/v1/members/me/', {'avatar': bad}, format='multipart')
         self.assertEqual(res.status_code, 400)
+
+
+class FamilyDetailAndAnnouncementsTests(TestCase):
+    def setUp(self):
+        from django.utils import timezone
+        from apps.announcements.models import Announcement
+
+        self.admin = make_user('fam_admin', 'admin')
+        self.member = make_user('fam_member', 'member')
+        self.member.is_approved = True
+        self.member.save()
+        self.families = {f.slug: f for f in Family.objects.all()}
+        now = timezone.now()
+        self.created = {}
+        for slug in ('agape', 'lords-favour', 'triumphant', 'faith'):
+            self.created[slug] = Announcement.objects.create(
+                title=f'{slug} notice',
+                category='Fellowship',
+                summary=f'Summary for {slug}',
+                body=f'Body for {slug}',
+                target_family=self.families[slug],
+                publish_at=now,
+                is_published=True,
+                author=self.admin,
+            )
+        Announcement.objects.create(
+            title='General notice',
+            category='General',
+            summary='General summary',
+            body='General body',
+            target_family=None,
+            publish_at=now,
+            is_published=True,
+            author=self.admin,
+        )
+        Announcement.objects.create(
+            title='Draft agape notice',
+            category='Fellowship',
+            summary='Hidden draft',
+            body='Hidden draft body',
+            target_family=self.families['agape'],
+            publish_at=now,
+            is_published=False,
+            author=self.admin,
+        )
+        self.api = APIClient()
+
+    def test_each_family_detail_returns_only_its_own_published_announcements(self):
+        for slug in ('agape', 'lords-favour', 'triumphant', 'faith'):
+            res = self.api.get(f'/api/v1/families/{slug}/')
+            self.assertEqual(res.status_code, 200, slug)
+            self.assertIn('events', res.data)
+            self.assertIn('announcements', res.data)
+            self.assertIn('attendance_total', res.data)
+            self.assertEqual(res.data['members'], [])
+            titles = [a['title'] for a in res.data['announcements']]
+            self.assertEqual(titles, [f'{slug} notice'], slug)
+
+    def test_legacy_slug_aliases_resolve_cleanly(self):
+        self.assertEqual(self.api.get('/api/v1/families/gods-favor/').data['slug'], 'lords-favour')
+        self.assertEqual(self.api.get('/api/v1/families/jesus/').data['slug'], 'triumphant')
+
+    def test_general_announcements_do_not_leak_family_specific_notices(self):
+        res = self.api.get('/api/v1/announcements/')
+        self.assertEqual(res.status_code, 200)
+        titles = [a['title'] for a in res.data]
+        self.assertEqual(titles, ['General notice'])
+
+    def test_admin_filtering_and_member_roster_privacy(self):
+        self.api.force_authenticate(self.member)
+        res = self.api.get('/api/v1/families/agape/')
+        self.assertEqual(res.status_code, 200)
+        self.assertIsInstance(res.data['members'], list)
+        self.api.force_authenticate(self.admin)
+        all_res = self.api.get('/api/v1/announcements/')
+        self.assertGreaterEqual(len(all_res.data), 6)
+

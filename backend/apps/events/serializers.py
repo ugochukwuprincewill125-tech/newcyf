@@ -5,8 +5,14 @@ from .models import Event, EventRegistration
 
 class EventSerializer(serializers.ModelSerializer):
     family_name = serializers.CharField(source="family.name", read_only=True)
-    registration_count = serializers.IntegerField(source="registrations.count", read_only=True)
+    registration_count = serializers.SerializerMethodField()
     banner_url = serializers.SerializerMethodField()
+
+    def get_registration_count(self, obj):
+        annotated = getattr(obj, "registration_count", None)
+        if annotated is not None:
+            return annotated
+        return obj.registrations.count()
 
     class Meta:
         model = Event

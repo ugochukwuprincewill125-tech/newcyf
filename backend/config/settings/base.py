@@ -52,6 +52,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -207,8 +208,17 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r.strip() for r in os.environ.get('CORS_ALLOWED_ORIGIN_REGEXES', '').split(',') if r.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
-# Let the browser read the attendance PDF filename from the API response.
-CORS_EXPOSE_HEADERS = ['Content-Disposition']
+# Let the browser read the attendance PDF filename and ETag validation headers.
+CORS_EXPOSE_HEADERS = ['Content-Disposition', 'ETag']
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'cyf-avmcc-public-cache',
+        'TIMEOUT': 300,
+        'OPTIONS': {'MAX_ENTRIES': 250},
+    }
+}
 
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:3000').strip().rstrip('/')
 

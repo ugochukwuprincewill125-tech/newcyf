@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { EditorialReveal, StaggerGroup, StaggerItem } from '../../components/common/MotionPrimitives';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
-import { useSiteImage } from '../../context/SiteImagesContext';
+import { RESPONSIVE_SIZES } from '../../utils/media';
+import { useSiteImages } from '../../context/SiteImagesContext';
 
 const PILLARS = [
   {
@@ -25,7 +26,8 @@ const PILLARS = [
 ];
 
 export function AboutPage() {
-  const aboutImage = useSiteImage('about_page');
+  const { rawImageFor } = useSiteImages();
+  const aboutImage = rawImageFor('about_page');
   return (
     <div className="bg-white text-[var(--color-ink)]">
       <section className="py-14 sm:py-20 bg-gradient-to-b from-[#ECEEFF] to-white border-b border-[var(--color-line-blue)]/70">
@@ -71,6 +73,11 @@ export function AboutPage() {
                 src={aboutImage}
                 alt="CYF AVMCC fellowship Bible study"
                 className="w-full h-full object-cover object-top"
+                widths={[480, 768, 1024]}
+                sizes={RESPONSIVE_SIZES.about}
+                defaultWidth={768}
+                loading="eager"
+                fetchPriority="high"
               />
             </div>
           </EditorialReveal>

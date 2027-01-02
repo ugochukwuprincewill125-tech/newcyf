@@ -311,6 +311,29 @@
   outline: none;
 }
 
+@keyframes cyf-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.cyf-img-shimmer {
+  background-color: #ECEEFF;
+  background-image: linear-gradient(
+    90deg,
+    #ECEEFF 0%,
+    #F6F7FF 42%,
+    #E1E5FF 50%,
+    #F6F7FF 58%,
+    #ECEEFF 100%
+  );
+  background-size: 200% 100%;
+  animation: cyf-shimmer 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
